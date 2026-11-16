@@ -170,7 +170,6 @@ main:focus, .prose:focus { outline: none; }
 .brand { display: flex; align-items: center; gap: 10px; font: 700 22px/1 var(--display); font-variation-settings: 'SOFT' 100; text-decoration: none; letter-spacing: -0.01em; }
 .brand img { width: 34px; height: 34px; flex: none; }
 .brand .guide { margin-left: -4px; color: var(--secondary); font-weight: 600; }
-.brand .beta { padding: 4px 7px; font: 700 11px/1 var(--font); letter-spacing: 0.04em; text-transform: uppercase; color: var(--secondary); background: var(--fill); border-radius: 999px; }
 .site-header .links { display: flex; align-items: center; gap: 4px; margin-left: auto; }
 .site-header .links a, .site-header .menu nav a {
   padding: 6px 12px; font-weight: 600; font-size: 15px; text-decoration: none; color: var(--secondary); border-radius: 999px;
