@@ -67,12 +67,7 @@ final class FirstRunWindow {
     func show() {
         window.center()
         DockIcon.show(for: .firstRun)
-        NSApp.activate()
-        window.makeKeyAndOrderFront(nil)
-        window.orderFrontRegardless()
-        DispatchQueue.main.async {
-            NSApp.activate()
-        }
+        window.bringToFront()
     }
 }
 

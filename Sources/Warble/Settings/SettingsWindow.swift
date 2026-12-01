@@ -27,12 +27,7 @@ final class SettingsWindow {
             window.center()
         }
         DockIcon.show(for: .settings)
-        NSApp.activate()
-        window.makeKeyAndOrderFront(nil)
-        window.orderFrontRegardless()
-        DispatchQueue.main.async {
-            NSApp.activate()
-        }
+        window.bringToFront()
     }
 
     private func makeWindow() -> NSWindow {

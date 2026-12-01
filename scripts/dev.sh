@@ -3,7 +3,6 @@ set -eu
 cd "$(dirname "$0")/.."
 
 release=/Applications/Warble.app
-legacy=/Applications/WarbleDev.app
 debug_app=build/DerivedData/Build/Products/Debug/WarbleDev.app
 state="/tmp/warble-dev-$(id -u)"
 marker="$state/release-was-running"
@@ -45,10 +44,6 @@ prepare() {
     if pgrep -x WarbleDev >/dev/null; then
         quit WarbleDev
         echo "Quit the WarbleDev that was already running."
-    fi
-    if [ -d "$legacy" ]; then
-        rm -rf "$legacy"
-        echo "Removed $legacy, left by an older make run."
     fi
 }
 

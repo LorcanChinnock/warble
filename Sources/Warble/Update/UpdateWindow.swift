@@ -142,12 +142,7 @@ final class UpdateWindow: NSWindow {
 
     private func bringForward(activating: Bool) {
         if activating {
-            NSApp.activate()
-            makeKeyAndOrderFront(nil)
-            orderFrontRegardless()
-            DispatchQueue.main.async {
-                NSApp.activate()
-            }
+            bringToFront()
         } else {
             orderFrontRegardless()
         }
