@@ -1,25 +1,18 @@
 import AppKit
 import SwiftUI
 
-/// Settings' tabs, in the toolbar's order.
 enum SettingsTab: Int, CaseIterable {
     case notch, general, about
 }
 
-/// The Settings window: a standard preferences window with Notch, General and About as toolbar tabs, each a grouped form
-/// that the window fits, resizing as the tab changes. It's made the first time it opens, and its tabs are dropped when it
-/// closes, so a closed window keeps nothing observing the login item or updates.
 @MainActor
 final class SettingsWindow {
     private var window: NSWindow?
     private var closeObserver: NSObjectProtocol?
-    /// The tab it last showed, which it opens on again.
     private var lastTab = SettingsTab.notch
-    /// What the window's views read. `AppEnvironment` sets it once it's built, which holds this window.
     weak var environment: AppEnvironment?
     static let width: CGFloat = 600
 
-    /// Opens Settings on the tab it last showed.
     func show() {
         guard let environment else { return }
         let window = window ?? makeWindow()
@@ -36,8 +29,6 @@ final class SettingsWindow {
         DockIcon.show(for: .settings)
         NSApp.activate()
         window.makeKeyAndOrderFront(nil)
-        // Activation is cooperative, so it can be refused right after the policy changes; raise the window anyway and
-        // ask again once the policy has settled.
         window.orderFrontRegardless()
         DispatchQueue.main.async {
             NSApp.activate()
@@ -91,7 +82,6 @@ private extension SettingsTab {
         }
     }
 
-    /// The board draws a screen with a notch; `macbook` is the nearest system symbol.
     var symbol: String {
         switch self {
         case .notch: "macbook"
@@ -109,7 +99,6 @@ private extension SettingsTab {
     }
 }
 
-/// The toolbar tabs, which put the selected tab's name in the title bar, as standard preferences windows do.
 private final class SettingsTabs: NSTabViewController {
     override func tabView(_ tabView: NSTabView, didSelect tabViewItem: NSTabViewItem?) {
         super.tabView(tabView, didSelect: tabViewItem)
@@ -122,8 +111,6 @@ private final class SettingsTabs: NSTabViewController {
     }
 }
 
-/// One tab, hosting its SwiftUI form at the window's width and asking for the form's own height, which the tab
-/// controller resizes the window to.
 private final class SettingsTabController: NSViewController {
     private let content: AnyView
 
@@ -138,13 +125,11 @@ private final class SettingsTabController: NSViewController {
         let measured = content
             .fixedSize(horizontal: false, vertical: true)
             .onGeometryChange(for: CGFloat.self) { $0.size.height.rounded(.up) } action: { [weak self] height in
-                // After SwiftUI's layout pass, never inside it: resizing the window from there throws.
                 DispatchQueue.main.async { self?.fit(height) }
             }
             .frame(width: SettingsWindow.width)
             .frame(maxHeight: .infinity, alignment: .top)
         view = NSView(hosting: measured)
-        // Measured once before the window shows, so it opens at the tab's height rather than growing into it.
         let height = NSView.fittingHeight(of: content.fixedSize(horizontal: false, vertical: true), width: SettingsWindow.width)
         view.frame.size = NSSize(width: SettingsWindow.width, height: height)
         preferredContentSize = view.frame.size

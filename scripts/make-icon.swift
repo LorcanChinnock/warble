@@ -1,5 +1,3 @@
-// Renders the app icon into Resources/Assets.xcassets, and docs/icon.png (for the README). Run: make icon, which adds
-// Sources/WarbleModel/Design/IconBars.swift for the bars the menu bar icon shares.
 import AppKit
 
 let ink = NSColor(srgbRed: 0.07, green: 0.07, blue: 0.10, alpha: 1)
@@ -15,7 +13,6 @@ func render(size: Int) -> Data {
     let ctx = NSGraphicsContext.current!.cgContext
     ctx.scaleBy(x: s, y: s)
 
-    // macOS icon grid: 824 pt body centered with 100 pt margin.
     let body = CGRect(x: 100, y: 100, width: 824, height: 824)
     let radius: CGFloat = 185
     let tile = NSBezierPath(roundedRect: body, xRadius: radius, yRadius: radius)
@@ -26,7 +23,6 @@ func render(size: Int) -> Data {
     ctx.restoreGState()
     NSGradient(starting: yellowLight, ending: yellow)!.draw(in: tile, angle: -90)
 
-    // A notch at the top edge with three equaliser bars singing below it. A placeholder until the final mark.
     let notch = NSBezierPath()
     let notchRect = CGRect(x: body.midX - 210, y: body.maxY - 190, width: 420, height: 190)
     let corner: CGFloat = 90

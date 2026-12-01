@@ -1,7 +1,4 @@
 #!/bin/sh
-# Runs the tests with coverage and prints line coverage per file for WarbleModel and WarbleCore, lowest first. The app
-# target has no tests, so it isn't measured. Extra arguments go to xcodebuild. PerfTests skip themselves.
-# Usage: scripts/coverage.sh
 set -eu
 cd "$(dirname "$0")/.."
 

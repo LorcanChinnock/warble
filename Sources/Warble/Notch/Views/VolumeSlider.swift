@@ -3,8 +3,6 @@ import Carbon.HIToolbox
 import SwiftUI
 import WarbleCore
 
-/// The output's volume after a speaker, set as the pointer drags. A click on the speaker mutes the output, or unmutes it
-/// at the volume it had.
 struct VolumeSlider: View {
     let volume: Double
     let isMuted: Bool
@@ -12,15 +10,12 @@ struct VolumeSlider: View {
     let toggleMute: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// True while the pointer is on the bar, when the fill follows it at once instead of easing.
     @State private var isDragging = false
 
     var body: some View {
         HStack(spacing: 8) {
             Button(action: toggleMute) {
                 Image(systemName: isMuted ? "speaker.slash.fill" : "speaker.fill")
-                    // The wash reaches 6 pt past the symbol on each side, into the gap before the bar, so the symbol stays
-                    // right-aligned in its column, under where a short elapsed time ends.
                     .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
                     .animation(reduceMotion ? nil : Native.statusSymbolSwap, value: isMuted)
                     .padding(.horizontal, 6)
@@ -53,7 +48,6 @@ struct VolumeSlider: View {
             }
             .accessibilityRepresentation {
                 Slider(value: Binding(get: { volume }, set: { set($0) }), in: 0...1) { Text("Volume") }
-                    // VoiceOver reads this, not the slider's raw 0 to 1.
                     .accessibilityValue(isMuted ? Text("Muted") : Text("\(Int((volume * 100).rounded())) percent"))
             }
         }

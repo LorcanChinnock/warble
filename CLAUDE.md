@@ -72,7 +72,7 @@ The store, in short: `AppState` holds what the app decides, `AppAction` is every
 
 ### Feature notes
 
-Claude Code loads only this file, so read a feature's note before you change that feature. Each holds the feature's detail: what it decides, which types do it, and the edge cases behind it. When you change a feature, update its note in the same PR. To add a feature, see CONTRIBUTING.md › Adding a feature.
+Claude Code loads only this file, so read a feature's note before you change that feature. Each holds the feature's detail: what it decides, which types do it, and the edge cases behind it. Code has no comments, so a note's Decisions section is where the reason for a non-obvious line lives. When you change a feature, update its note in the same PR. To add a feature, see CONTRIBUTING.md › Adding a feature.
 
 | Note | Read it before |
 | --- | --- |
@@ -86,12 +86,13 @@ Claude Code loads only this file, so read a feature's note before you change tha
 | [Motion](docs/architecture/motion.md) | changing how the notch moves between states |
 | [Website](docs/architecture/website.md) | changing `site/` or the user guide |
 | [Performance](docs/architecture/performance.md) | changing anything on the hover, expand or play/pause path, or adding a timer |
+| [Tooling](docs/architecture/tooling.md) | changing the build, `scripts/`, CI workflows, `Config/` or test infrastructure |
 ## Rules enforced by `make lint`
 
 - Use `NSView(hosting:)`, never `NSHostingView(rootView:)`/`NSHostingController`; a plain hosting view crashes when content changes under a visible window. `Design/HostingView.swift`, which defines the helper, is exempt.
 - Don't use `onTapGesture(count: 2)` next to a single tap; every single click waits out the double-click interval. Use one `onTapGesture` and read `NSApp.currentEvent?.clickCount`.
 - WarbleModel and its tests import only Foundation, Synchronization and Testing, plus CoreGraphics inside `#if canImport(CoreGraphics)`.
-- Every `runs-on: macos-*` needs a `# macOS: <reason>` comment on the line above.
+- No comments in code, scripts, workflows, config or the site; the why goes in the feature's note. `scripts/comments.sh check` fails a file over its count in `scripts/comments-baseline.txt`, which only goes down. Use the `delete-comment` skill.
 
 ## CI
 

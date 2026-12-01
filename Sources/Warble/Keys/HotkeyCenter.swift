@@ -5,22 +5,16 @@ import WarbleCore
 
 private let log = Logger.warble("hotkeys")
 
-/// Holds the key Warble takes from every app only briefly: Escape while a notch is open.
 @MainActor
 final class HotkeyCenter: HotkeyRegistrar {
     private var handlerInstalled = false
-    /// The temporary key each owner holds, and what a press does.
     private var temporary: [TemporaryKey: (ref: EventHotKeyRef, onPress: () -> Void)] = [:]
-    /// The one Carbon's handler reaches, since a C callback can't capture it.
     private static weak var current: HotkeyCenter?
 
     init() {
         Self.current = self
     }
 
-    /// Takes `combo` from every app until `unregisterTemporary(for:)`, for a key that only means something briefly,
-    /// such as Escape while a notch is open. Replaces the key `owner` held before and leaves every other owner's alone.
-    /// False when it couldn't be registered.
     @discardableResult
     func registerTemporary(_ combo: KeyCombo, for owner: TemporaryKey, onPress: @escaping () -> Void) -> Bool {
         unregisterTemporary(for: owner)
@@ -55,7 +49,6 @@ final class HotkeyCenter: HotkeyRegistrar {
         InstallEventHandler(GetEventDispatcherTarget(), { _, event, _ in
             var id = EventHotKeyID()
             GetEventParameter(event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID), nil, MemoryLayout<EventHotKeyID>.size, nil, &id)
-            // Carbon dispatches hotkey events on the main thread.
             MainActor.assumeIsolated {
                 if let owner = TemporaryKey.allCases.first(where: { HotkeyCenter.temporaryID($0) == id.id }) {
                     HotkeyCenter.current?.temporary[owner]?.onPress()

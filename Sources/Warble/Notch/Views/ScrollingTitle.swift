@@ -2,18 +2,12 @@ import AppKit
 import SwiftUI
 import WarbleModel
 
-/// A line too long for its room, moving slowly from right to left in a loop with both edges faded. Core Animation runs
-/// the loop in the window server, so the app does no work per frame, at a low frame rate since each frame redraws the
-/// notch. It exists only while the song plays: when the view goes, so does the animation.
 struct ScrollingTitle: NSViewRepresentable {
     let title: String
     let font: NSFont
-    /// The room the title scrolls through.
     let width: CGFloat
     let height: CGFloat
     var color: NSColor = .white
-    /// How long it holds still, with its start in full, before the loop begins; Core Animation waits, so nothing is
-    /// scheduled here.
     var delay: TimeInterval = 0
 
     func makeNSView(context: Context) -> ScrollView {
@@ -29,11 +23,8 @@ struct ScrollingTitle: NSViewRepresentable {
     }
 
     final class ScrollView: NSView {
-        /// The length of the fade at each edge.
         private static let fade: CGFloat = 14
-        /// Slow enough to need few frames, fast enough that 18 points a second doesn't step.
         private static let frameRate = CAFrameRateRange(minimum: 15, maximum: 20, preferred: 20)
-        /// Two copies of the title a loop apart, which moves left by that distance and starts over.
         private let strip = CALayer()
         private let first = CATextLayer()
         private let second = CATextLayer()
@@ -90,7 +81,6 @@ struct ScrollingTitle: NSViewRepresentable {
             loop.timingFunction = CAMediaTimingFunction(name: .linear)
             loop.preferredFrameRateRange = Self.frameRate
             if delay > 0 {
-                // Until it starts the line sits at its start, which has no fade at its left edge.
                 loop.beginTime = strip.convertTime(CACurrentMediaTime(), from: nil) + delay
                 loop.fillMode = .backwards
                 let reveal = CABasicAnimation(keyPath: "colors")
@@ -115,8 +105,6 @@ struct ScrollingTitle: NSViewRepresentable {
             matchScreen()
         }
 
-        /// Draws the text at the density of the screen it's on, which is only known once it's in a window and changes if
-        /// the window moves to another display; layers added by hand don't follow it themselves.
         private func matchScreen() {
             guard let scale = window?.backingScaleFactor else { return }
             CATransaction.begin()

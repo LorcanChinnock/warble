@@ -8,7 +8,6 @@ private let song = PlaybackState(bundleIdentifier: "com.apple.Music", title: "So
 private let airPods: UInt32 = 1
 private let speakers: UInt32 = 2
 
-/// A player's card open over AirPods, with the speakers on offer.
 private struct Run {
     var state = AppState.pausingAfterTenSeconds()
     var now = start

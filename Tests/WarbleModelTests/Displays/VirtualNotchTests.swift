@@ -5,12 +5,10 @@ import Foundation
 import Testing
 @testable import WarbleModel
 
-/// A 14-inch MacBook Pro at its default size, with its notch.
 private let builtIn = NotchDisplay(
     id: "built-in", frame: CGRect(x: 0, y: 0, width: 1512, height: 982), menuBarHeight: 32,
     notch: CGRect(x: 663, y: 950, width: 185, height: 32), isMain: true
 )
-/// A 27-inch display to the right of it, without a notch.
 private let external = NotchDisplay(
     id: "external", frame: CGRect(x: 1512, y: 0, width: 2560, height: 1440), menuBarHeight: 24, notch: nil, isMain: false
 )

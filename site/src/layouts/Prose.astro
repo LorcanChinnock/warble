@@ -7,8 +7,6 @@ interface Props {
   image?: string;
   imageAlt?: string;
   headings?: { depth: number; slug: string; text: string }[];
-  /** Links to every page of a multi-page document, such as the guide, shown in the sidebar under their group's name
-   * when they have one. */
   pages?: { href: string; title: string; current?: boolean; group?: string }[];
   guide?: boolean;
 }
@@ -63,7 +61,6 @@ const side = pages.length > 0 || Astro.slots.has('side');
   .side, .aside-toc { display: grid; gap: 16px; align-content: start; min-width: 0; }
   article { min-width: 0; }
 
-  /* Wide: the pages on the left, the article, then what's on this page on the right. */
   @media (min-width: 1000px) {
     .doc.with-side { grid-template-columns: 250px minmax(0, 1fr); gap: 0 48px; align-items: start; }
     .doc.with-side.with-toc { grid-template-columns: 250px minmax(0, 1fr) 210px; }
@@ -71,7 +68,6 @@ const side = pages.length > 0 || Astro.slots.has('side');
     .aside-toc { grid-column: 3; grid-row: 1; position: sticky; top: 24px; }
     .doc:not(.with-side) .aside-toc { grid-column: 2; }
     article { grid-column: 2; grid-row: 1; }
-    /* The group names already say these are the guide's pages, and the list is always open. */
     summary { display: none; }
   }
   @media (min-width: 1000px) and (max-width: 1199px) {
@@ -89,7 +85,6 @@ const side = pages.length > 0 || Astro.slots.has('side');
   .pages a:hover { background: var(--fill); color: var(--fg); }
   .pages a[aria-current] { background: var(--yellow); color: var(--on-accent); font-weight: 700; }
   .group + .group { margin-top: 18px; }
-  /* Each group of the guide has its own marker: the three accents, then the secondary colour, then an outline. */
   .group-name { display: flex; align-items: center; gap: 8px; margin: 0 0 6px 14px; font: 700 13px/1.4 var(--font); color: var(--fg); }
   .group-name::before { content: ''; flex: none; width: 9px; height: 9px; border-radius: 3px; background: var(--secondary); }
   .group-name[data-group='Get started']::before { background: var(--yellow); }
@@ -114,13 +109,11 @@ const side = pages.length > 0 || Astro.slots.has('side');
 </style>
 
 <script>
-  // Mark the section being read in "On this page", and offer a way back up once the title has scrolled away.
   const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('.on-page a')].map((a) => [a.hash.slice(1), a]));
   const headings = [...document.querySelectorAll<HTMLElement>('.prose h2[id]')].filter((h) => links.has(h.id));
   const title = document.querySelector('.prose h1');
   const toTop = document.querySelector<HTMLElement>('.to-top');
 
-  // The current section is the last one whose heading has passed the top third of the window.
   const mark = () => {
     const line = innerHeight * 0.34;
     const current = headings.findLast((h) => h.getBoundingClientRect().top <= line);
@@ -129,12 +122,9 @@ const side = pages.length > 0 || Astro.slots.has('side');
       else a.removeAttribute('aria-current');
     }
   };
-  // The observed area runs from far above the window down to that line, so every heading that crosses it fires,
-  // even when a single jump (End, Page Down, a dragged scrollbar) carries it past.
   const sections = new IntersectionObserver(mark, { rootMargin: '100000px 0px -66% 0px' });
   headings.forEach((h) => sections.observe(h));
 
-  // The sidebar's lists start collapsed so they don't push the guide down on phones; the wide layout opens them.
   const details = document.querySelectorAll<HTMLDetailsElement>('.side details, .aside-toc details');
   const wide = matchMedia('(min-width: 1000px)');
   const fit = () => details.forEach((d) => (d.open = wide.matches));

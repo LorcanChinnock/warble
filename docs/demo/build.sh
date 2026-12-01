@@ -1,5 +1,4 @@
 #!/bin/sh
-# Builds build/WarbleDemo.app. The adapter names a player by its bundle identifier, so the demo needs a bundle.
 set -eu
 cd "$(dirname "$0")"
 swift build -c release

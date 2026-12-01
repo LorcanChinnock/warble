@@ -2,13 +2,8 @@ import AppKit
 import WarbleCore
 import WarbleModel
 
-/// What a right-click on any notch offers: the app it follows and copying the song, then the menu bar menu's items in
-/// the same order (`AppMenu`), so Warble can be reached from the notch as well as the menu bar. Built only when it
-/// opens, so a resting notch keeps nothing up to date. The menu bar menu (`StatusItem`) is filled by the same code.
 @MainActor
 enum NotchMenu {
-    /// `source` is the bundle identifier of the app that's playing, or while Idle the one that played last. `copyText`
-    /// is the song and artist to copy, from `TrackTitle.copyText`, or `nil` while no track with a title shows.
     static func make(
         source: String?, copyText: String?, updater: Updater, settingsWindow: SettingsWindow, openApp: @escaping () -> Void
     ) -> NSMenu {
@@ -17,8 +12,6 @@ enum NotchMenu {
         return menu
     }
 
-    /// Adds the items to `menu`: the app and Copy Song and Artist when `source` and `copyText` are given, as on the
-    /// notch, and then the menu bar menu's items.
     static func fill(
         _ menu: NSMenu, source: String?, copyText: String?, updater: Updater, settingsWindow: SettingsWindow, openApp: @escaping () -> Void
     ) {
@@ -46,8 +39,6 @@ enum NotchMenu {
                 let check = ActionItem(title: update.title) { updater.checkForUpdates() }
                 if update.hasDot {
                     check.attributedTitle = titleWithDot(update.title)
-                    // The dot is a text attachment, so the item's name would otherwise end in U+FFFC, which VoiceOver
-                    // reads out.
                     check.setAccessibilityTitle(update.title)
                 }
                 check.isEnabled = update.isEnabled
@@ -60,24 +51,20 @@ enum NotchMenu {
                 menu.addItem(.separator())
             }
         }
-        // Items keep the enabled state given above rather than asking their targets.
         menu.autoenablesItems = false
     }
 
-    /// The title followed by the accent dot, as the menu bar menu shows a waiting update.
     private static func titleWithDot(_ title: String) -> NSAttributedString {
         let font = NSFont.menuFont(ofSize: 0)
         let text = NSMutableAttributedString(string: title + " ", attributes: [.font: font])
         let dot = NSTextAttachment()
         dot.image = .updateDot
-        // Centred on the text's x-height, as the menu bar menu's dot sits.
         let size = NSImage.updateDot.size
         dot.bounds = CGRect(x: 0, y: (font.xHeight - size.height) / 2, width: size.width, height: size.height)
         text.append(NSAttributedString(attachment: dot))
         return text
     }
 
-    /// The running app's name, or else the one Finder shows.
     private static func name(of app: URL, bundleIdentifier: String) -> String {
         if let running = NSRunningApplication.runningApplications(withBundleIdentifier: bundleIdentifier).first?.localizedName {
             return running
@@ -87,7 +74,6 @@ enum NotchMenu {
     }
 }
 
-/// A menu item that runs a closure.
 private final class ActionItem: NSMenuItem {
     private let run: () -> Void
 

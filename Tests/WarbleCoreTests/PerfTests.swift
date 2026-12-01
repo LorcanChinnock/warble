@@ -6,15 +6,8 @@ import UniformTypeIdentifiers
 @testable import WarbleCore
 import WarbleModel
 
-/// Times the pure paths that have budgets in `docs/performance.md`: what happens between the player reporting a change and
-/// the notch showing it. It runs only when `WARBLE_PERF` is set, as `Tests/Perf.xctestplan` sets it, so `make test` and
-/// Xcode's default test plan skip it, and `make perf` runs it alone, one test at a time, so other tests don't skew the
-/// timings. Budgets are 2× the baseline measured on the CI runner, the slowest machine that runs them, which leaves room
-/// for noise but still fails on a regression that does the work again on every call.
 @Suite(.serialized, .enabled(if: ProcessInfo.processInfo.environment["WARBLE_PERF"] != nil, "Runs from Tests/Perf.xctestplan (make perf)"))
 struct PerfTests {
-    /// A new track arrives as one line holding everything, its art included, which `AdapterSource` reads before the notch
-    /// hears of it.
     @Test func readingANewTrackWithItsArtStaysInBudget() throws {
         let line = try trackLine(art: cover())
         let time = try fastest {
@@ -25,7 +18,6 @@ struct PerfTests {
         try check(time, budget: .microseconds(Budget.trackLine), "New track with art")
     }
 
-    /// A pause, a play or a seek comes as a short line that changes one or two keys of what's already known, art and all.
     @Test func readingAPauseStaysInBudget() throws {
         var stream = AdapterStream()
         try stream.apply(try trackLine(art: cover()), at: .now)
@@ -38,7 +30,6 @@ struct PerfTests {
         try check(time, budget: .microseconds(Budget.pauseLine), "Pause")
     }
 
-    /// The expanded card's glow takes its colours from each new track's art, off the main thread.
     @Test func pickingTheArtsColoursStaysInBudget() throws {
         let art = try cover()
         let time = try fastest {
@@ -48,16 +39,12 @@ struct PerfTests {
     }
 }
 
-/// Twice the CI runner's baselines in `docs/performance.md`, in microseconds; change both together.
 private enum Budget {
     static let trackLine = 1012.0
     static let pauseLine = 16.2
     static let artworkColours = 2809.0
 }
 
-/// The fastest run of `body`, after one untimed run that warms caches. It runs at least fifteen times and for at least
-/// half a second. A busy runner can only add time, so the fastest run is the closest to what the work costs, and a
-/// slow spell would have to last the whole half second to fail the test.
 private func fastest(_ body: () throws -> Void) throws -> Duration {
     try body()
     let clock = ContinuousClock()
@@ -77,14 +64,11 @@ private func check(_ time: Duration, budget: Duration, _ name: String) throws {
     #expect(time <= budget, "\(name) took \(time), over its \(budget) budget")
 }
 
-/// One unit, so the table reads at a glance: milliseconds from one up, microseconds below.
 private func describe(_ duration: Duration) -> String {
     let microseconds = Double(duration.components.seconds) * 1e6 + Double(duration.components.attoseconds) / 1e12
     return microseconds >= 1000 ? String(format: "%.2f ms", microseconds / 1000) : String(format: "%.2f µs", microseconds)
 }
 
-/// Appends a row to the file `WARBLE_PERF_RESULTS` names, if it's set, for `scripts/ci-test.sh` to turn into the timing
-/// table in the job summary. Tab separated: name, measured, budget.
 private func record(_ name: String, _ measured: String, _ budget: String) {
     guard let path = ProcessInfo.processInfo.environment["WARBLE_PERF_RESULTS"], let handle = FileHandle(forWritingAtPath: path) else {
         return
@@ -94,8 +78,6 @@ private func record(_ name: String, _ measured: String, _ budget: String) {
     try? handle.write(contentsOf: Data("\(name)\t\(measured)\t\(budget)\n".utf8))
 }
 
-/// A 600×600 album cover as a JPEG, the size Music and Spotify usually report: two gradients and a scatter of discs, so
-/// it compresses about as much as a real cover rather than to nothing.
 private func cover() throws -> Data {
     let side = 600
     let space = try #require(CGColorSpace(name: CGColorSpace.sRGB))
@@ -121,7 +103,6 @@ private func cover() throws -> Data {
     return data as Data
 }
 
-/// The line the adapter sends when a new track starts in Music, as in the recorded fixtures, with `art` as its artwork.
 private func trackLine(art: Data) throws -> Data {
     let payload: [String: Any] = [
         "bundleIdentifier": "com.apple.Music",

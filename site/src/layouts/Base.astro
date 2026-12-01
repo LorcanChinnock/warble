@@ -4,12 +4,9 @@ import '../styles/global.css';
 interface Props {
   title?: string;
   description?: string;
-  /** A card for this page's link previews, as a path under /; every page without one shares /og.png. */
   image?: string;
   imageAlt?: string;
-  /** Keeps the page out of search results. */
   noindex?: boolean;
-  /** Names the guide beside Warble in the header, on the guide's pages. */
   guide?: boolean;
 }
 

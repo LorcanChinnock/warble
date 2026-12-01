@@ -2,7 +2,6 @@ import AppKit
 import SwiftUI
 import WarbleCore
 
-/// The displays connected now, kept up to date.
 @MainActor
 final class Displays: DisplayProvider {
     private(set) var displays: [NotchDisplay] = []

@@ -4,14 +4,10 @@ import Foundation
 import os
 import QuartzCore
 
-/// Signposts around launch, expand and play/pause. Instruments shows them. They cost almost nothing
-/// when nobody reads them, and nothing at all while nobody touches the notch, so they never wake Warble while nothing
-/// is playing.
 @MainActor
 enum Perf {
     static let signposter = OSSignposter(logger: .warble("perf"))
 
-    /// Milliseconds since the kernel started this process, so launch time includes what runs before `main`.
     nonisolated static func millisecondsSinceLaunch() -> Int? {
         var info = kinfo_proc()
         var size = MemoryLayout<kinfo_proc>.stride
@@ -24,10 +20,6 @@ enum Perf {
         return Int((Date().timeIntervalSince1970 - started) * 1000)
     }
 
-    /// Times a change from now until the next frame of `screen` after it, which is when the change starts to show. Call it
-    /// just after making the change: the frame comes once this turn of the run loop has committed it. The interval runs
-    /// from the call, and its end message gives `cause` and the milliseconds since `start`, a time on the clock of
-    /// `ProcessInfo.systemUptime` such as an event's timestamp, or since the call without one.
     static func untilNextFrame(_ name: StaticString, on screen: NSScreen?, cause: String, since start: TimeInterval? = nil) {
         guard signposter.isEnabled, let screen else { return }
         let begun = ProcessInfo.processInfo.systemUptime
@@ -38,7 +30,6 @@ enum Perf {
         }
     }
 
-    /// The click or key being handled and its timestamp, for `untilNextFrame`, or `nil` outside of one.
     static var input: (cause: String, timestamp: TimeInterval)? {
         guard let event = NSApp.currentEvent else { return nil }
         switch event.type {
@@ -49,7 +40,6 @@ enum Perf {
     }
 }
 
-/// Calls its body at the next frame of a display, once, through a display link that goes away after it.
 @MainActor
 private final class NextFrame: NSObject {
     private let body: () -> Void
@@ -59,7 +49,6 @@ private final class NextFrame: NSObject {
     }
 
     static func after(on screen: NSScreen, _ body: @escaping () -> Void) {
-        // The link holds its target until it's invalidated.
         let link = screen.displayLink(target: NextFrame(body: body), selector: #selector(fire))
         link.add(to: .main, forMode: .common)
     }

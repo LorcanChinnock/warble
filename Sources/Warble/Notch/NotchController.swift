@@ -5,11 +5,8 @@ import WarbleCore
 
 private let log = Logger.warble("notch")
 
-/// Draws a notch over each camera housing, real or virtual, as `Store` decides, and moves, adds or removes them when
-/// displays change. At rest it does no work: no timers, no polling and no event monitors.
 @MainActor
 final class NotchController {
-    /// What's playing as the notch shows it, which `Store` keeps from what the sources report.
     var playback: PlaybackState? { store.state.playback }
 
     private let environment: AppEnvironment
@@ -18,9 +15,7 @@ final class NotchController {
     private var volume: SystemVolume { environment.volume }
     private var gesture = ScrollGesture()
     private var heldVolume = HeldVolume()
-    /// One for each housing, by `NotchDisplay.id`.
     private var surfaces: [String: NotchSurface] = [:]
-    /// While the displays change, the notches move at once rather than morph.
     private var layingOut = false
     private var observers: [NSObjectProtocol] = []
 
@@ -30,7 +25,6 @@ final class NotchController {
         player.notchFont = store.state.notchFont
         store.onChange = { [weak self] old, new, action in self?.stateChanged(from: old, to: new, by: action) }
         environment.displays.onChange = { [weak self] in self?.layOut() }
-        // Going full screen, or back, switches Space; only then can a display start or stop showing a full-screen app.
         observers.append(NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.readFullScreen() }
         })
@@ -45,8 +39,6 @@ final class NotchController {
         }
     }
 
-    /// Puts a surface over each housing the displays call for, moving the ones that stay and removing
-    /// the rest at once.
     private func layOut() {
         let housings = environment.displays.housings
         let kept = Set(housings.map(\.display))
@@ -89,8 +81,6 @@ final class NotchController {
         return surface
     }
 
-    /// Draws what `Store` decided: the track, the volume and outputs, and each
-    /// notch's state.
     private func stateChanged(from old: AppState, to new: AppState, by action: AppAction) {
         if new.playback != old.playback {
             player.playback = new.playback
@@ -116,7 +106,6 @@ final class NotchController {
             player.keptOutput = new.keptOutputName
         }
         if action.isPlayPause, old.hideAt == nil, old.playback != nil {
-            // Timed from the click or key to the first frame that shows the new state.
             let input = Perf.input
             Perf.untilNextFrame("Play/pause", on: NSApp.currentEvent?.window?.screen ?? NSScreen.main, cause: input?.cause ?? "shortcut", since: input?.timestamp)
         }
@@ -129,7 +118,6 @@ final class NotchController {
             guard old.notchState(display) != .expanded, new.notchState(display) == .expanded else { continue }
             switch action {
             case .tick:
-                // From when the hover delay ended, so a timer that fires late counts against the budget too.
                 let due = store.tickDeadline.map { ProcessInfo.processInfo.systemUptime + $0.timeIntervalSinceNow }
                 surface.measureExpand(cause: "hover", since: due)
             default:
@@ -138,9 +126,6 @@ final class NotchController {
         }
     }
 
-    /// Scrolling over a notch changes the volume, slides through the song or, in a quick flick, skips. The volume is read
-    /// from the volume now, since the card with the slider may not be open, and then followed here while the scroll
-    /// lasts, since a device can report an old volume just after it was set.
     private func scroll(_ event: NSEvent) {
         let phase = ScrollGesture.Phase(
             coasting: !event.momentumPhase.isEmpty, began: event.phase.contains(.began),

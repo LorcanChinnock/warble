@@ -1,16 +1,11 @@
 import Foundation
 
-/// A player Warble reads and controls with AppleScript when mediaremote-adapter can't run, such as after a macOS update
-/// breaks it. Only Music and Spotify, the two most common, and each is scripted only while it's running, since a script
-/// that names an app opens it.
 public enum ScriptedPlayer: String, CaseIterable, Sendable {
     case music = "com.apple.Music"
     case spotify = "com.spotify.client"
 
     public var bundleIdentifier: String { rawValue }
 
-    /// The distributed notification the player posts when it plays, pauses or changes track. It doesn't post one for a
-    /// seek, so Warble reads the player again after each command it sends.
     public var changeNotification: String {
         switch self {
         case .music: "com.apple.Music.playerInfo"
@@ -18,8 +13,6 @@ public enum ScriptedPlayer: String, CaseIterable, Sendable {
         }
     }
 
-    /// Returns `{"stopped"}` when nothing is loaded, otherwise the list that `PlaybackState(player:report:at:)` reads:
-    /// state, title, artist, album, duration and position in seconds, shuffle, repeat, and Spotify's artwork URL.
     public var stateScript: String {
         switch self {
         case .music:
@@ -57,8 +50,6 @@ public enum ScriptedPlayer: String, CaseIterable, Sendable {
         }
     }
 
-    /// Returns the current track's artwork as its encoded bytes, for a player whose `stateScript` can't give a URL, or
-    /// `missing value` for a track without any, such as an imported file, rather than failing.
     public var artworkScript: String? {
         switch self {
         case .music: tell("""
@@ -69,9 +60,6 @@ public enum ScriptedPlayer: String, CaseIterable, Sendable {
         }
     }
 
-    /// Spotify's scripting has only on and off for shuffle and repeat, so any shuffle turns it on. Repeat reads back as
-    /// all, so repeating one, the step after all on the repeat button, turns it off; otherwise the button could never
-    /// turn it off.
     public func script(for command: PlaybackCommand) -> String {
         switch command {
         case .play: tell("play")
@@ -95,8 +83,6 @@ public enum ScriptedPlayer: String, CaseIterable, Sendable {
         }
     }
 
-    /// `body` sent to this player, by bundle ID so a renamed app still answers, giving up after 5 seconds rather than
-    /// the default 2 minutes when the player hangs.
     private func tell(_ body: String) -> String {
         """
         with timeout of 5 seconds
@@ -108,7 +94,6 @@ public enum ScriptedPlayer: String, CaseIterable, Sendable {
     }
 }
 
-/// One item of a script's result.
 public enum ScriptValue: Equatable, Sendable {
     case text(String)
     case number(Double)
@@ -125,8 +110,6 @@ public enum ScriptValue: Equatable, Sendable {
 }
 
 extension PlaybackState {
-    /// What `player`'s `stateScript` reported at `date`, or `nil` when it's stopped, has no title or isn't a list Warble
-    /// knows.
     public init?(player: ScriptedPlayer, report: [ScriptValue], at date: Date) {
         guard report.count == 9, let state = report[0].text, state != "stopped",
               let title = report[1].text, !title.isEmpty else { return nil }
@@ -138,7 +121,6 @@ extension PlaybackState {
             title: title,
             artist: text(2),
             album: text(3),
-            // A radio stream in Music has no duration, and reports 0 in Spotify.
             duration: report[4].number.flatMap { $0 > 0 ? $0 : nil },
             elapsed: report[5].number ?? 0,
             elapsedTimestamp: date,
@@ -148,13 +130,11 @@ extension PlaybackState {
         )
     }
 
-    /// The artwork URL in a `stateScript` report, which only Spotify gives.
     public static func artworkURL(in report: [ScriptValue]) -> URL? {
         guard report.count == 9 else { return nil }
         return report[8].text.flatMap { $0.isEmpty ? nil : URL(string: $0) }
     }
 
-    /// Whether `other` is the same track, so its artwork is the same.
     public func isSameTrack(as other: PlaybackState?) -> Bool {
         guard let other else { return false }
         return bundleIdentifier == other.bundleIdentifier && title == other.title && artist == other.artist
@@ -162,11 +142,8 @@ extension PlaybackState {
     }
 }
 
-/// Which scripted player to show when both are running. A playing player comes before a paused one, and otherwise the
-/// one that changed last, which is usually the one the user just used.
 public struct ScriptedNowPlaying: Equatable, Sendable {
     private var states: [ScriptedPlayer: PlaybackState] = [:]
-    /// The players with a state, the one that changed last at the end.
     private var order: [ScriptedPlayer] = []
 
     public init() {}
@@ -181,7 +158,6 @@ public struct ScriptedNowPlaying: Equatable, Sendable {
         states[player]
     }
 
-    /// Records what `player` reports, `nil` when it stopped or quit.
     public mutating func update(_ player: ScriptedPlayer, _ state: PlaybackState?) {
         guard states[player] != state else { return }
         order.removeAll { $0 == player }

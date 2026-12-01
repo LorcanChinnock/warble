@@ -1,13 +1,10 @@
 import Foundation
 import WarbleCore
 
-/// A track that plays without a player, for `-notchPreviewState resting`. Next and previous change its title; other
-/// commands only change what the notch shows.
 @MainActor
 final class PreviewSource: NowPlayingSource {
     let states: AsyncStream<PlaybackState?>
     private let continuation: AsyncStream<PlaybackState?>.Continuation
-    /// What the notch shows now, which a guess at play/pause may have changed.
     private let current: () -> PlaybackState?
     private var track = 1
 

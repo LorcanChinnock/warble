@@ -1,8 +1,4 @@
 #!/bin/sh
-# Launches a built app, checks it is still running after a few seconds and left no crash report, then quits it. This
-# catches startup failures such as a bad entitlement, a missing resource or a Sparkle misconfiguration, which no unit
-# test reaches. It drives no UI.
-# Usage: scripts/smoke-test.sh [path to WarbleDev.app] (default build/WarbleDev.app)
 set -eu
 
 app=${1:-build/WarbleDev.app}

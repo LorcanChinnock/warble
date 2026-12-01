@@ -2,7 +2,6 @@ import Foundation
 import Testing
 @testable import WarbleModel
 
-/// One point a character, so a width in points is a length in characters.
 private func line(_ title: String, _ artist: String? = nil, width: Double = 22) -> TrackTitle.Line {
     TrackTitle.line(title: title, artist: artist, width: width) { Double($0.count) }
 }

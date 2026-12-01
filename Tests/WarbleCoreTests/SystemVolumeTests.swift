@@ -45,7 +45,6 @@ private final class FakeHardware: AudioHardware {
         }
     }
 
-    /// A Mac whose output `output` has a volume and a mute switch.
     func addOutput(_ id: AudioObjectID, volume: Float32 = 0.5, muted: Bool = false) {
         floats[Key(object: id, property: .volume)] = volume
         uint32s[Key(object: id, property: .mute)] = muted ? 1 : 0

@@ -1,8 +1,5 @@
 import SwiftUI
 
-/// The notch's outline: square bottom-up from `bottomRadius` corners, and top corners that flare outward into the top
-/// edge, as the screen's own corners do around a real notch. A pill (`roundTop` above 0) isn't joined to the top edge,
-/// so its top corners are rounded like the bottom ones and it has no flare.
 struct NotchShape: Shape {
     var topRadius: CGFloat
     var bottomRadius: CGFloat

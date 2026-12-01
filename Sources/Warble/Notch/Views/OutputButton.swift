@@ -3,9 +3,6 @@ import Carbon.HIToolbox
 import SwiftUI
 import WarbleCore
 
-/// The playing output's symbol, which opens a menu of the outputs with the playing one ticked. AirPlay receivers aren't
-/// listed: they aren't Core Audio devices, and the system's route picker, the only public way to them, moves only
-/// Warble's own audio.
 struct OutputButton: View {
     let model: NotchModel
 
@@ -69,7 +66,6 @@ private struct OutputMenu: NSViewRepresentable {
             return true
         }
 
-        // With Keyboard navigation on, Tab reaches it like the buttons around it, and Space or Return opens the menu.
         override var acceptsFirstResponder: Bool { true }
         override var canBecomeKeyView: Bool { NSApp.isFullKeyboardAccessEnabled }
         override var focusRingMaskBounds: NSRect { bounds }
@@ -79,8 +75,6 @@ private struct OutputMenu: NSViewRepresentable {
             if [kVK_Space, kVK_Return].contains(Int(event.keyCode)) {
                 showMenu()
             } else if event.keyCode == kVK_Tab, let content = window?.contentView?.subviews.first {
-                // The last control on the card, which AppKit's key view loop can't leave for the SwiftUI controls, so
-                // Tab and ⇧Tab hand focus back to them.
                 window?.makeFirstResponder(content)
             } else {
                 super.keyDown(with: event)

@@ -77,7 +77,6 @@ private func state(_ player: ScriptedPlayer, title: String = "Song", playing: Bo
 }
 
 @Test func aSpotifyAdHasNoArtworkAndDoesNotKeepTheSongsArt() throws {
-    // What Spotify reported during an ad: no artist or album, and `missing value` for the artwork URL.
     let ad = [ScriptValue.text("playing"), .text("Where Halloween comes Alive"), .text(""), .text(""), .number(30), .number(0),
               .text("songs"), .text("one"), .missing]
     let adState = try #require(PlaybackState(player: .spotify, report: ad, at: reported))
@@ -147,7 +146,6 @@ private func state(_ player: ScriptedPlayer, title: String = "Song", playing: Bo
 }
 
 @Test func spotifysRepeatButtonTurnsRepeatOnThenOff() {
-    // Spotify reads back as off or all, so two presses of the button, which steps off, all, one, must end where they began.
     let on = RepeatMode.off.next
     #expect(ScriptedPlayer.spotify.script(for: .setRepeat(on)).contains("set repeating to true\n"))
     #expect(ScriptedPlayer.spotify.script(for: .setRepeat(on.next)).contains("set repeating to false\n"))

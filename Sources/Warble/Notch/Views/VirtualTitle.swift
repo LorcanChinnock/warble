@@ -3,19 +3,13 @@ import SwiftUI
 import WarbleCore
 import WarbleModel
 
-/// What's playing, in the middle of a resting virtual notch, where a real one has the camera. It stays as wide as the
-/// notch. A title that doesn't fit scrolls slowly in a loop while the song plays (`ScrollingTitle`, in Core Animation);
-/// paused, or with Reduce Motion, it has its end faded and stays where it is. The full title is in the player. Nothing
-/// waits on a timer.
 struct VirtualTitle: View {
     let playback: PlaybackState
     let notch: CGRect
     var face = NotchFont.system
-    /// The colour of the title while it plays, or white.
     var tint: NSColor?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// Room kept clear of the notch's edges, and the length of the fade at the right one.
     private static let margin: CGFloat = 8
     private static let fade: CGFloat = 14
 
@@ -51,10 +45,8 @@ struct VirtualTitle: View {
         .frame(width: width, alignment: line.isCut ? .leading : .center)
         .mask(alignment: .leading) { fadeMask(fades: line.isCut, width: width) }
         .frame(height: notch.height)
-        // Back out to the notch's width, so the wings stay where they are without a title.
         .padding(.horizontal, Self.margin)
         .allowsHitTesting(false)
-        // The art already reads "Now playing: <title> by <artist>".
         .accessibilityHidden(true)
     }
 

@@ -3,10 +3,6 @@ import Carbon.HIToolbox
 import SwiftUI
 import WarbleCore
 
-/// The artwork's two colours rising from the card's bottom corners, or with Increase Contrast a solid border in the
-/// first. Both stop short of the top edge, which stays black to merge with the housing. While a song plays the pools drift
-/// (`DriftGlow`); paused, or with Reduce Motion on, they stand still, so a card left open then costs the window server
-/// nothing.
 struct Glow: View {
     let colours: ArtworkColours?
     let isPlaying: Bool
@@ -18,7 +14,6 @@ struct Glow: View {
             if contrast == .increased {
                 UnevenRoundedRectangle(bottomLeadingRadius: Native.expandedRadius, bottomTrailingRadius: Native.expandedRadius)
                     .strokeBorder(Color(colours.border), lineWidth: Native.contrastBorder)
-                    // Leaves out the top edge, along the screen's.
                     .mask { Rectangle().padding(.top, Native.contrastBorder) }
             } else if !reduceMotion {
                 DriftGlow(colours: colours, isPlaying: isPlaying)

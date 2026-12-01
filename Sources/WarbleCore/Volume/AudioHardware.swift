@@ -1,7 +1,6 @@
 import AudioToolbox
 import CoreAudio
 
-/// What `SystemVolume` reads and sets on an audio object, named apart from Core Audio's addresses.
 enum AudioProperty {
     case defaultOutput, volume, mute
 
@@ -14,7 +13,6 @@ enum AudioProperty {
                 mElement: kAudioObjectPropertyElementMain
             )
         case .volume:
-            // The device's overall volume across its channels, as the volume keys set it.
             AudioObjectPropertyAddress(
                 mSelector: kAudioHardwareServiceDeviceProperty_VirtualMainVolume,
                 mScope: kAudioDevicePropertyScopeOutput,
@@ -30,22 +28,17 @@ enum AudioProperty {
     }
 }
 
-/// The Core Audio calls `SystemVolume` makes, so a test can stand in for a Mac's sound hardware.
 @MainActor
 protocol AudioHardware {
     func defaultOutput() -> AudioObjectID
-    /// Whether `object` has the property and it can be set.
     func isSettable(_ object: AudioObjectID, _ property: AudioProperty) -> Bool
     func float(_ object: AudioObjectID, _ property: AudioProperty) -> Float32?
     func uint32(_ object: AudioObjectID, _ property: AudioProperty) -> UInt32?
     func set(_ object: AudioObjectID, _ property: AudioProperty, float: Float32)
     func set(_ object: AudioObjectID, _ property: AudioProperty, uint32: UInt32)
-    /// Calls `handler` on the main queue whenever the property changes. Returns what removes the listener, or `nil`
-    /// when it couldn't be added.
     func listen(to object: AudioObjectID, _ property: AudioProperty, _ handler: @escaping @MainActor () -> Void) -> (() -> Void)?
 }
 
-/// Core Audio itself.
 @MainActor
 struct CoreAudioHardware: AudioHardware {
     func defaultOutput() -> AudioObjectID {

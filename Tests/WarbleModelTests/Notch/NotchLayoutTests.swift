@@ -5,7 +5,6 @@ import Foundation
 import Testing
 @testable import WarbleModel
 
-/// A 15-inch MacBook Air's notch at More Space, 1920 × 1243: half-point height and origin.
 private let notch = CGRect(x: 856, y: 1205.5, width: 208, height: 37.5)
 
 @Test func nothingIsDrawnWhenHidden() {
@@ -16,7 +15,6 @@ private let notch = CGRect(x: 856, y: 1205.5, width: 208, height: 37.5)
     let frame = try #require(NotchLayout.frame(.resting, notch: notch))
     #expect(frame == CGRect(x: 818.5, y: 1205.5, width: 283, height: 37.5))
     #expect(frame.midX == notch.midX)
-    // The panel covers the housing exactly top to bottom, so no sliver of menu bar shows above or below it.
     #expect(frame.minY == notch.minY)
     #expect(frame.maxY == notch.maxY)
 }
@@ -38,7 +36,6 @@ private let notch = CGRect(x: 856, y: 1205.5, width: 208, height: 37.5)
 @Test func expandedContainsResting() throws {
     let resting = try #require(NotchLayout.frame(.resting, notch: notch))
     let expanded = try #require(NotchLayout.frame(.expanded, notch: notch))
-    // So the panel only grows on the way open, and the shape morphs without jumping sideways.
     #expect(expanded.contains(resting))
 }
 
@@ -63,7 +60,6 @@ private let notch = CGRect(x: 856, y: 1205.5, width: 208, height: 37.5)
 func theCornersAreTheHousingsAtEveryScale(_ scale: MeasuredScale) throws {
     let notch = try #require(MenuBar.notch(safeAreaTop: scale.safeAreaTop, leftArea: scale.leftArea, rightArea: scale.rightArea))
     let pixels = scale.pixelsPerPoint
-    // The same pixels whatever the text size, within what the height's rounding carries over.
     let radius = NotchLayout.cornerRadius(notch: notch) * pixels
     #expect(abs(radius - NotchLayout.cornerRatio * 56) <= NotchLayout.cornerRatio * 0.5 * pixels)
 }
@@ -74,7 +70,6 @@ func eachWingHoldsItsContentWithTheSameMarginAllRound(_ scale: MeasuredScale) th
     let wing = NotchLayout.wing(notch: notch)
     let inset = NotchLayout.inset(notch: notch)
     let content = wing - 2 * inset
-    // A square: the margin beside the content matches the margin above and below it.
     #expect(content + 2 * inset == notch.height)
     #expect(content > 0)
     let resting = try #require(NotchLayout.frame(.resting, notch: notch))
@@ -95,7 +90,6 @@ func theWindowCoversWholePointsAndStaysCentredOnTheHousing(_ scale: MeasuredScal
         #expect(window == window.integral)
         #expect(window.contains(frame))
         #expect(window.maxY == frame.maxY)
-        // The shape is drawn in the middle of the window, so the window's middle has to be the housing's.
         #expect(window.midX == notch.midX)
     }
 }
@@ -160,7 +154,6 @@ func theWindowCoversWholePointsAndStaysCentredOnTheHousing(_ scale: MeasuredScal
     #expect(NotchLayout.window(for: notch, flare: 6) == CGRect(x: 450, y: 643, width: 124, height: 20))
 }
 
-/// Settings' preview: a 160 × 24 virtual notch on a strip 150 tall, with 10 below the card.
 private let previewNotch = CGRect(x: 0, y: 0, width: 160, height: 24)
 
 @Test func thePreviewScaleFitsTheLargeCardAndItsMarginIntoTheStrip() throws {

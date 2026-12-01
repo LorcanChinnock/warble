@@ -2,9 +2,6 @@ import Foundation
 import Testing
 import WarbleCore
 
-// These build the descriptors a script returns rather than run one, which would send Music or Spotify an Apple Event.
-
-/// AppleScript's `missing value`, the type 'msng', which Swift doesn't import as `cMissingValue`.
 private var missingValue: NSAppleEventDescriptor { NSAppleEventDescriptor(typeCode: 0x6D73_6E67) }
 
 @Test func aScriptsTextNumbersAndBooleansAreRead() {
@@ -19,7 +16,6 @@ private var missingValue: NSAppleEventDescriptor { NSAppleEventDescriptor(typeCo
     #expect(ScriptValue(nil) == .missing)
 }
 
-/// What a state script returns, read back the way `ScriptSource` reads it.
 private func stateReport(_ items: [NSAppleEventDescriptor]) -> [ScriptValue] {
     let list = NSAppleEventDescriptor.list()
     for (index, item) in items.enumerated() {
@@ -53,6 +49,6 @@ private func stateReport(_ items: [NSAppleEventDescriptor]) -> [ScriptValue] {
 
 @Test func artworkIsTheBytesReturnedAndMissingValueIsNone() {
     let png = Data([0x89, 0x50, 0x4E, 0x47])
-    #expect(NSAppleEventDescriptor(descriptorType: 0x504E_4766, data: png)?.artworkData == png) // 'PNGf'
+    #expect(NSAppleEventDescriptor(descriptorType: 0x504E_4766, data: png)?.artworkData == png)
     #expect(missingValue.artworkData == nil)
 }

@@ -1,12 +1,4 @@
 #!/bin/sh
-# Spike tooling for #287. Builds a copy of the adapter whose `send` accepts any MediaRemote command,
-# and `send 999` lists the commands the now playing app supports.
-#
-#   likes.sh rec NAME    record `stream --no-diff --micros` to out/NAME.jsonl in the background, ready to be a fixture
-#                        (artwork is left out; set ARTWORK=1 to keep it)
-#   likes.sh cmds NAME   list supported commands to out/NAME-commands.txt and show the like-related ones
-#   likes.sh send ID     send a MediaRemote command
-#   likes.sh stop        stop recording
 set -eu
 
 here=$(cd "$(dirname "$0")" && pwd)

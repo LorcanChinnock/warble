@@ -2,8 +2,6 @@ import Foundation
 import WarbleModel
 
 public extension UpdateStatus {
-    /// The status line under the version in Settings › About, or nil when there's nothing to say: Warble has never
-    /// checked, and the Check for Updates… button beside it says the rest.
     func label(now: Date = .now, calendar: Calendar = .current) -> String? {
         switch self {
         case .off:

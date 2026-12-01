@@ -2,7 +2,6 @@ import Foundation
 import Testing
 @testable import WarbleModel
 
-/// Three releases as the release workflow embeds them: each GitHub release's body, newest first.
 private let embedded = """
 ## [0.2.0](https://github.com/LorcanChinnock/warble/compare/v0.1.0-beta.23...v0.2.0) (2026-11-20)
 
@@ -57,7 +56,6 @@ private let embedded = """
 }
 
 @Test func releaseNotesReadAWrittenSummaryAsItsOwnGroup() {
-    // The release workflow puts docs/releases/<version>.md under the version heading, above release-please's groups.
     let notes = ReleaseNotes("""
     ## [1.0.0](https://github.com/LorcanChinnock/warble/compare/v0.1.0-beta.28...v1.0.0) (2026-12-01)
 

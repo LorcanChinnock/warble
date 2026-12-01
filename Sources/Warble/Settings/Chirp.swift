@@ -1,7 +1,5 @@
 import AVFoundation
 
-/// A bird's two-note chirp, made of sine sweeps when first asked for, so it ships no audio file. One at a time: asking
-/// while it is still sounding does nothing.
 @MainActor
 enum Chirp {
     private static var player: AVAudioPlayer?
@@ -16,7 +14,6 @@ enum Chirp {
 
     private static let sampleRate = 22_050.0
 
-    /// 16-bit mono WAV: two chirps, each a quick rise in pitch with a flutter, and a short gap between them.
     private static let wave: Data = {
         let notes: [(start: Double, end: Double)] = [(3_000, 4_800), (3_400, 5_200)]
         var samples: [Int16] = []

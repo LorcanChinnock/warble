@@ -4,7 +4,6 @@ import ChangelogRelease from '../../components/ChangelogRelease.astro';
 import { readChangelog } from '../../lib/changelog';
 
 const releases = await readChangelog();
-// The newest releases show; the rest wait behind "Show older releases".
 const shown = 8;
 const recent = releases.slice(0, shown);
 const older = releases.slice(shown);
@@ -63,7 +62,6 @@ const squiggle = 'M4 14C40 2 70 22 110 12S190 4 230 14 280 8 296 12';
 <style is:global>
   .changelog .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-  /* The title, the RSS link and the filters, from the board on the redesign canvas. */
   .changelog .head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px; padding-block: clamp(32px, 5vw, 48px) 40px; }
   .changelog h1 { font-size: clamp(44px, 5.5vw, 72px); font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
   .changelog .lede { max-width: 440px; margin: 14px 0 0; font-size: 18px; color: var(--secondary); }
@@ -71,7 +69,6 @@ const squiggle = 'M4 14C40 2 70 22 110 12S190 4 230 14 280 8 296 12';
   .changelog .rss { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 8px 14px; border-radius: 12px; font-size: 14px; font-weight: 700; text-decoration: none; background: var(--fill); }
   .changelog .rss svg { color: var(--pink); }
 
-  /* Everything, New and Fixes: radio labels drawn as a segmented control, so filtering needs no script. */
   .changelog .show { display: flex; margin: 0; padding: 3px; border: 0; border-radius: 12px; background: var(--fill); font-size: 14px; }
   .changelog .show label { display: inline-flex; align-items: center; min-height: 34px; padding: 4px 14px; border-radius: 9px; font-weight: 700; color: var(--secondary); cursor: pointer; transition: background-color 120ms, color 120ms; }
   .changelog .show label:has(:checked) { color: var(--on-accent); background: var(--yellow); }
@@ -85,7 +82,6 @@ const squiggle = 'M4 14C40 2 70 22 110 12S190 4 230 14 280 8 296 12';
   .changelog:has(#show-new:checked) .body:not(:has(.is-new)) .empty,
   .changelog:has(#show-fixes:checked) .body:not(:has(.is-fix)) .empty { display: block; }
 
-  /* The timeline: each release's version and date on the left, on a line with a pip, and its changes on a card. */
   .changelog .body { padding-bottom: 24px; }
   .changelog .timeline { list-style: none; margin: 0; padding: 0; }
   .changelog .release { position: relative; display: grid; grid-template-columns: 200px minmax(0, 1fr); align-items: start; gap: 16px 32px; padding-bottom: 40px; }
@@ -115,7 +111,6 @@ const squiggle = 'M4 14C40 2 70 22 110 12S190 4 230 14 280 8 296 12';
   .changelog .area { display: inline-block; margin-left: 4px; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; vertical-align: 1px; color: var(--secondary); background: var(--fill); }
   .changelog .pr { font: 500 13px/1.6 var(--mono); color: var(--secondary); }
 
-  /* Show older releases. */
   .changelog .older > summary {
     display: flex; width: fit-content; min-height: 44px; align-items: center; margin: 8px auto 0; padding: 10px 18px;
     border-radius: 12px; font-weight: 700; font-size: 15px; list-style: none; cursor: pointer; background: var(--fill);

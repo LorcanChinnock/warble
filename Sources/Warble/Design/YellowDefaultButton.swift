@@ -1,9 +1,6 @@
 import SwiftUI
 
 extension View {
-    /// The redesign's default button: the icon's yellow under dark text, the window's default action. An inactive window
-    /// draws a prominent button without its fill, so the text keeps the system's colour there, or it would be black on
-    /// the dark window.
     func yellowDefaultButton() -> some View {
         modifier(YellowDefaultButton())
     }

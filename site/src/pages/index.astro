@@ -177,7 +177,6 @@ const software = {
 </Base>
 
 <script>
-  // A link to a closed FAQ answer, such as the install panel's to #gatekeeper, opens it; not every browser does that itself.
   const openTarget = () => {
     const target = location.hash && document.querySelector(location.hash);
     if (target instanceof HTMLDetailsElement) target.open = true;

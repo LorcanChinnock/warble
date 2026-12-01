@@ -69,7 +69,6 @@ private func state(_ actions: (AppAction, TimeInterval)...) -> AppState {
 }
 
 @Test func hoverHoldsAPausedTrackAndLeavingStartsTheWaitAgain() {
-    // The pointer opens the notch, so only the pause's countdown could be due, and the pointer holds it.
     var held = state((.playbackReported(track(playing: false)), 0), (.pointer(display: "built-in", inside: true), 2), (.tick, 2 + HoverIntent.expandDelay))
     #expect(held.hovering)
     #expect(held.deadline == nil)

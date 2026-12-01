@@ -2,11 +2,6 @@ import Foundation
 import Testing
 @testable import WarbleModel
 
-// The fixtures are `stream --micros` output recorded on macOS 27, with each image's base64 swapped for a short stand-in
-// ("artwork 1", "artwork 2" and so on). adapter-safari is a local page with an <audio> element and Media Session
-// metadata: play, pause and play again from the adapter, a seek to 2:00, then the tab closed. adapter-youtube is a
-// YouTube tab in Safari: an ad, the video after it, pause and play, the tab closed, then a live stream in another tab.
-
 private func fixture(_ name: String) throws -> [Data] {
     let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Fixtures/\(name).jsonl")
     return try String(contentsOf: url, encoding: .utf8).split(separator: "\n").map { Data($0.utf8) }
@@ -16,7 +11,6 @@ private func epoch(_ micros: Double) -> Date {
     Date(timeIntervalSince1970: micros / 1_000_000)
 }
 
-/// Applies `lines` in order, each received at `date`.
 private func replay(_ lines: ArraySlice<Data>, at date: Date = epoch(1_792_364_900_000_000)) throws -> AdapterStream {
     var stream = AdapterStream()
     for line in lines {
@@ -63,12 +57,10 @@ private let playingLine = line(diff: false, #""bundleIdentifier":"com.apple.Musi
     let lines = try fixture("adapter-safari")
     let started = epoch(1_792_364_847_639_636)
     var stream = try replay(lines[...2])
-    // `playing` turns false on its own line, before the line with the position.
     try stream.apply(lines[3], at: started + 3)
     let paused = try #require(stream.state)
     #expect(!paused.isPlaying)
     #expect(abs(paused.elapsed(at: started + 60) - 3) < 0.000_001)
-    // The image type changes on a line of its own and changes nothing Warble shows.
     try stream.apply(lines[4], at: started + 3.1)
     #expect(stream.state?.elapsed(at: started + 60) == 2.761531)
     #expect(try !stream.apply(lines[5], at: started + 3.2))
@@ -166,7 +158,6 @@ private let playingLine = line(diff: false, #""bundleIdentifier":"com.apple.Musi
     var stream = AdapterStream()
     try stream.apply(line(diff: false, #""bundleIdentifier":"com.apple.Music","title":"Song","playing":true,"elapsedTimeMicros":5000000"#), at: received)
     #expect(stream.state?.elapsed(at: received + 1) == 6)
-    // A later line that changes something else doesn't move the start.
     try stream.apply(line(diff: true, #""artist":"Artist""#), at: received + 10)
     #expect(stream.state?.elapsed(at: received + 1) == 6)
 }

@@ -1,6 +1,5 @@
 import Foundation
 
-/// A key code plus Carbon modifier mask, as used by `RegisterEventHotKey`.
 public struct KeyCombo: Equatable, Hashable, Sendable {
     public static let command: UInt32 = 1 << 8
 

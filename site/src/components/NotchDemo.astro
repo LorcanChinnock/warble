@@ -1,10 +1,4 @@
 ---
-/** A working copy of the notch hanging from the top of a Mac's screen, drawn as the redesign spec's screen crop: a black
- * bezel, the menu bar and the pastel wallpaper, fading into the page below. It matches the app: the housing is 37 points tall with its corners at the app's ratio, resting adds a wing
- * each side for the art and the play-state bars, and the open card is the housing plus 140 points wide and 160 deep, with the
- * app's own rows, sizes and colours (ExpandedContent, Scrubber, PlaybackControls, VolumeSlider). It opens once by itself a
- * moment after it scrolls into view, then waits for a hover. The song and its art are real.
- * Behaviour is in scripts/notch-demo.ts, which ticks only while the card is open on screen. */
 const art = '/media/art-moment-apart.webp';
 ---
 
@@ -73,7 +67,6 @@ const art = '/media/art-moment-apart.webp';
   .menubar .items { display: flex; gap: 18px; }
   .menubar b { font-weight: 700; }
 
-  /* The notch, in the app's own proportions (NotchLayout): the housing, then a wing each side, then the open card. */
   .notch {
     --h: 37px; --w: 170px;
     position: absolute; top: 0; left: 50%; translate: -50% 0; z-index: 2;
@@ -88,7 +81,6 @@ const art = '/media/art-moment-apart.webp';
   .notch[data-state='open'] { width: calc(var(--w) + 140px); height: calc(var(--h) + 160px); border-radius: 0 0 24px 24px; }
   .notch:focus-visible { outline: 3px solid #2b2118; outline-offset: 3px; }
 
-  /* The art's two dominant colours glow from the bottom corners of the open card. */
   .glow {
     position: absolute; inset: 0; opacity: 0; transition: opacity 200ms;
     background:
@@ -137,7 +129,6 @@ const art = '/media/art-moment-apart.webp';
     display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 8px;
     background: none; color: #fff; cursor: pointer; transition: background 150ms, transform 120ms;
   }
-  /* The buttons are drawn at the app's 30pt; the 12pt gaps let each one take a 42 × 44 touch. */
   .controls button { position: relative; }
   .controls button::before { content: ''; position: absolute; inset: -7px -6px; }
   .controls button:hover { background: rgb(255 255 255 / 0.12); }

@@ -1,9 +1,3 @@
-// Renders the 1200×630 social cards in the site's own look: public/og.png for the home page, public/og/<slug>.png for each
-// guide page, and public/og/<page>.png for the changelog, privacy and notch apps pages.
-// The song is Paper Lanterns by Juniper Hale, one of the made-up tracks in docs/demo, and its art is drawn the way
-// docs/demo/Sources/WarbleDemo/Tracks.swift draws it, so no card shows anyone else's music or artwork. The notch is drawn at
-// the app's own sizes, as NotchStill.astro draws it, then scaled up. Run after the brand, the hero, a guide page's title or
-// summary, or a screenshot a card uses changes: npm run og
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -15,7 +9,6 @@ const url = (path) => new URL(path, import.meta.url).href;
 const font = (pkg, file) => url(`../node_modules/${pkg}/files/${file}`);
 const media = (file) => url(`../../docs/media/${file}`);
 
-// NSColor(hue:saturation:brightness:) as CSS.
 const hsb = (h, s, b) => {
   const f = (n) => {
     const k = (n + h * 6) % 6;
@@ -23,8 +16,6 @@ const hsb = (h, s, b) => {
   };
   return `rgb(${f(5)} ${f(3)} ${f(1)})`;
 };
-// Track.artwork(): a gradient from the hue to a darker one 0.12 round the wheel, at -60° in AppKit's terms, with a white ring
-// inset 170 of 600 points and 26 points wide.
 const song = { title: 'Paper Lanterns', artist: 'Juniper Hale', album: 'Slow Weather', hue: 0.92 };
 const top = hsb(song.hue, 0.55, 0.95);
 const bottom = hsb((song.hue + 0.12) % 1, 0.75, 0.45);
@@ -41,7 +32,6 @@ const icons = {
 };
 const bars = '<span class="bars"><i></i><i></i><i></i><i></i><i></i></span>';
 
-// The notch's states, at the app's sizes in points (NotchLayout, ExpandedContent).
 const notch = {
   rest: () => `<div class="notch rest">${art(25)}${bars}</div>`,
   open: ({ ring = false } = {}) => `<div class="notch open">
@@ -55,8 +45,6 @@ const notch = {
 };
 const menu = (items) => `<div class="menu">${items.map((i) => (i === '-' ? '<hr>' : `<p class="${i.on ? 'on' : ''}"><span>${i.title}</span>${i.key ? `<kbd>${i.key}</kbd>` : ''}</p>`)).join('')}</div>`;
 
-// A Mac's screen seen from its top edge, as ScreenCrop draws it on the site: a dark bezel round a pastel wallpaper, with the
-// menu bar along the top and the notch hanging from its middle.
 const screen = (inner, zoom = 1.5, height = 420) => `<div class="bezel" style="height:${height}px"><div class="screen">
   <div class="menubar"><span><b>Music</b> File Edit Song View</span><span>Thu 09:41</span></div>
   <div class="hang" style="zoom:${zoom}">${inner}</div>
@@ -65,7 +53,6 @@ const window = (file, [w, h], [x, y, cw, ch]) => `<div class="window" style="asp
 const list = (items) => `<div class="list">${items.map(([mark, text]) => `<p><b class="${mark === '✓' ? 'yes' : ''}">${mark}</b><span>${text}</span></p>`).join('')}</div>`;
 const code = (lines) => `<div class="code">${lines.map((l) => `<p>${l}</p>`).join('')}</div>`;
 
-// What each card shows beside its title. Anything not listed shows the open notch.
 const scenes = {
   'get-started': screen(`${notch.rest()}<span class="aim">${icons.pointer}</span>`, 1.5, 260),
   'control-playback': screen(notch.open(), 1.35),
@@ -97,11 +84,9 @@ const page = ({ chip, headline, lede, size, scene }) => `<!doctype html>
   .squig { position: relative; display: inline-block; }
   .squig svg { position: absolute; left: -2%; bottom: -0.12em; width: 104%; height: 0.2em; overflow: visible; }
 
-  /* The home card: the headline over a screen whose notch hangs open. */
   .home .head { position: absolute; left: 0; right: 0; top: 64px; display: grid; justify-items: center; text-align: center; }
   .home h1 { max-width: 15ch; }
   .home .stage { position: absolute; left: 170px; right: 170px; top: 300px; height: 360px; }
-  /* Every other card: the title on the left, the scene on the right. */
   .guide .head { position: absolute; left: 48px; top: 140px; width: 520px; display: grid; gap: 22px; }
   .guide .stage { position: absolute; left: 610px; right: 44px; top: 50%; translate: 0 -50%; display: grid; place-items: center; }
 
@@ -186,14 +171,12 @@ const render = (html, out) => {
 const squiggle = `<span class="squig">notch<svg viewBox="0 0 300 24" preserveAspectRatio="none"><path d="M4 14C40 2 70 22 110 12S190 4 230 14 280 8 296 12" fill="none" stroke="#ff7db4" stroke-width="8" stroke-linecap="round"/></svg></span>`;
 render(page({ headline: `Your music, in the ${squiggle}.`, size: 100 }), '../public/og.png');
 
-// Cards of pages that no longer exist would otherwise stay behind.
 rmSync(new URL('../public/og/', import.meta.url), { recursive: true, force: true });
 mkdirSync(new URL('../public/og/', import.meta.url), { recursive: true });
 const sized = (title) => (title.length > 18 ? 64 : 80);
 for (const { slug, title, summary, group } of readGuide()) {
   render(page({ chip: `User guide · ${group}`, headline: title, lede: summary, size: sized(title), scene: scenes[slug] ?? fallback }), `../public/og/${slug}.png`);
 }
-// The other pages, whose titles and descriptions are in src/pages.
 const pages = [
   { slug: 'changelog', headline: 'Changelog', lede: 'What changed in each Warble release, newest first.' },
   { slug: 'privacy', headline: 'Privacy', lede: 'What Warble and this website collect, which is nothing.' },

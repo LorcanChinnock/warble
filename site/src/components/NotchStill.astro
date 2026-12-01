@@ -1,18 +1,12 @@
 ---
-/** Warble's notch in one state, drawn still at the app's own sizes (NotchLayout, ExpandedContent), to hang from the top of a
- * ScreenCrop. Resting is the housing plus a wing each side, 244 × 37; open is 310 × 197; the note is 244 × 73; the notch
- * Warble draws on a display without one is 208 × 24 with the title in its middle. Only NotchDemo moves. */
 type Track = { title: string; artist: string; album: string; art: string; glow: [string, string] };
 interface Props {
   state: 'rest' | 'open' | 'note' | 'drawn';
   track?: Track;
-  /** Where the song is, 0 to 1, and the times either side of the bar. */
   played?: number;
   elapsed?: string;
   remaining?: string;
-  /** The speaker list open under the card, with the Mac's speakers ticked. */
   speakers?: boolean;
-  /** A pointer drawn over the notch, as an offset from the screen's top centre. */
   pointer?: { x: number; y: number };
 }
 const { state, track, played = 0.1, elapsed = '0:18', remaining = '-3:35', speakers = false, pointer } = Astro.props;
@@ -119,8 +113,6 @@ const glow = track && `--glow-a: ${track.glow[0]}; --glow-b: ${track.glow[1]}`;
   .output { width: 34px; height: 20px; }
   .output.laptop { fill: none; stroke: #fff; stroke-width: 1.6; stroke-linejoin: round; }
 
-  /* On a small phone the crop is narrower than the open card, so the card and its speaker list shrink together,
-     both around the top centre of the screen. */
   .open { transform-origin: 50% 0; }
   .speakers { transform-origin: 81px -206px; }
   @container (max-width: 325px) { .open, .speakers { scale: 0.93; } }
