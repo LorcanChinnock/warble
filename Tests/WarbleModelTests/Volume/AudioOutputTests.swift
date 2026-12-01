@@ -20,10 +20,10 @@ private let speakers = AudioOutput(id: 1, name: "MacBook Air Speakers", transpor
 }
 
 @Test func transportCodesAreReadFromCoreAudiosFourCharacterCodes() {
-    #expect(AudioOutput.Transport(code: 0x626C_746E) == .builtIn) // bltn
-    #expect(AudioOutput.Transport(code: 0x626C_7565) == .bluetooth) // blue
-    #expect(AudioOutput.Transport(code: 0x7573_6220) == .usb) // "usb "
-    #expect(AudioOutput.Transport(code: 0x6169_7270) == .airPlay) // airp
+    #expect(AudioOutput.Transport(code: 0x626C_746E) == .builtIn)
+    #expect(AudioOutput.Transport(code: 0x626C_7565) == .bluetooth)
+    #expect(AudioOutput.Transport(code: 0x7573_6220) == .usb)
+    #expect(AudioOutput.Transport(code: 0x6169_7270) == .airPlay)
     #expect(AudioOutput.Transport(code: 0) == .other)
 }
 

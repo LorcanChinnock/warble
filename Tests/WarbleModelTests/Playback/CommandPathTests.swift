@@ -17,7 +17,6 @@ private func playing() -> AppState {
     let runner = makeRunner()
     runner.source = source
     runner.perform(.send(.nextTrack))
-    // The send runs on its own task; give it a turn.
     for _ in 0..<100 where await source.sent.isEmpty {
         await Task.yield()
     }

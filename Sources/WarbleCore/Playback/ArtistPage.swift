@@ -4,11 +4,7 @@ import os
 
 private let log = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Warble", category: "artist")
 
-/// Finds the page of the artist that's playing, only where it can be found exactly rather than by matching names:
-/// Spotify, whose track page names the artist, and a YouTube video in a browser Warble can script, whose channel
-/// YouTube's oEmbed endpoint gives. Nothing is scripted or fetched until a click.
 public enum ArtistPage {
-    /// Where the artist's page is, and the app to open it in, or `nil` for the one that opens the address.
     public struct Page: Equatable, Sendable {
         public var url: URL
         public var app: String?
@@ -16,7 +12,6 @@ public enum ArtistPage {
 
     private static let spotify = "com.spotify.client"
 
-    /// The artist's page for the track titled `title` that `bundleIdentifier` is playing, or `nil` when there's no exact one.
     public static func find(bundleIdentifier: String, title: String) async -> Page? {
         if bundleIdentifier == spotify {
             return await spotifyArtist().map { Page(url: $0, app: nil) }
@@ -27,9 +22,6 @@ public enum ArtistPage {
         return Page(url: channel, app: bundleIdentifier)
     }
 
-    // MARK: - Spotify
-
-    /// The current track's address, such as `spotify:track:4cOd…`, or an empty string when nothing is loaded.
     static let spotifyTrackScript = """
     with timeout of 5 seconds
         tell application id "com.spotify.client"
@@ -39,14 +31,12 @@ public enum ArtistPage {
     end timeout
     """
 
-    /// The track's ID in an address such as `spotify:track:4cOd…`, or `nil` for an episode, an ad or anything else.
     static func spotifyTrackID(_ address: String) -> String? {
         let parts = address.split(separator: ":")
         guard parts.count == 3, parts[0] == "spotify", parts[1] == "track", parts[2].allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber) }) else { return nil }
         return String(parts[2])
     }
 
-    /// The first artist the track's page on open.spotify.com names, as an address that opens in Spotify.
     static func spotifyArtist(inTrackPage html: String) -> URL? {
         guard let match = html.firstMatch(of: /<meta name="music:musician" content="https:\/\/open\.spotify\.com\/artist\/([A-Za-z0-9]+)"/)
         else { return nil }
@@ -54,7 +44,6 @@ public enum ArtistPage {
     }
 
     private static func spotifyArtist() async -> URL? {
-        // A script that names Spotify would open it if it has just quit.
         guard !NSRunningApplication.runningApplications(withBundleIdentifier: spotify).isEmpty,
               let address = await BrowserTabs.run(spotifyTrackScript)?.stringValue,
               let id = spotifyTrackID(address),
@@ -64,9 +53,6 @@ public enum ArtistPage {
         return spotifyArtist(inTrackPage: html)
     }
 
-    // MARK: - YouTube
-
-    /// The oEmbed request for the video at `tab`, or `nil` when `tab` isn't a YouTube video.
     static func oEmbedURL(for tab: URL) -> URL? {
         guard let host = tab.host()?.lowercased(), let components = URLComponents(url: tab, resolvingAgainstBaseURL: false)
         else { return nil }
@@ -83,7 +69,6 @@ public enum ArtistPage {
         return URL(string: "https://www.youtube.com/oembed?format=json&url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3D\(video)")
     }
 
-    /// The channel in an oEmbed response, if it's on YouTube.
     static func channel(inOEmbed response: Data) -> URL? {
         struct Response: Decodable {
             var author_url: String?
@@ -99,8 +84,6 @@ public enum ArtistPage {
         guard let request = oEmbedURL(for: tab), let response = await fetch(request) else { return nil }
         return channel(inOEmbed: response)
     }
-
-    // MARK: - Fetching
 
     private static let session: URLSession = {
         let configuration = URLSessionConfiguration.ephemeral

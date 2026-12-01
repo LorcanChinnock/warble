@@ -1,8 +1,5 @@
 import AppKit
 
-/// Warble has no Dock icon, so it takes one while one of its windows is open, to show in ⌘Tab and get the app menu.
-/// Settings, the update window and the first-run window can be open together, so the icon goes only when the last of
-/// them closes.
 @MainActor
 enum DockIcon {
     enum Holder: Hashable {

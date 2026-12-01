@@ -7,7 +7,6 @@ private let music = "com.apple.Music"
 private let spotify = "com.spotify.client"
 private let safari = "com.apple.Safari"
 
-/// Applies each report `seconds` after `start`: `true` playing, `false` paused, `nil` gone.
 private func priority(_ reports: (String, Bool?, TimeInterval)..., pinned: String? = nil) -> SourcePriority {
     var priority = SourcePriority(pinned: pinned)
     for (source, isPlaying, seconds) in reports {
@@ -60,12 +59,10 @@ private func priority(_ reports: (String, Bool?, TimeInterval)..., pinned: Strin
 
 @Test func aSourceThatStopsAndComesBackStartsAfresh() {
     let back = priority((music, true, 0), (spotify, true, 5), (music, nil, 10), (music, false, 20))
-    // Paused when it came back, so the one still playing comes first.
     #expect(back.ranked == [spotify, music])
 }
 
 @Test func aReportThatChangesNothingKeepsTheOrder() {
-    // Sources report again whenever anything changes, such as the position, not only when they start.
     #expect(priority((music, true, 0), (spotify, true, 5), (music, true, 10)).followed == spotify)
 }
 

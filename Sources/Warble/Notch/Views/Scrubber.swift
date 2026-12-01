@@ -4,16 +4,10 @@ import SwiftUI
 import WarbleCore
 import WarbleModel
 
-/// The elapsed and remaining time either side of a bar that seeks where it's released. While dragging, the bar and the
-/// time follow the pointer and nothing is sent; a live stream, which has no end, shows only the elapsed time. While the
-/// pointer is over the bar, a label above it shows the time there, or while dragging the time the drag will seek to.
 struct Scrubber: View {
     let playback: PlaybackState
     let seek: (TimeInterval) -> Void
-    /// The position the pointer is dragging to, as a fraction of the track.
     @State private var dragged: Double?
-    /// Where the pointer is along the bar while it's over it, which grows the knob and places the time label. The
-    /// card is only in the view while open, so nothing tracks the pointer once it closes.
     @State private var pointer: CGFloat?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -31,7 +25,6 @@ struct Scrubber: View {
                 }
             }
             .accessibilityRepresentation {
-                // A slider, so VoiceOver reads it as one and its adjust gestures seek.
                 if duration > 0 {
                     Slider(value: Binding(get: { position }, set: { seek($0) }), in: 0...duration) { Text("Position") }
                         .accessibilityValue(Text("\(PlaybackState.positionLabel(position)) of \(PlaybackState.positionLabel(duration))"))
@@ -41,13 +34,9 @@ struct Scrubber: View {
                 }
             }
         }
-        // Taller than the bar, so it's an easy target.
         .frame(height: 24)
     }
 
-    /// A time in a fixed 34 pt column, the width of the speaker icon and output button below, so the bar's ends line up
-    /// with the volume bar's. A longer time, such as -12:34 or 1:02:03, runs outward into the card's margin rather than
-    /// pushing the bar in.
     private func time(_ text: String, alignment: Alignment) -> some View {
         Text(verbatim: text)
             .font(.system(size: 11).monospacedDigit())
@@ -61,9 +50,7 @@ struct Scrubber: View {
         GeometryReader { geometry in
             let width = geometry.size.width
             let fraction = min(max(fraction, 0), 1)
-            // The filled part ends in its own rounded tip, and grows a knob to drag while the pointer is on the bar.
             let grown = pointer != nil || dragged != nil
-            // While dragging, the label shows where the drag will seek to; otherwise the time under the pointer.
             let labelX = dragged.map { $0 * width } ?? pointer
             let label = labelX.flatMap { ScrubberHandle.timeLabel(atX: $0, width: width, duration: duration) }
             ZStack {
@@ -100,8 +87,6 @@ struct Scrubber: View {
         }
     }
 
-    /// The time at the pointer, in white on a black pill so it reads over the card's text and glow. VoiceOver skips it:
-    /// the bar already reads as a slider with its position.
     private func timeLabel(_ text: String) -> some View {
         Text(verbatim: text)
             .font(.system(size: 11).monospacedDigit())
@@ -116,7 +101,6 @@ struct Scrubber: View {
     }
 }
 
-/// The filled part of the bar and its knob as one outline, so there's no seam or dip where they meet.
 private struct BarFill: Shape {
     let fraction: Double
     var grown: Double
@@ -138,7 +122,6 @@ private struct BarFill: Shape {
         let r = handle.radius
         var outline = bar.union(Path(ellipseIn: CGRect(x: rect.minX + handle.centre - r, y: mid - r, width: 2 * r, height: 2 * r)))
         if let fillet = handle.fillet {
-            // Fill the corner above and below the join, from the bar's edge along the curve to the knob.
             for flip: CGFloat in [1, -1] {
                 var corner = Path()
                 corner.move(to: at(fillet.start, flip))

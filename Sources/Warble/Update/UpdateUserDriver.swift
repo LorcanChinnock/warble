@@ -6,15 +6,6 @@ import WarbleModel
 
 private let log = Logger.warble("update")
 
-/// Sparkle's user interface for Warble, ported from Shot's. `UpdateWindow` draws the check you asked for, the offer, the
-/// download and the relaunch, in place of Sparkle's standard windows. Sparkle's own alerts still show its first-run
-/// question (whether to check automatically), "You're up to date", errors and "installed", through a standard driver
-/// this one hands those to.
-///
-/// Every choice means what it meant in Sparkle's window: Skip This Version never offers that version again, Remind Me
-/// Tomorrow asks at the next scheduled check, closing the offer is Remind Me Tomorrow, and a critical update can't be put
-/// off. Closing the window while it downloads only hides it. One difference, as in Shot: Install and Relaunch installs as
-/// soon as the download is ready, where Sparkle asked a second time, since you already chose to.
 @MainActor
 final class UpdateUserDriver: NSObject, SPUUserDriver {
     private let standard: SPUStandardUserDriver
@@ -29,7 +20,6 @@ final class UpdateUserDriver: NSObject, SPUUserDriver {
     private var cancellation: (() -> Void)?
     private var installReply: ((SPUUserUpdateChoice) -> Void)?
     private var retryTermination: (() -> Void)?
-    /// Install and Relaunch was pressed in this session, so the ready step installs without asking again.
     private var choseInstall = false
     private var receivedAttention = false
     private var opportuneTime = ContinuousClock.now
@@ -48,31 +38,24 @@ final class UpdateUserDriver: NSObject, SPUUserDriver {
             relaunch: { [weak self] in self?.relaunch() },
             installOnQuit: { [weak self] in self?.installOnQuit() },
             later: { [weak self] in self?.closeWindow() },
-            // Sparkle's checkbox changed the setting at once, before any button, and so does this one.
             setInstallsAutomatically: { [weak owner] on in owner?.automaticallyDownloads = on }
         )
         let center = NotificationCenter.default
         observers.append(center.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.noteAttention() }
         })
-        // noteAttention checks that it's the update window that became key.
         observers.append(center.addObserver(forName: NSWindow.didBecomeKeyNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.noteAttention() }
         })
     }
 
-    /// Whether a check you asked for is running and can be stopped, for About's Cancel.
     var canCancelCheck: Bool {
         model.phase == .checking && cancellation != nil && window != nil
     }
 
-    // MARK: Asking first
-
     func show(_ request: SPUUpdatePermissionRequest, reply: @escaping (SUUpdatePermissionResponse) -> Void) {
         standard.show(request, reply: reply)
     }
-
-    // MARK: Checking
 
     func showUserInitiatedUpdateCheck(cancellation: @escaping () -> Void) {
         self.cancellation = cancellation
@@ -135,8 +118,6 @@ final class UpdateUserDriver: NSObject, SPUUserDriver {
         standard.showUpdaterError(error, acknowledgement: acknowledgement)
     }
 
-    // MARK: Downloading and installing
-
     func showDownloadInitiated(cancellation: @escaping () -> Void) {
         self.cancellation = cancellation
         model.download = UpdateDownloadProgress()
@@ -164,13 +145,10 @@ final class UpdateUserDriver: NSObject, SPUUserDriver {
         model.phase = .preparing(progress)
     }
 
-    /// The download is ready. After Install and Relaunch it installs at once. Otherwise the window says so, even if it was
-    /// closed while downloading, and Relaunch Now installs it.
     func showReady(toInstallAndRelaunch reply: @escaping (SPUUserUpdateChoice) -> Void) {
         if choseInstall {
             log.notice("Update ready; installing and relaunching as chosen")
             model.phase = .installing
-            // A download whose window was closed shows it again, so Warble never quits without saying why.
             showIfHidden()
             reply(.install)
             return
@@ -186,7 +164,6 @@ final class UpdateUserDriver: NSObject, SPUUserDriver {
             model.phase = .installing
             return
         }
-        // Warble didn't quit. Sparkle installs when Warble next quits, and Check for Updates… offers the relaunch again.
         retryTermination = retryTerminatingApplication
         closeWindow()
     }
@@ -200,7 +177,6 @@ final class UpdateUserDriver: NSObject, SPUUserDriver {
         if let window, window.isVisible {
             window.present(activating: true)
         } else if window != nil {
-            // Closed while downloading: Check for Updates… brings it back.
             promptWindow().present(activating: true)
         } else if retryTermination != nil {
             model.phase = .ready
@@ -218,7 +194,6 @@ final class UpdateUserDriver: NSObject, SPUUserDriver {
         choseInstall = false
         receivedAttention = false
         item = nil
-        // Sparkle ends the session right after `Updater` stops it to offer a relaunch, so that offer stays.
         if case .installedWhileRunning = model.phase {} else {
             closeWindow()
         }
@@ -226,9 +201,6 @@ final class UpdateUserDriver: NSObject, SPUUserDriver {
         owner?.updateSessionEnded()
     }
 
-    // MARK: Installed while running
-
-    /// Another installer replaced Warble while it ran: the window offers a relaunch, as the alert it replaces did.
     func showInstalledWhileRunning(version: String, userInitiated: Bool) {
         cancellation = nil
         model.phase = .installedWhileRunning(version: version)
@@ -240,26 +212,17 @@ final class UpdateUserDriver: NSObject, SPUUserDriver {
         }
     }
 
-    // MARK: Gentle reminders
-
-    /// Sparkle calls this, when it's there, at launch and after each check it schedules, so an update found within 3
-    /// seconds can take the keyboard.
     @objc func resetTimeSinceOpportuneUpdateNotice() {
         opportuneTime = .now
     }
 
-    /// Sparkle warns a background app that has no gentle reminders. Warble has one: the menu's "Update to …" item.
     @objc func logGentleScheduledUpdateReminderWarningIfNeeded() {}
 
-    /// Shows what a scheduled check found, always on top of other windows. Near launch it takes the keyboard. Otherwise
-    /// it appears without taking the keyboard from what you're typing in, Warble's own windows included, and the menu
-    /// offers it until you look at it.
     private func showScheduled() {
         let nearLaunch = ContinuousClock.now - opportuneTime <= .seconds(3)
         promptWindow().present(activating: nearLaunch)
     }
 
-    /// The person has seen the offer once its window is key while Warble is active, as Sparkle's standard driver judges it.
     private func noteAttention() {
         guard !receivedAttention, model.phase == .offer, let window, window.isKeyWindow, NSApp.isActive else {
             return
@@ -267,8 +230,6 @@ final class UpdateUserDriver: NSObject, SPUUserDriver {
         receivedAttention = true
         owner?.updateGotAttention()
     }
-
-    // MARK: Choices
 
     private func install() {
         guard let offer = model.offer else {
@@ -286,7 +247,6 @@ final class UpdateUserDriver: NSObject, SPUUserDriver {
         case .notDownloaded:
             model.download = UpdateDownloadProgress()
             model.secondsLeft = nil
-            // Sparkle hands over the download's Cancel once it starts.
             model.canCancel = false
             model.phase = .downloading
         case .downloaded:
@@ -320,7 +280,6 @@ final class UpdateUserDriver: NSObject, SPUUserDriver {
         closeWindow()
     }
 
-    /// Stops the check you asked for, from About's Cancel.
     func cancelCheck() {
         guard model.phase == .checking else {
             return
@@ -342,7 +301,6 @@ final class UpdateUserDriver: NSObject, SPUUserDriver {
         }
     }
 
-    /// Later on Ready: Sparkle installs the update the next time Warble quits.
     private func installOnQuit() {
         if let installReply {
             self.installReply = nil
@@ -350,8 +308,6 @@ final class UpdateUserDriver: NSObject, SPUUserDriver {
         }
         closeWindow()
     }
-
-    // MARK: The window
 
     private func promptWindow() -> UpdateWindow {
         if let window {
@@ -368,9 +324,6 @@ final class UpdateUserDriver: NSObject, SPUUserDriver {
         }
     }
 
-    /// Every way a download ends without Ready, cancelled, failed or the session over, closes the window here, so the
-    /// phase leaves downloading too and the menus' update item goes back to Check for Updates…. Hiding the window
-    /// while it downloads only orders it out and keeps the phase.
     private func closeWindow() {
         window?.orderOut(nil)
         window = nil
@@ -408,8 +361,6 @@ final class UpdateUserDriver: NSObject, SPUUserDriver {
     }
 
     #if DEBUG
-    /// `-updateWindowPreview offer|checking|downloading|ready|installed` shows the window in that state with made-up
-    /// details, since a dev build has no feed. Its buttons only close it, and Cancel while downloading ends the download.
     func preview(_ name: String) {
         let offer = UpdateOffer(version: "0.2.0", build: "200", installedVersion: "0.1.0-beta.14", installedBuild: "114", downloadSize: 6_000_000)
         model.offer = offer
@@ -419,7 +370,6 @@ final class UpdateUserDriver: NSObject, SPUUserDriver {
         model.actions = UpdateWindowModel.Actions(
             install: close, remindLater: close, skip: close, cancel: close, relaunch: close, installOnQuit: close, later: close
         )
-        // Closing the downloading window only hides it, as in a real download, so the menus go on showing its progress.
         model.actions.hide = { [weak self] in self?.window?.orderOut(nil) }
         switch name {
         case "checking":

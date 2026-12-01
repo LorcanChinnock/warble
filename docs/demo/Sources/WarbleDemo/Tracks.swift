@@ -1,6 +1,5 @@
 import AppKit
 
-/// A made-up track. Its art is drawn from `hue`, so the demo ships no images and no one else's artwork.
 struct Track {
     let title: String
     let artist: String
@@ -15,7 +14,6 @@ struct Track {
         Track(title: "Static Bloom", artist: "Kestrel & Vale", album: "Afterimage", duration: 199, hue: 0.75),
     ]
 
-    /// A soft two-colour gradient with a ring, 600 points square.
     func artwork() -> NSImage {
         NSImage(size: NSSize(width: 600, height: 600), flipped: false) { rect in
             let top = NSColor(hue: hue, saturation: 0.55, brightness: 0.95, alpha: 1)

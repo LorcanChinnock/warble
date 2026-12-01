@@ -4,8 +4,6 @@ import os
 
 private let log = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Warble", category: "outputs")
 
-/// The Mac's sound outputs and which one plays, through Core Audio. Choosing one sets the default output, as the Sound
-/// settings do, which needs no permission. AirPlay receivers aren't Core Audio devices, so they never appear here.
 @MainActor
 public final class CoreAudioOutputs: AudioOutputs {
     private var onChange: (() -> Void)?
@@ -13,12 +11,10 @@ public final class CoreAudioOutputs: AudioOutputs {
 
     public init() {}
 
-    /// The outputs to offer, in `AudioOutput.choices` order.
     public var all: [AudioOutput] {
         AudioOutput.choices(deviceIDs().map(output))
     }
 
-    /// The default output's ID.
     public var current: UInt32 {
         var output = AudioObjectID(kAudioObjectUnknown)
         var size = UInt32(MemoryLayout<AudioObjectID>.size)
@@ -27,7 +23,6 @@ public final class CoreAudioOutputs: AudioOutputs {
         return output
     }
 
-    /// Makes `id` the default output. `SystemVolume` follows it.
     public func select(_ id: UInt32) {
         var device = AudioObjectID(id)
         var address = Self.defaultOutputAddress
@@ -37,8 +32,6 @@ public final class CoreAudioOutputs: AudioOutputs {
         }
     }
 
-    /// Calls `onChange` whenever a device comes or goes, or the default output changes, until `stopListening()`. Listen
-    /// only while the outputs show.
     public func startListening(_ onChange: @escaping () -> Void) {
         stopListening()
         self.onChange = onChange
@@ -76,7 +69,6 @@ public final class CoreAudioOutputs: AudioOutputs {
             id: id,
             name: name(of: id),
             transport: AudioOutput.Transport(code: uint32(id, kAudioDevicePropertyTransportType) ?? 0),
-            // `hdpn`, the headphone jack's data source.
             isHeadphoneJack: uint32(id, kAudioDevicePropertyDataSource, scope: kAudioDevicePropertyScopeOutput) == 0x6864_706E,
             hasOutputChannels: outputChannels(of: id) > 0,
             canBeDefault: (uint32(id, kAudioDevicePropertyDeviceCanBeDefaultDevice, scope: kAudioDevicePropertyScopeOutput) ?? 0) != 0,

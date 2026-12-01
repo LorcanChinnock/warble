@@ -7,7 +7,6 @@ private let builtIn = NotchHousing(display: "built-in", frame: CGRect(x: 856, y:
 private let external = NotchHousing(display: "external", frame: CGRect(x: 2800, y: 1400, width: 160, height: 24), isVirtual: true)
 private let song = PlaybackState(bundleIdentifier: "com.apple.Music", title: "Song", artist: "Artist", elapsedTimestamp: start, rate: 1)
 
-/// Both notches with `song` playing, and the effects of everything after it.
 private struct Run {
     var state = AppState.pausingAfterTenSeconds()
     var effects: [AppEffect] = []

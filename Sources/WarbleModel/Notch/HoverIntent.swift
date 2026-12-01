@@ -1,49 +1,30 @@
 import Foundation
 
-/// How far the pointer has opened the notch.
 public enum HoverState: String, CaseIterable, Sendable {
-    /// The pointer is elsewhere, or only passing.
     case resting
-    /// The pointer has stayed on the notch long enough to mean it.
     case expanded
 }
 
-/// Something the pointer or the user did.
 public enum HoverEvent: Equatable, Sendable {
-    /// The pointer entered the area that keeps the notch open: the camera housing itself while Idle or resting, not the
-    /// wings, and the panel once it's open.
     case pointerEntered
     case pointerLeft
-    /// A click outside, or Escape.
     case dismiss
-    /// A menu from the notch opened, such as the outputs or the right-click menu: an open card stays open, wherever the
-    /// pointer goes and whatever is clicked, and a resting notch stays resting, until `menuClosed`.
     case menuOpened
     case menuClosed
-    /// The card has something to read: it stays open until `date` after the pointer leaves, if it is open.
     case keepOpen(until: Date)
 }
 
-/// Decides when the notch opens and closes, so moving the pointer past it on the way to a menu bar item never opens
-/// Warble. It works the same whether anything is playing: while Idle, `.expanded` opens the idle card. It holds no timers: after each call the owner schedules one for `deadline`, if any, and calls
-/// `advance(to:)` when it fires.
 public struct HoverIntent: Equatable, Sendable {
-    /// How long the pointer stays on the notch before it expands.
     public static let expandDelay: TimeInterval = 0.08
-    /// How long after the pointer leaves the notch closes.
     public static let collapseDelay: TimeInterval = 0.15
 
     public private(set) var state = HoverState.resting
-    /// When `state` changes next if nothing else happens, or `nil` when nothing is due.
     public private(set) var deadline: Date?
     private var pointerInside = false
-    /// When the pointer started its stay on the notch; `nil` while it's away, and after a dismiss.
     private var enteredAt: Date?
     private var leftAt: Date?
     private var menuOpen = false
-    /// Until when the card stays open whatever the pointer does, once it has something to read.
     private var keptOpenUntil: Date?
-    /// Whether a menu holds the notch as it is.
     private var held: Bool { menuOpen }
 
     public init() {}
@@ -64,7 +45,6 @@ public struct HoverIntent: Equatable, Sendable {
         case .dismiss:
             guard !held else { return }
             state = .resting
-            // Resting on the notch doesn't open it again until the pointer leaves and comes back.
             enteredAt = nil
             leftAt = nil
         case .menuOpened:
@@ -72,9 +52,7 @@ public struct HoverIntent: Equatable, Sendable {
         case .menuClosed:
             guard menuOpen else { return }
             menuOpen = false
-            // The pointer may have left long ago, over the menu: the wait to close starts now.
             if !pointerInside { leftAt = date }
-            // A resting notch doesn't open under the pointer the menu leaves on it, until it leaves and comes back.
             if state == .resting { enteredAt = nil }
         case .keepOpen(let date):
             guard state == .expanded else { return }
@@ -83,7 +61,6 @@ public struct HoverIntent: Equatable, Sendable {
         deadline = nextDeadline()
     }
 
-    /// Applies every deadline due by `date`.
     public mutating func advance(to date: Date) {
         while let due = deadline, due <= date {
             switch state {

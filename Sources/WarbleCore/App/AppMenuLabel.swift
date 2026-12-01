@@ -2,7 +2,6 @@ import Foundation
 import WarbleModel
 
 public extension UpdateMenuItem {
-    /// The update item's title in the menus.
     var title: String {
         switch self {
         case .check:
@@ -21,7 +20,6 @@ public extension UpdateMenuItem {
 }
 
 public enum AppMenuLabel {
-    /// The menu bar icon's VoiceOver name.
     public static func icon(updateWaiting: Bool) -> String {
         updateWaiting
             ? String(localized: "Warble, update available", comment: "VoiceOver's name for the menu bar icon while an update waits.")

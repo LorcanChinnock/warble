@@ -40,17 +40,14 @@ func theKnobStaysInsideTheBarAtEitherEnd(_ fraction: Double) {
     #expect(fillet.start.y == -ScrubberHandle.barHeight / 2)
     #expect(fillet.start.x < handle.centre - handle.radius)
     #expect(abs(distance(fillet.end, CGPoint(x: handle.centre, y: 0)) - handle.radius) < 0.001)
-    // It meets the knob above the bar, so it fills the corner the dip used to be in.
     #expect(fillet.end.y < -ScrubberHandle.barHeight / 2)
 }
 
 @Test func theCurveRunsAlongTheBarThenAlongTheKnob() throws {
     let handle = ScrubberHandle(fraction: 0.6, width: 200, grown: 1)
     let fillet = try #require(handle.fillet)
-    // Leaving the bar, the first control point lies on the bar's edge, so there is no kink.
     #expect(abs(fillet.control1.y - fillet.start.y) < 0.001)
     #expect(fillet.control1.x > fillet.start.x)
-    // Arriving, the last leg is at right angles to the knob's radius, so it's tangent to the knob.
     let radial = CGPoint(x: fillet.end.x - handle.centre, y: fillet.end.y)
     let leg = CGPoint(x: fillet.end.x - fillet.control2.x, y: fillet.end.y - fillet.control2.y)
     #expect(abs(radial.x * leg.x + radial.y * leg.y) < 0.001)

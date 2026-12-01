@@ -5,12 +5,7 @@ import Synchronization
 
 private let log = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Warble", category: "cover-art")
 
-/// Swaps the picture a browser reports, which is a frame of the video, for the song's album cover from the iTunes Search
-/// API. Only tracks from a browser are looked up, and each song once: the answer is kept, including "no match", so
-/// pausing or seeking never searches again. Until the answer comes the track has no artwork, so the video frame never
-/// shows; with no match, the browser's own picture stays.
 public enum CoverArt {
-    /// What a lookup searches for.
     public struct Query: Hashable, Sendable {
         public var title: String
         public var artist: String?
@@ -31,8 +26,6 @@ public enum CoverArt {
         ]
     }
 
-    /// `states` with each browser track's artwork replaced as above. `cover` finds the cover's bytes, and is the real
-    /// lookup unless a test passes its own.
     public static func replacing(
         _ states: AsyncStream<PlaybackState?>,
         cover: @escaping @Sendable (Query) async -> Data? = CoverArt.fetch
@@ -57,7 +50,6 @@ public enum CoverArt {
                             shared.covers.removeAll()
                         }
                         shared.covers[lookup] = data.map(Shared.Cover.found) ?? .missing
-                        // A newer track has its own lookup, and its own report to show.
                         return shared.latest.flatMap(Query.init) == lookup ? .some(shared.shown()) : nil
                     }
                     if let shown {
@@ -71,7 +63,6 @@ public enum CoverArt {
         return output
     }
 
-    /// `Shared` behind a lock, in a class so the lookups' tasks can hold it; a `Mutex` itself can't be captured.
     private final class Locked: Sendable {
         private let mutex = Mutex(Shared())
 
@@ -86,12 +77,10 @@ public enum CoverArt {
             case missing
         }
 
-        /// The last report as the source sent it.
         var latest: PlaybackState?
         var covers: [Query: Cover] = [:]
         var pending: Set<Query> = []
 
-        /// `latest` with the cover for its track, or no artwork while the cover is still being looked up.
         func shown() -> PlaybackState? {
             guard var state = latest, let query = Query(state) else { return latest }
             switch covers[query] {
@@ -103,9 +92,6 @@ public enum CoverArt {
         }
     }
 
-    // MARK: - The lookup
-
-    /// The search for `query`: songs, a few results, so a wrong first hit can still be skipped.
     static func searchURL(for query: Query) -> URL? {
         var components = URLComponents(string: "https://itunes.apple.com/search")
         components?.queryItems = [
@@ -116,9 +102,6 @@ public enum CoverArt {
         return components?.url
     }
 
-    /// The cover's address in a search response: the first result whose song and artist both appear in what the browser
-    /// reported, since a video title often reads "Artist - Song (Official Video)". Asks for a 600 pixel image, as the
-    /// response only links a 100 pixel one.
     static func coverURL(in response: Data, for query: Query) -> URL? {
         struct Response: Decodable {
             struct Result: Decodable {
@@ -140,7 +123,6 @@ public enum CoverArt {
         return nil
     }
 
-    /// Lowercase letters and digits only, so "Don't Stop" and "dont stop" match.
     private static func normalised(_ text: String) -> String {
         String(text.lowercased().unicodeScalars.filter { CharacterSet.alphanumerics.contains($0) })
     }
@@ -151,7 +133,6 @@ public enum CoverArt {
         return URLSession(configuration: configuration)
     }()
 
-    /// The cover's bytes, or `nil` when nothing matches or Warble is offline.
     @Sendable public static func fetch(_ query: Query) async -> Data? {
         guard let search = searchURL(for: query) else { return nil }
         do {

@@ -1,15 +1,11 @@
 import Foundation
 
-/// A sound output the Mac can play through, as Core Audio describes it.
 public struct AudioOutput: Identifiable, Equatable, Sendable {
-    /// Core Audio's device ID.
     public let id: UInt32
     public let name: String
     public let transport: Transport
-    /// Whether it's the built-in headphone jack rather than the speakers, from the device's data source.
     public let isHeadphoneJack: Bool
     public let hasOutputChannels: Bool
-    /// `kAudioDevicePropertyDeviceCanBeDefaultDevice`: false for most virtual devices, such as Teams' loopback driver.
     public let canBeDefault: Bool
     public let isHidden: Bool
 
@@ -23,11 +19,9 @@ public struct AudioOutput: Identifiable, Equatable, Sendable {
         self.isHidden = isHidden
     }
 
-    /// How a device connects, from `kAudioDevicePropertyTransportType`.
     public enum Transport: Equatable, Sendable {
         case builtIn, bluetooth, usb, hdmi, displayPort, airPlay, thunderbolt, virtual, aggregate, other
 
-        /// From the four-character code Core Audio reports, such as `bltn`.
         public init(code: UInt32) {
             switch code {
             case fourCharCode("bltn"): self = .builtIn
@@ -44,8 +38,6 @@ public struct AudioOutput: Identifiable, Equatable, Sendable {
         }
     }
 
-    /// The outputs to offer, as the Sound settings list them: those with output channels that can be the default and
-    /// aren't hidden, built-in first and the rest by name.
     public static func choices(_ devices: [AudioOutput]) -> [AudioOutput] {
         devices
             .filter { $0.hasOutputChannels && $0.canBeDefault && !$0.isHidden }
@@ -55,7 +47,6 @@ public struct AudioOutput: Identifiable, Equatable, Sendable {
             }
     }
 
-    /// The SF Symbol that pictures it, as Control Centre's sound menu does.
     public var symbol: String {
         switch transport {
         case .builtIn:

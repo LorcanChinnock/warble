@@ -8,7 +8,6 @@ import { rehypeRepoLinks } from './src/lib/rehype.ts';
 
 const repo = 'https://github.com/LorcanChinnock/warble';
 
-/** Drops release-please's "(abc1234)" commit links from CHANGELOG.md; the issue link is enough. */
 function rehypeDropCommitLinks() {
   return (tree) =>
     visit(tree, 'element', (node, index, parent) => {
@@ -23,7 +22,6 @@ function rehypeDropCommitLinks() {
     });
 }
 
-/** Writes Cloudflare's _redirects, so old guide pages go to their new ones. */
 function redirects() {
   return {
     name: 'warble-redirects',
@@ -34,7 +32,6 @@ function redirects() {
           '/sponsor https://github.com/sponsors/LorcanChinnock 302',
           `/releases ${repo}/releases 302`,
           '/docs /docs/get-started/ 301',
-          // A renamed guide page lists its old address in `aliases`.
           ...readGuide().flatMap(({ slug, aliases }) => aliases.map((alias) => `/docs/${alias}/ /docs/${slug}/ 301`)),
         ];
         await writeFile(new URL('_redirects', dir), lines.join('\n') + '\n');
@@ -43,7 +40,6 @@ function redirects() {
   };
 }
 
-/** Indexes the guide's pages into dist/pagefind/ for its search box. The index is static files, so search needs no server. */
 function search() {
   return {
     name: 'warble-search',
@@ -60,7 +56,6 @@ function search() {
 }
 
 export default defineConfig({
-  // The guide's pages carry their own contents and search, so there's no separate home.
   redirects: { '/docs': '/docs/get-started/' },
   site: 'https://warble.lorcanchinnock.com',
   trailingSlash: 'ignore',
@@ -70,9 +65,7 @@ export default defineConfig({
     shikiConfig: { themes: { light: 'github-light', dark: 'github-dark' } },
   },
   vite: {
-    // CHANGELOG.md and docs/media live outside the site folder.
     server: { fs: { allow: ['..'] } },
-    // Keep scripts in files, so the Content-Security-Policy in public/_headers can stay at script-src 'self'.
     build: { assetsInlineLimit: 0 },
   },
 });

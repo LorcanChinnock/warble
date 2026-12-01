@@ -1,12 +1,7 @@
 ---
-/** The top of a Mac's screen, for a notch to hang from: a black bezel, the menu bar and the site's pastel wallpaper, fading
- * into the page below. `external` draws an external display's shorter menu bar, which Warble draws its own notch into.
- * The notch goes in the slot; a crop is a picture, so it takes a `label` for screen readers. */
 interface Props {
   label: string;
-  /** The screen's height in pixels. */
   height: number;
-  /** The app named first in the menu bar. */
   app?: string;
   external?: boolean;
 }
@@ -40,7 +35,6 @@ const { label, height, app = 'Music', external = false } = Astro.props;
   .items { display: flex; gap: 18px; }
   .items b { font-weight: 700; }
   .external .menubar { height: 24px; padding: 0 12px; font-size: 12px; }
-  /* On a phone the crop is barely wider than the notch, so the menu bar keeps its band and drops its words. */
   @media (max-width: 520px) {
     .menubar > * { visibility: hidden; }
   }

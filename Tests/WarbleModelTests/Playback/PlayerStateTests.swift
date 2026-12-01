@@ -25,8 +25,6 @@ private struct Run {
     }
 }
 
-// MARK: Optimistic commands
-
 @Test func playPauseShowsAtOnceAndIsSent() {
     var run = Run()
     run.send(.command(.togglePlayPause), after: 5)
@@ -96,8 +94,6 @@ private struct Run {
     idle.send(.openArtist)
     #expect(idle.effects.isEmpty)
 }
-
-// MARK: Volume and outputs
 
 @Test func theVolumeIsFollowedOnlyWhileThePlayersCardIsOpen() {
     var run = Run()

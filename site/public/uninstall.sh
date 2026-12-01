@@ -1,16 +1,4 @@
 #!/bin/bash
-# Removes Warble from this Mac.
-#
-#   curl -fsSL https://warble.lorcanchinnock.com/uninstall.sh | bash
-#   curl -fsSL https://warble.lorcanchinnock.com/uninstall.sh | bash -s -- --everything
-#
-# By default this quits Warble and moves the app to the Trash, and keeps your settings and the permission you gave it
-# to control Music, Spotify and browsers, so installing Warble again picks up where you left off. With --everything it
-# also removes those and the small cache from checking for updates.
-#
-# Environment: WARBLE_UNINSTALL_APPS (the folder holding Warble.app) and WARBLE_UNINSTALL_HOME (the home folder) exist
-# so scripts/test-uninstall.sh can run this against a local folder. With WARBLE_UNINSTALL_HOME set, the script touches
-# only files under it and leaves the real preferences and permissions alone.
 set -euo pipefail
 
 EVERYTHING=0
@@ -22,8 +10,6 @@ ID="dev.lorcan.Warble"
 say() { printf '%s\n' "$*"; }
 fail() { printf 'Warble was not removed: %s\n' "$*" >&2; exit 1; }
 
-# Finds Warble.app in the folder from WARBLE_UNINSTALL_APPS, or else /Applications and then ~/Applications (where the
-# installer puts it when /Applications isn't writable).
 find_app() {
     local dir
     for dir in "${WARBLE_UNINSTALL_APPS:-/Applications}" "$HOME_DIR/Applications"; do
@@ -57,7 +43,6 @@ main() {
     fi
 
     if [ "$EVERYTHING" = 1 ]; then
-        # macOS can only look up Warble's permissions while the app is still installed, so this comes before the Trash.
         if [ "$TESTING" = 0 ]; then
             tccutil reset All "$ID" > /dev/null 2>&1 || say "Couldn't clear Warble's permissions. Remove Warble in System Settings › Privacy & Security › Automation."
             defaults delete "$ID" > /dev/null 2>&1 || true
@@ -84,5 +69,4 @@ main() {
     say "If Warble was set to open at login, remove it in System Settings › General › Login Items & Extensions."
 }
 
-# Everything runs from this one call, so a download cut off halfway can't run a partial script.
 main "$@"

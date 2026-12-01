@@ -1,15 +1,5 @@
 name: CI
 
-# Every pull request runs two required jobs. `linux` lints and runs WarbleModel's tests on Linux, which keeps it
-# portable. `macos` builds the app and runs every macOS test, so an Apple-side break can't reach main. On
-# release-please's PR, and any PR labelled performance, it also runs the performance budgets: that's the release gate.
-# `adapter` and `adapter-macos-15` check the bundled mediaremote-adapter still works, but aren't required. release-please
-# opens its release PR as the repository's GitHub App (release.yml), so that PR's runs start without approval.
-# There's no run on push to main: PRs are squash-merged, and their merge commit was already tested. warm-cache.yml
-# builds there instead, to save the Linux build cache the pull request check restores.
-# A pull request that changes only the website, the docs or Markdown skips `macos`, which counts as a pass for the
-# required check, so those PRs don't queue for a macOS runner. `adapter` skips too, and `adapter-macos-15` with it.
-# `changes` decides that, and if it fails for any reason, `macos` and `adapter` run after all. Release-please's PR always runs it.
 on:
   pull_request:
 
@@ -21,8 +11,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Decides whether the app needs testing at all. It takes seconds. `macos` runs when this job fails or times out, so a
-  # problem here can't skip the app's checks.
   changes:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -32,7 +20,7 @@ jobs:
     outputs:
       app: ${{ steps.files.outputs.app }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       - id: files
@@ -45,141 +33,104 @@ jobs:
             echo "app=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          # Anything outside site/, docs/ and top-level Markdown files can change the app or its build.
-          # Read into a variable first, so a failed call fails this step (and `macos` runs) instead of reading no files.
-          # A renamed file lists its old path too, so moving a file out of the app counts as an app change.
           files="$(gh api "repos/$REPO/pulls/$PR/files" --paginate --jq '.[] | .filename, (.previous_filename // empty)')"
           app=false
           while IFS= read -r file; do
-            # site/public/install.sh and uninstall.sh are what users run to install and remove Warble, and the macOS job tests them.
             if ! [[ "$file" =~ ^(site/|docs/|[^/]+\.md$) ]] || [[ "$file" == site/public/install.sh || "$file" == site/public/uninstall.sh ]]; then app=true; fi
           done <<< "$files"
           echo "app=$app" >> "$GITHUB_OUTPUT"
 
-  # A required check, so main's ruleset needs it by name. One job, because each job's Linux minutes round up.
   linux:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    # The Swift release of the macos-26 runner's default Xcode. `make test-linux` uses the same image. It's the
-    # official image by tag, not digest: Dependabot can't update a workflow's `container:`, so a digest would go stale,
-    # and this job has no secrets and a read-only token.
     container: swift:6.3
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # The image has no make, so this calls what `make lint` runs.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Lint
         run: scripts/lint.sh
-      # The newest build warm-cache.yml saved on main. Checkout gives every file a new modification time, so SwiftPM
-      # still recompiles them, but about twice as fast as from nothing. A miss just builds cold.
       - name: Restore the build
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: .build
           key: swift-6.3-linux-${{ hashFiles('Package.swift') }}-${{ github.sha }}
           restore-keys: swift-6.3-linux-${{ hashFiles('Package.swift') }}-
-      # Package.swift holds only WarbleModel and its tests, which have no dependencies.
       - name: Test
         run: swift test
 
-  # A required check too. The repository is public, so macOS minutes are free; the cost is queue time, since the free
-  # plan runs 5 macOS jobs at once.
   macos:
     needs: changes
     if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.app == 'true') }}
-    # macOS: builds the app and runs WarbleCore's tests, which need AppKit and Apple's audio frameworks.
     runs-on: macos-26
-    # A run takes about 5 minutes. A hung test would otherwise hold a macOS runner for GitHub's 6-hour default.
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          submodules: true # The app's build phase builds mediaremote-adapter from Vendor/.
-      # Apart from the build, so a run shows how long fetching Sparkle takes next to compiling.
+          submodules: true
       - name: Resolve packages
         run: scripts/xcodebuild.sh -scheme Warble -resolvePackageDependencies -onlyUsePackageVersionsFromResolvedFile
-      # Builds the app and the tests in the Debug configuration, as Xcode's Run and Test do.
       - name: Build
         run: make build-tests ARGS=-onlyUsePackageVersionsFromResolvedFile
-      # Every build extracts the app's strings, so this needs the build above. See scripts/strings.sh.
       - name: Check strings
         run: scripts/strings.sh --check
-      # `make dist` builds a universal app, so the release must compile for Intel too. Compile only; nothing runs it.
       - name: Build for Intel
         run: scripts/xcodebuild.sh -scheme Warble -configuration Debug -destination 'platform=macOS,arch=x86_64' -onlyUsePackageVersionsFromResolvedFile -quiet build
-      # The tests take about a minute. A hang would otherwise hold the runner for the rest of the job's 20 minutes.
       - name: Test on macOS
         timeout-minutes: 10
         run: scripts/ci-test.sh test
         env:
           TEST_ACTION: test-without-building
-      # Runs install.sh and uninstall.sh against local folders; they need macOS for ditto, xattr and sw_vers.
       - name: Test the installer and uninstaller
         timeout-minutes: 2
         run: make test-install test-uninstall
-      # On the release PR, which makes it the release gate, and on any PR labelled performance, to keep ordinary PRs'
-      # runs short. Adding the label doesn't start a run; the next push does. Alone, so other tests running in parallel
-      # don't skew the timings. Budgets: docs/performance.md.
       - name: Perf
         if: startsWith(github.head_ref, 'release-please--') || contains(github.event.pull_request.labels.*.name, 'performance')
         run: scripts/ci-test.sh perf
         env:
           TEST_ACTION: test-without-building
-      # CI builds debug, but `make dist` archives the Release configuration (scripts/bundle.sh) after the release is
-      # tagged. Build it here so a release-only compile error fails the gate, not the release. One slice: the debug Intel
-      # compile covers the other.
       - name: Build the release configuration
         if: startsWith(github.head_ref, 'release-please--')
         run: scripts/xcodebuild.sh -scheme Warble -configuration Release -destination 'platform=macOS,arch=arm64' -onlyUsePackageVersionsFromResolvedFile -quiet build
-      # A test process that crashes leaves only its signal in the log; the report has the stack. See scripts/crash-reports.sh.
       - name: Keep the crash reports
         if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: crash-reports
           path: ${{ runner.temp }}/crash-reports
           if-no-files-found: ignore
           retention-days: 7
-      # Open it in Xcode to see each test's output and any crash, as if the tests had run there.
       - name: Keep the test results
         if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: test-results
           path: ${{ runner.temp }}/Warble.xcresult
           if-no-files-found: ignore
           retention-days: 7
 
-  # Not a required check. The now-playing source runs mediaremote-adapter under /usr/bin/perl, and a macOS update could
-  # stop that working, so this builds both apps as `make bundle` and `make dist` do and runs the adapter's own `test`
-  # in each. Releases build on macOS 26, so adapter-macos-15 runs those same builds on the oldest macOS Warble supports.
-  # It also launches WarbleDev.app for a few seconds (scripts/smoke-test.sh), to catch a build that compiles but won't start.
   adapter:
     needs: changes
     if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.app == 'true') }}
-    # macOS: builds and signs the app, and the adapter needs MediaRemote.
     runs-on: macos-26
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           submodules: true
       - name: Build WarbleDev.app
         run: |
           make bundle
           ditto -c -k --keepParent build/WarbleDev.app build/WarbleDev.zip
-      # Starts the app and checks it stays up for a few seconds with no crash report. See scripts/smoke-test.sh.
       - name: Launch WarbleDev.app
         timeout-minutes: 2
         run: scripts/smoke-test.sh build/WarbleDev.app
       - name: Keep the crash reports
         if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: launch-crash-reports
           path: ~/Library/Logs/DiagnosticReports/WarbleDev*
           if-no-files-found: ignore
           retention-days: 7
-      # `make dist` refuses to sign ad hoc, so give it a self-signed identity that lasts only for this run.
       - name: Create a signing identity
         run: |
           keychain="$RUNNER_TEMP/signing.keychain-db"
@@ -204,7 +155,6 @@ jobs:
             dir="$RUNNER_TEMP/$(basename "$zip" .zip)"
             ditto -x -k "$zip" "$dir"
             r="$(echo "$dir"/*.app)/Contents/Resources"
-            # 3 and 4 are timeouts on an adapter that works, so try again after 2 s and then 10 s, as AdapterSupervisor.testRetryDelays does.
             attempt=1
             for delay in 2 10 ""; do
               status=0
@@ -219,7 +169,7 @@ jobs:
             done
             echo "The adapter in $zip works."
           done
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: apps
           path: build/*.zip
@@ -227,11 +177,10 @@ jobs:
 
   adapter-macos-15:
     needs: adapter
-    # macOS: runs the adapter, which needs MediaRemote, on macOS 15.
     runs-on: macos-15
     timeout-minutes: 10
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: apps
           path: build
@@ -242,7 +191,6 @@ jobs:
             dir="$RUNNER_TEMP/$(basename "$zip" .zip)"
             ditto -x -k "$zip" "$dir"
             r="$(echo "$dir"/*.app)/Contents/Resources"
-            # 3 and 4 are timeouts on an adapter that works, so try again after 2 s and then 10 s, as AdapterSupervisor.testRetryDelays does.
             attempt=1
             for delay in 2 10 ""; do
               status=0

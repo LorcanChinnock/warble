@@ -4,16 +4,12 @@ import os
 
 private let log = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Warble", category: "tabs")
 
-/// Brings the tab that's playing to the front, in the browsers that script it. The adapter says which browser is
-/// playing but not which tab, so the tab is the one whose title contains the track's title (YouTube adds " - YouTube").
-/// The first click asks for Automation permission for that browser; nothing runs until a click.
 public enum BrowserTabs {
     private static let safari = "com.apple.Safari"
     private static let chromium: Set<String> = [
         "com.google.Chrome", "com.brave.Browser", "com.microsoft.edgemac", "company.thebrowser.Browser", "com.vivaldi.Vivaldi",
     ]
 
-    /// The script that selects the tab titled `title`, or `nil` when `bundleIdentifier` isn't a browser Warble can script.
     public static func script(bundleIdentifier: String, title: String) -> String? {
         script(bundleIdentifier: bundleIdentifier, title: title, otherwise: "false") { select in
             """
@@ -25,12 +21,10 @@ public enum BrowserTabs {
         }
     }
 
-    /// The script that returns the address of the tab titled `title`, or an empty string when no tab matches.
     public static func urlScript(bundleIdentifier: String, title: String) -> String? {
         script(bundleIdentifier: bundleIdentifier, title: title, otherwise: "\"\"") { _ in "return URL of t" }
     }
 
-    /// Runs `found` with the statement that selects the tab, in the first tab whose title contains `title`.
     private static func script(bundleIdentifier: String, title: String, otherwise: String, found: (String) -> String) -> String? {
         let quoted = "\"" + title.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"") + "\""
         let select: String, property: String
@@ -59,20 +53,16 @@ public enum BrowserTabs {
         """
     }
 
-    /// Selects the tab and returns true, or returns false when the script fails, the user has turned Automation off, or no
-    /// tab matches, so the caller can open the browser instead.
     public static func focus(bundleIdentifier: String, title: String) async -> Bool {
         guard let source = script(bundleIdentifier: bundleIdentifier, title: title) else { return false }
         return await run(source)?.booleanValue ?? false
     }
 
-    /// The address of the tab titled `title`, or `nil` when the script fails, Automation is off or no tab matches.
     public static func url(bundleIdentifier: String, title: String) async -> URL? {
         guard let source = urlScript(bundleIdentifier: bundleIdentifier, title: title) else { return nil }
         return await run(source)?.stringValue.flatMap { $0.isEmpty ? nil : URL(string: $0) }
     }
 
-    /// Runs `source` off the main thread, logging a failure.
     static func run(_ source: String) async -> NSAppleEventDescriptor? {
         await withCheckedContinuation { continuation in
             DispatchQueue.global(qos: .userInitiated).async {

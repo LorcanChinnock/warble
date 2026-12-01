@@ -10,23 +10,18 @@ export { groups } from './guide-files.ts';
 export interface GuidePage {
   slug: string;
   title: string;
-  /** One line under the title, and on the guide's start page. */
   summary: string;
-  /** The part of the guide it's listed under. */
   group: string;
-  /** About how long the page takes to read, in minutes, at 200 words a minute. */
   minutes: number;
   html: string;
   headings: { depth: number; slug: string; text: string }[];
 }
 
-// Screenshots sit in docs/media, beside the README's; Astro hashes them into /_astro/ and gives their URLs here.
 const media = import.meta.glob<string>('../../../docs/media/*.{png,jpg,gif}', { query: '?url', import: 'default', eager: true });
 const mediaUrls = new Map(Object.entries(media).map(([path, url]) => [path.split('/').pop()!, url]));
 
 const callouts: Record<string, string> = { TIP: 'Tip', NOTE: 'Good to know', WARNING: 'Watch out' };
 
-/** Turns GitHub's alert syntax, a quote starting `[!TIP]`, into a callout box, so it reads the same on GitHub and the site. */
 function rehypeCallouts() {
   return (tree: any) =>
     visit(tree, 'element', (node: any) => {
@@ -42,7 +37,6 @@ function rehypeCallouts() {
     });
 }
 
-/** A WebP's size in pixels, read from its header (lossy, lossless or extended). */
 function webpSize(path: string): [number, number] | undefined {
   const b = readFileSync(path);
   const chunk = b.toString('ascii', 12, 16);
@@ -54,12 +48,6 @@ function webpSize(path: string): [number, number] | undefined {
   }
 }
 
-/**
- * Keeps the guide's screenshots and clips sharp on a Retina screen. Screenshots are taken at 2×, so each shows at half
- * its pixel size, the window's own size, with the size given up front so nothing moves. A GIF plays as the looping
- * clip `npm run media` makes from its 2× recording, when there is one; the Markdown keeps pointing at the GIF, which
- * GitHub shows.
- */
 function rehypeMedia() {
   return (tree: any) =>
     visit(tree, 'element', (node: any) => {
@@ -87,11 +75,6 @@ function rehypeMedia() {
     });
 }
 
-/**
- * Turns a paragraph holding only an image with a title, `![alt](file.png "Caption")`, into a figure on the pastel panel
- * the app's own preview sits on, with the title as its caption. Screenshots of Warble's windows use it; GitHub shows
- * the title as a tooltip.
- */
 function rehypeFigures() {
   return (tree: any) =>
     visit(tree, 'element', (node: any) => {
@@ -109,7 +92,6 @@ function rehypeFigures() {
 
 const textOf = (node: any): string => (node.type === 'text' ? node.value : (node.children ?? []).map(textOf).join(''));
 
-/** Turns a one-line `sh` code block into the same copy block as Copy.astro, so a command in the guide copies in one click. */
 function rehypeCopyCommands() {
   return (tree: any) =>
     visit(tree, 'element', (node: any) => {
@@ -140,7 +122,6 @@ const rendered = await Promise.all(
   }),
 );
 
-/** Where each heading id lives, for links between pages and for /docs/#… links from when the guide was one page. */
 export const anchors: Record<string, string> = {};
 for (const { slug, aliases, anchors: moved } of rendered) {
   for (const id of [slug, ...aliases, ...moved]) anchors[id] ??= `/docs/${slug}/`;
@@ -149,7 +130,6 @@ for (const { slug, headings } of rendered) {
   for (const h of headings) anchors[h.slug] ??= `/docs/${slug}/#${h.slug}`;
 }
 
-/** A guide page, with its links to other sections and its screenshots pointed at the site. */
 export const pages: GuidePage[] = rendered.map(({ slug, title, summary, group, headings, html, markdown }) => ({
   slug,
   title,

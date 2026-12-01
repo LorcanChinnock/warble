@@ -1,11 +1,7 @@
 import Foundation
 
-/// A release's notes as the update window lists them: one entry per version, newest first, each with its groups of
-/// changes. The release workflow embeds the last few releases' notes in the feed, as release-please wrote them, so the
-/// window can show every version since the installed one.
 public struct ReleaseNotes: Equatable, Sendable {
     public struct Version: Equatable, Sendable {
-        /// The version from its heading, or nil for notes with no version headings.
         public var version: String?
         public var groups: [Group]
 
@@ -25,17 +21,11 @@ public struct ReleaseNotes: Equatable, Sendable {
         }
     }
 
-    /// What a group of changes is, from release-please's heading. WarbleCore names them.
     public enum Kind: Equatable, Sendable {
-        /// "Features", shown as New.
         case new
-        /// "Bug Fixes", shown as Fixed.
         case fixed
-        /// "Performance Improvements", shown as Faster.
         case faster
-        /// Any other heading, shown as it is.
         case other(String)
-        /// Items before any heading, shown without one.
         case untitled
     }
 
@@ -55,13 +45,10 @@ public struct ReleaseNotes: Equatable, Sendable {
         versions.allSatisfy { $0.groups.isEmpty }
     }
 
-    /// Whether the update window names each version, which it does only when there's more than one.
     public var showsVersions: Bool {
         versions.count > 1
     }
 
-    /// The lines the update window lists: each version's number while it shows them, each group's heading, and each
-    /// change.
     public var rows: Int {
         versions.reduce(0) { count, version in
             let heading = showsVersions && version.version != nil ? 1 : 0
@@ -69,15 +56,12 @@ public struct ReleaseNotes: Equatable, Sendable {
         }
     }
 
-    /// The list takes its own height up to this many lines, and past it stops growing and scrolls, so a release with one
-    /// change never sits in a tall empty box.
     public static let scrollingRows = 10
 
     public var scrolls: Bool {
         rows > Self.scrollingRows
     }
 
-    /// The format Sparkle gives for an item's notes (`sparkle:format`): "markdown", "plain-text", or HTML by default.
     public static func format(sparkle: String?) -> Format {
         switch sparkle {
         case "markdown": .markdown
@@ -86,7 +70,6 @@ public struct ReleaseNotes: Equatable, Sendable {
         }
     }
 
-    /// The format of notes from a file, from its MIME type or the end of its name, as Sparkle chooses.
     public static func format(mimeType: String?, pathExtension: String?) -> Format {
         let mime = mimeType?.lowercased() ?? ""
         let ext = pathExtension?.lowercased() ?? ""
@@ -99,9 +82,6 @@ public struct ReleaseNotes: Equatable, Sendable {
         return .html
     }
 
-    /// Reads notes. In Markdown and plain text, a `##` heading starts a version, a `###` heading starts a group, and each
-    /// bullet is one change. Other text is left out, so notes with no list have no changes. HTML gives its list items as
-    /// one untitled group.
     public init(_ notes: String, format: Format) {
         switch format {
         case .html:
@@ -112,9 +92,6 @@ public struct ReleaseNotes: Equatable, Sendable {
         }
     }
 
-    /// The versions newer than `installed`. The notes run newest first, so it keeps everything above the installed
-    /// version's heading. When that heading isn't there, because the installed version is older than every version in
-    /// the notes, it keeps them all.
     public func since(_ installed: String) -> ReleaseNotes {
         let installed = Self.normalised(installed)
         guard let index = versions.firstIndex(where: { $0.version.map(Self.normalised) == installed }) else {
@@ -122,8 +99,6 @@ public struct ReleaseNotes: Equatable, Sendable {
         }
         return ReleaseNotes(versions: Array(versions[..<index]))
     }
-
-    // MARK: Reading
 
     private static func markdownVersions(_ notes: String) -> [Version] {
         var versions: [Version] = []
@@ -162,7 +137,6 @@ public struct ReleaseNotes: Equatable, Sendable {
         return versions
     }
 
-    /// The text of a heading at exactly `level`: "## 0.2.0" is level 2, and "### Features" isn't.
     private static func heading(_ line: String, level: Int) -> String? {
         let marker = String(repeating: "#", count: level) + " "
         guard line.hasPrefix(marker) else {
@@ -171,7 +145,6 @@ public struct ReleaseNotes: Equatable, Sendable {
         return String(line.dropFirst(marker.count)).trimmingCharacters(in: .whitespaces)
     }
 
-    /// The version in a release-please heading, "[0.2.0](https://…/compare/…) (2026-11-06)", or the heading's first word.
     private static func versionName(_ heading: String) -> String? {
         var text = heading
         if text.hasPrefix("["), let close = text.firstIndex(of: "]") {
@@ -210,15 +183,10 @@ public struct ReleaseNotes: Equatable, Sendable {
         }
     }
 
-    /// One change as a plain sentence: without the links to issues and commits that release-please adds, without its
-    /// bold scope ("**notch:** "), and starting with a capital.
     private static func clean(_ item: String) -> String {
         var text = item
-        // [text](url) becomes text.
         text = replacing(#"\[([^\]]*)\]\([^)]*\)"#, in: text, with: "$1")
-        // release-please ends each line with the issue and the commit: (#407) (d8d6a10).
         text = replacing(#"(\s*\((#\d+|[0-9a-f]{7,40})(,\s*(#\d+|[0-9a-f]{7,40}))*\))+\s*$"#, in: text, with: "")
-        // A bold scope at the start: **notch:** click…
         text = replacing(#"^\*\*[^*]+:\*\*\s*"#, in: text, with: "")
         text = text.replacingOccurrences(of: "**", with: "").replacingOccurrences(of: "`", with: "")
         text = replacing(#"\s+"#, in: text, with: " ").trimmingCharacters(in: .whitespaces)
@@ -229,7 +197,6 @@ public struct ReleaseNotes: Equatable, Sendable {
     }
 
     private static func decodeEntities(_ text: String) -> String {
-        // &amp; goes last, so "&amp;lt;" becomes "&lt;" rather than "<".
         let entities = [("&lt;", "<"), ("&gt;", ">"), ("&quot;", "\""), ("&#39;", "'"), ("&apos;", "'"), ("&nbsp;", " "), ("&amp;", "&")]
         return entities.reduce(text) { $0.replacingOccurrences(of: $1.0, with: $1.1) }
     }

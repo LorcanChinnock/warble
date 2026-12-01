@@ -4,7 +4,6 @@ import { readChangelog, releaseURL } from '../../lib/changelog';
 const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const labels = { new: 'New', fixed: 'Fix', faster: 'Faster', changed: 'Changed' };
 
-/** One feed item per release in CHANGELOG.md, read by the same parser as /changelog/, with its changes as the text. */
 export const GET: APIRoute = async ({ site }) => {
   const items = (await readChangelog()).slice(0, 30).map((release) => {
     const link = releaseURL(release.version);

@@ -37,7 +37,6 @@ const links = pages.map((p) => ({ href: `/docs/${p.slug}/`, title: p.title, curr
 
 <style is:global>
   .prose .page-head { margin-bottom: 32px; }
-  /* The page's group, with its marker from the sidebar, and how long it takes to read. */
   .prose .eyebrow { display: flex; align-items: center; gap: 6px; margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--secondary); }
   .prose .eyebrow::before { content: ''; flex: none; width: 9px; height: 9px; margin-right: 2px; border-radius: 3px; background: var(--secondary); }
   .prose .eyebrow[data-group='Get started']::before { background: var(--yellow); }
@@ -54,7 +53,6 @@ const links = pages.map((p) => ({ href: `/docs/${p.slug}/`, title: p.title, curr
   .prose .pager a:hover { transform: translateY(-2px); }
   .prose .pager span { font-size: 13px; font-weight: 600; color: var(--secondary); }
 
-  /* Under On this page: a black card with a notch at its top, for anyone reading before they've installed Warble. */
   .try { position: relative; margin-top: 8px; padding: 30px 16px 16px; border-radius: 20px; color: var(--on-notch); background: var(--notch); overflow: hidden; }
   .try-notch { position: absolute; top: 0; left: 50%; translate: -50% 0; width: 84px; height: 20px; border-radius: 0 0 9px 9px; background: var(--bg); }
   .try p { margin: 0 0 12px; font-size: 13.5px; line-height: 1.45; color: var(--on-notch-secondary); }

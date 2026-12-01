@@ -1,15 +1,4 @@
 #!/bin/bash
-# Installs the latest Warble into /Applications.
-#
-#   curl -fsSL https://warble.lorcanchinnock.com/install.sh | bash
-#
-# Warble isn't notarized by Apple. A zip saved by a browser is quarantined, so macOS asks you to approve it in System
-# Settings. curl doesn't quarantine what it downloads, so installing this way opens without that step. The zip is
-# checked against the SHA256SUMS published with the release before anything is copied.
-#
-# Options: --no-open (don't launch Warble afterwards).
-# Environment: WARBLE_INSTALL_BASE (where SHA256SUMS and the zip are fetched from) and WARBLE_INSTALL_DEST (the folder to
-# install into) exist so scripts/test-install.sh can run this against a local folder.
 set -euo pipefail
 
 BASE="${WARBLE_INSTALL_BASE:-https://github.com/LorcanChinnock/warble/releases/latest/download}"
@@ -30,7 +19,6 @@ main() {
     [ "$(uname -s)" = "Darwin" ] || fail "Warble only runs on a Mac."
     [ "$(sw_vers -productVersion | cut -d . -f 1)" -ge 15 ] || fail "Warble needs macOS 15 (Sequoia) or later."
 
-    # Without write access to the folder, use the user's own Applications folder rather than asking for sudo.
     if [ ! -w "$DEST" ]; then
         DEST="$HOME/Applications"
         mkdir -p "$DEST"
@@ -56,7 +44,6 @@ main() {
     [ -d "$work/unpacked/Warble.app" ] || fail "the download didn't contain Warble.app."
 
     target="$DEST/Warble.app"
-    # -f matches the full path, so a WarbleDev build or a copy elsewhere is left running.
     if pgrep -f "$target/Contents/MacOS/" > /dev/null 2>&1; then
         say "Quitting the running Warble..."
         osascript -e 'tell application id "dev.lorcan.Warble" to quit' > /dev/null 2>&1 || true
@@ -66,8 +53,6 @@ main() {
         done
     fi
 
-    # Swap rather than merge, so no file from the old version stays inside the new app and breaks its signature.
-    # macOS keeps Warble's permissions because they follow the signing certificate, not the folder.
     if [ -e "$target" ]; then
         mv "$target" "$work/previous.app"
     fi
@@ -76,7 +61,6 @@ main() {
         [ -e "$work/previous.app" ] && mv "$work/previous.app" "$target"
         fail "couldn't copy Warble into $DEST. Your previous copy, if you had one, is still there."
     fi
-    # Normally nothing to remove, since curl doesn't set it; this covers a zip that was saved by a browser.
     xattr -dr com.apple.quarantine "$target" 2> /dev/null || true
 
     say "Installed Warble in $DEST."
@@ -86,5 +70,4 @@ main() {
     fi
 }
 
-# Everything runs from this one call, so a download cut off halfway can't run a partial script.
 main "$@"

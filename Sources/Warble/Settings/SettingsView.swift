@@ -3,11 +3,8 @@ import SwiftUI
 import WarbleCore
 import WarbleModel
 
-/// The Notch tab: the preview, and every setting that changes what the notch shows or how it looks.
 struct NotchTab: View {
     @Environment(NotchSettings.self) private var notchSettings
-    /// With keyboard navigation on, focus starts on the first setting rather than on the preview above it, which is a
-    /// demonstration rather than a setting.
     @FocusState private var focusesPause: Bool
 
     var body: some View {
@@ -44,8 +41,6 @@ struct NotchTab: View {
                 }
                 .pickerStyle(.segmented)
                 .accentSegments()
-                // A one-line row is named by its label, but a grouped form leaves these controls reporting only their
-                // value, so name them outright.
                 .accessibilityLabel(Text("Size"))
 
                 Picker("Song title font", selection: $settings.notchFont) {
@@ -86,8 +81,6 @@ struct NotchTab: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        // Moved once it's shown, since the window would otherwise start on its first key view, the preview. Only with
-        // keyboard navigation on: otherwise nothing in the window takes focus until it's clicked.
         .onAppear {
             guard NSApp.isFullKeyboardAccessEnabled else { return }
             DispatchQueue.main.async { focusesPause = true }
@@ -95,7 +88,6 @@ struct NotchTab: View {
     }
 }
 
-/// The General tab: whether Warble opens at login, whether its icon is in the menu bar, and where to find help.
 struct GeneralTab: View {
     @Environment(LoginItem.self) private var loginItem
     @Environment(MenuBarIconSetting.self) private var menuBarIcon
@@ -134,13 +126,11 @@ struct GeneralTab: View {
                 LinkRow(Text("If nothing shows in the notch"), url: Site.whenNothingShows)
             }
         }
-        // Login Items can change in System Settings, which tells Warble nothing.
         .onAppear { loginItem.refresh() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in loginItem.refresh() }
     }
 }
 
-/// Where Settings' link rows go.
 private enum Site {
     static let guide = URL(string: "https://warble.lorcanchinnock.com/docs/")!
     static let whenNothingShows = URL(string: "https://warble.lorcanchinnock.com/docs/when-nothing-shows/")!
@@ -151,15 +141,12 @@ private enum Site {
     static let sparkle = URL(string: "https://sparkle-project.org")!
 }
 
-/// The About tab: what Warble is and which version, whether it's up to date, the update switches, links and the
-/// acknowledgements.
 struct AboutTab: View {
     @Environment(Updater.self) private var updater
     private static let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
     @State private var pecks = 0
     @State private var streak = (count: 0, last: Date.distantPast)
     @State private var songs = 0
-    /// What the version line says while the icon sings, and the task that puts it back.
     @State private var song: String?
     @State private var singing: Task<Void, Never>?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -203,7 +190,6 @@ struct AboutTab: View {
                         LinkRow(Text("Sponsor Warble"), url: Site.sponsor)
                     }
                 }
-                // Two forms side by side would each keep their full inset, twice the board's 18 pt between the columns.
                 .padding(.trailing, -11)
                 GroupedForm {
                     Section("Acknowledgements") {
@@ -213,7 +199,6 @@ struct AboutTab: View {
                 }
                 .padding(.leading, -11)
             }
-            // Stacked forms each keep their own top and bottom inset, so close the gap to the board's 18 pt.
             .padding(.top, -10)
             Text("Made by Lorcan Chinnock. Free and open source.")
                 .font(.system(size: 11))
@@ -244,8 +229,6 @@ struct AboutTab: View {
         }
     }
 
-    /// The button beside the status: none in a build that can't update, and Cancel while a check you asked for runs. A
-    /// scheduled check can't be cancelled, so it shows none.
     @ViewBuilder private var statusButton: some View {
         switch updater.status {
         case .off:
@@ -302,8 +285,6 @@ struct AboutTab: View {
         "Bird is the word", "Hold that note…", "Encore!", "A little off key ♭", "Ooh, a worm ♪",
     ]
 
-    /// A click on the icon wobbles it; five in a row, each within a second of the last, make it sing. While it sings,
-    /// further clicks only wobble it and count for nothing, so spamming it can't stack songs, sounds or timers.
     private func peck() {
         let now = Date.now
         streak = (now.timeIntervalSince(streak.last) < 1 ? streak.count + 1 : 1, now)
@@ -326,8 +307,6 @@ struct AboutTab: View {
     }
 }
 
-/// A tab's layout: an optional header above a grouped form, at the window's insets. The form doesn't scroll, because the
-/// window fits it.
 private struct SettingsPage<Header: View, Content: View>: View {
     let header: Header
     let form: Content
@@ -347,7 +326,6 @@ private struct SettingsPage<Header: View, Content: View>: View {
     }
 }
 
-/// A grouped form that doesn't scroll, because the window fits it.
 private struct GroupedForm<Content: View>: View {
     @ViewBuilder let content: Content
 
@@ -358,8 +336,6 @@ private struct GroupedForm<Content: View>: View {
     }
 }
 
-/// A row that opens a web page: its name, then what it links to, if anything, and an arrow, in secondary text. The
-/// whole row is the link. The acknowledgements leave out the arrow, as the board does, so a licence fits its column.
 private struct LinkRow: View {
     let title: Text
     let value: Text?
@@ -367,7 +343,6 @@ private struct LinkRow: View {
     let url: URL
     @Environment(\.openURL) private var openURL
 
-    /// The room between the text and the focus ring.
     private static let ringInset: CGFloat = 6
 
     init(_ title: Text, value: Text? = nil, arrow: Bool = true, url: URL) {
@@ -382,8 +357,6 @@ private struct LinkRow: View {
             openURL(url)
         } label: {
             HStack(spacing: 8) {
-                // The name keeps its width, and a long value wraps beside it, so a name such as mediaremote-adapter
-                // isn't cut short by a long translation of its licence.
                 title
                     .lineLimit(1)
                     .layoutPriority(1)
@@ -401,8 +374,6 @@ private struct LinkRow: View {
                 }
                 .foregroundStyle(.secondary)
             }
-            // The keyboard focus ring follows the label's edges, so a little room inside keeps it off the text. The
-            // same room taken back outside leaves the row where the form puts it.
             .padding(.horizontal, Self.ringInset)
             .padding(.vertical, Self.ringInset / 2)
             .contentShape(Rectangle())
@@ -418,7 +389,6 @@ private struct LinkRow: View {
     }
 }
 
-/// About's status line: a dot or a spinner, then what the last check found. Nothing at all when Warble has never checked.
 private struct UpdateStatusLine: View {
     let status: UpdateStatus
     @Environment(\.colorScheme) private var colorScheme
@@ -442,7 +412,6 @@ private struct UpdateStatusLine: View {
                 .controlSize(.mini)
                 .frame(width: 11, height: 11)
         case .available:
-            // The accent edge gives the yellow a 3:1 boundary on the light window; on dark it doesn't need one.
             Circle()
                 .fill(Color.warbleYellow)
                 .overlay { Circle().strokeBorder(Color.black.opacity(colorScheme == .light ? 0.28 : 0), lineWidth: 0.5) }
@@ -469,23 +438,15 @@ private extension SettingsPage where Header == EmptyView {
 }
 
 extension View {
-    /// Names a row whose label has two `Text`s, since such a row reports no VoiceOver name of its own: the title as its
-    /// label and the line under it as its hint.
     func described(_ title: Text, _ detail: Text?) -> some View {
         accessibilityLabel(title)
             .accessibilityHint(detail ?? Text(verbatim: ""))
     }
 
-    /// The icon's yellow on a switch that's on. It's set on each control rather than as the app's accent colour, because
-    /// the system draws the selected toolbar tab's label in the accent, and text is never yellow. With Increase Contrast
-    /// in the light appearance it's a darker gold, so the switch has a 3:1 boundary against the window.
     func accentSwitch() -> some View {
         modifier(AccentSwitch())
     }
 
-    /// The icon's yellow on the chosen segment. With Increase Contrast it keeps the system's own high-contrast segments
-    /// instead: the yellow is about 1.3:1 against the track, and a gold dark enough for 3:1 turns the label white, which
-    /// is too faint on it.
     func accentSegments() -> some View {
         modifier(AccentSegments())
     }
@@ -512,11 +473,9 @@ private struct AccentSegments: ViewModifier {
     }
 }
 
-/// A few notes that drift up from the icon and fade, each on its own sway, once `trigger` changes. Nothing runs before then.
 private struct Notes: View {
     let trigger: Int
     private static let glyphs = ["♪", "♫", "♪", "♫", "♪"]
-    /// The website's pink and sky.
     private static let colours = [Color(hex: 0xFF7DB4), Color(hex: 0x7FBEDF)]
 
     private struct Flight {

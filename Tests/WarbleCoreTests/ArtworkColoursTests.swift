@@ -5,7 +5,6 @@ import Testing
 import UniformTypeIdentifiers
 @testable import WarbleCore
 
-/// An image `width` by `height` pixels, filled by `fill` for each pixel's position from the top left.
 private func image(width: Int = 40, height: Int = 40, _ fill: (Int, Int) -> (UInt8, UInt8, UInt8, UInt8)) throws -> CGImage {
     var pixels = [UInt8]()
     for y in 0..<height {

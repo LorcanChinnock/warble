@@ -4,9 +4,6 @@ import WarbleModel
 
 private let log = Logger.warble("settings")
 
-/// What Settings chooses about the notch: whether a virtual notch shows the title in its middle, how long a paused song
-/// stays, when a virtual notch is there, how big the open card is and the face of the notch's title. Each is kept in Warble's own preferences and handed to the store, which decides what
-/// follows.
 @MainActor
 @Observable
 final class NotchSettings {
@@ -74,7 +71,6 @@ final class NotchSettings {
         pauseDelay = defaults.string(forKey: Self.pauseDelayKey).flatMap(PauseDelay.init) ?? .standard
     }
 
-    /// Tells the store what was saved, once it exists.
     func start() {
         if !showsVirtualTitle {
             dispatch(.virtualTitleChanged(false))

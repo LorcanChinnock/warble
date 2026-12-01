@@ -2,15 +2,10 @@ import AppKit
 import SwiftUI
 import WarbleModel
 
-/// One line of the expanded card's text. It fits, or ends in "…"; one that doesn't fit, while the song plays and Reduce
-/// Motion is off, holds still for `TitleScroll.startDelay` and then scrolls in a loop (`ScrollingTitle`). The view lives
-/// only while it scrolls, so pausing or closing the card brings back the plain text.
 struct MarqueeLine: View {
     let text: String
     let font: NSFont
-    /// Greyed, as the artist and album are; otherwise white, as the title is.
     var isSecondary = false
-    /// The colour of a line that isn't secondary, or white.
     var tint: NSColor?
     let isPlaying: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion

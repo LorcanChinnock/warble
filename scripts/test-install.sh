@@ -1,6 +1,4 @@
 #!/bin/bash
-# Runs site/public/install.sh against a local folder standing in for the GitHub release, and checks that a good
-# download installs, a tampered one is refused, and a failed install leaves the previous copy in place.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -23,17 +21,14 @@ ditto -c -k --keepParent "$work/app/Warble.app" "$release/Warble-v9.9.9.zip"
 
 run() { WARBLE_INSTALL_BASE="file://$release" WARBLE_INSTALL_DEST="$dest" "$script" --no-open; }
 
-# 1. A good download installs.
 run > /dev/null
 [ "$(cat "$dest/Warble.app/Contents/MacOS/Warble")" = "new" ] || { echo "FAIL: Warble.app wasn't installed"; exit 1; }
 if xattr -lr "$dest/Warble.app" | grep -q com.apple.quarantine; then echo "FAIL: the installed app is quarantined"; exit 1; fi
 
-# 2. An install over an older copy replaces it without keeping its files.
 echo "stale" > "$dest/Warble.app/Contents/stale.txt"
 run > /dev/null
 [ ! -e "$dest/Warble.app/Contents/stale.txt" ] || { echo "FAIL: a file from the old copy survived"; exit 1; }
 
-# 3. A download that doesn't match its checksum is refused, and the installed copy is untouched.
 echo "tampered" > "$work/app/Warble.app/Contents/MacOS/Warble"
 rm "$release/Warble-v9.9.9.zip"
 ditto -c -k --keepParent "$work/app/Warble.app" "$release/Warble-v9.9.9.zip"

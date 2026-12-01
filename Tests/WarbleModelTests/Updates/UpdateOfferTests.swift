@@ -20,7 +20,6 @@ private let start = Date(timeIntervalSinceReferenceDate: 800_000_000)
 }
 
 @Test func remindMeTomorrowIsHiddenWithoutAutomaticChecks() {
-    // It waits for the next scheduled check, and there isn't one.
     let buttons = UpdateOfferButtons(offer: offer(), automaticallyChecks: false, allowsAutomaticUpdates: false)
     #expect(buttons.later == .hidden)
     #expect(buttons.showsSkip)
@@ -33,7 +32,6 @@ private let start = Date(timeIntervalSinceReferenceDate: 800_000_000)
 }
 
 @Test func installOnQuitStaysWithoutAutomaticChecks() {
-    // Unlike Remind Me Tomorrow, it doesn't wait for a scheduled check.
     #expect(UpdateOfferButtons(offer: offer(stage: .installing), automaticallyChecks: false, allowsAutomaticUpdates: false).later == .installOnQuit)
 }
 
@@ -41,7 +39,6 @@ private let start = Date(timeIntervalSinceReferenceDate: 800_000_000)
     let critical = UpdateOfferButtons(offer: offer(critical: true), automaticallyChecks: true, allowsAutomaticUpdates: true)
     #expect(!critical.showsSkip)
     #expect(critical.later == .hidden)
-    // A critical major upgrade can still be skipped, as in Sparkle.
     let major = UpdateOfferButtons(offer: offer(critical: true, major: true), automaticallyChecks: true, allowsAutomaticUpdates: true)
     #expect(major.showsSkip)
     #expect(major.later == .remindTomorrow)
@@ -96,7 +93,6 @@ private let start = Date(timeIntervalSinceReferenceDate: 800_000_000)
     progress.receive(1_000_000, at: start)
     #expect(progress.secondsLeft(now: start.addingTimeInterval(0.5)) == nil)
     progress.receive(1_000_000, at: start.addingTimeInterval(2))
-    // 2 MB in 2 seconds leaves 4 MB, about 4 seconds.
     #expect(progress.secondsLeft(now: start.addingTimeInterval(2)) == 4)
     progress.receive(4_000_000, at: start.addingTimeInterval(4))
     #expect(progress.secondsLeft(now: start.addingTimeInterval(4)) == nil)
@@ -112,10 +108,8 @@ private let start = Date(timeIntervalSinceReferenceDate: 800_000_000)
 @Test func closingTheWindowDoesWhatEachStateSays() {
     #expect(UpdatePhase.checking.closing == .cancel)
     #expect(UpdatePhase.offer.closing == .remindLater)
-    // The download goes on with the window closed.
     #expect(UpdatePhase.downloading.closing == .hide)
     #expect(UpdatePhase.preparing(0.5).closing == .hide)
-    // Later on Ready installs the update the next time Warble quits.
     #expect(UpdatePhase.ready.closing == .installOnQuit)
     #expect(UpdatePhase.installing.closing == .refuse)
     #expect(UpdatePhase.installedWhileRunning(version: "0.2.0").closing == .later)

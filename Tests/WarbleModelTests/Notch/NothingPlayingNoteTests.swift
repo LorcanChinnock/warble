@@ -23,7 +23,6 @@ private struct Run {
         effects += reduce(&state, action, now: now)
     }
 
-    /// Lets every deadline due in `seconds` pass, as the store's timer would.
     mutating func wait(_ seconds: TimeInterval) {
         let end = now + seconds
         while let due = state.deadline, due <= end {

@@ -3,5 +3,4 @@ build/
 .swiftpm/
 .DS_Store
 xcuserdata/
-# Your own build settings (Config/Shared.xcconfig says how).
 Config/Local.xcconfig

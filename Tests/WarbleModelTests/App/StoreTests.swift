@@ -27,10 +27,8 @@ private func store() -> (Store, FakeClock, FakeScheduler) {
     let (store, clock, scheduler) = store()
     store.dispatch(.playbackReported(paused))
     #expect(scheduler.deadline == start + IdleAfterPause.delay)
-    // Nothing new is due, so the timer stays as it is.
     store.dispatch(.playbackReported(paused))
     #expect(scheduler.armed == 1)
-    // The timer fires a moment early; the tick still counts as at the deadline.
     clock.now = start + IdleAfterPause.delay - 0.001
     scheduler.run()
     #expect(!store.state.showsPlayback)
@@ -42,7 +40,6 @@ private func store() -> (Store, FakeClock, FakeScheduler) {
     let (store, clock, scheduler) = store()
     store.dispatch(.housingsChanged([NotchHousing(display: "built-in", frame: .zero, isVirtual: false)]))
     store.dispatch(.playbackReported(paused))
-    // Open under the pointer, the notch holds the pause's countdown off.
     store.dispatch(.pointer(display: "built-in", inside: true))
     clock.now = start + HoverIntent.expandDelay
     scheduler.run()

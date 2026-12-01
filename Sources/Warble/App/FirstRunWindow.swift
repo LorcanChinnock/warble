@@ -4,20 +4,12 @@ import SwiftUI
 import WarbleCore
 import WarbleModel
 
-/// The first-run window, the one window Warble opens by itself at launch: what Warble does, the preview with the card
-/// open, the Open at login switch and Done. It opens once, at the first launch of a new install (`FirstRun`), and never
-/// for someone updating. It's built only when it opens, and `AppDelegate` drops it when it closes.
 @MainActor
 final class FirstRunWindow {
     static let width: CGFloat = 500
     private let window: NSWindow
     private var closeObserver: NSObjectProtocol?
 
-    /// Whether this launch opens the window, which it records, so it never opens again. Call it before Sparkle starts.
-    ///
-    /// To see the window again in a dev build, launch with `-firstRunPreview YES` (`make run APP_ARGS='-firstRunPreview
-    /// YES'`), which opens it for that launch without touching the stored settings. Add `-notchPreviewVirtual YES` for the
-    /// text a Mac without a notch gets.
     static func opensAtLaunch() -> Bool {
         let defaults = UserDefaults.standard
         #if DEBUG
@@ -42,21 +34,17 @@ final class FirstRunWindow {
         self.window = window
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
-        // Named for VoiceOver and the window list, though the title bar shows nothing.
         window.title = String(localized: "Welcome to Warble", comment: "The first-run window's name for VoiceOver and Mission Control; the title bar shows no title.")
         window.isReleasedWhenClosed = false
-        // The close button only.
         window.standardWindowButton(.miniaturizeButton)?.isHidden = true
         window.standardWindowButton(.zoomButton)?.isHidden = true
         window.collectionBehavior = [.moveToActiveSpace, .fullScreenNone]
         let root = FirstRunView(hasNotch: hasNotch) { [weak window] in window?.performClose(nil) }
             .inject(environment)
         let height = NSView.fittingHeight(of: root, width: Self.width)
-        // Refits when the content's height changes, as when the switch's line becomes an error, keeping the top edge.
         let measured = root
             .fixedSize(horizontal: false, vertical: true)
             .onGeometryChange(for: CGFloat.self) { $0.size.height.rounded(.up) } action: { [weak window] height in
-                // After SwiftUI's layout pass, never inside it: resizing the window from there throws.
                 DispatchQueue.main.async { window?.fit(height: height) }
             }
             .frame(width: Self.width)
@@ -81,8 +69,6 @@ final class FirstRunWindow {
         DockIcon.show(for: .firstRun)
         NSApp.activate()
         window.makeKeyAndOrderFront(nil)
-        // As in Settings: activation can be refused right after the policy changes, so raise the window anyway and ask
-        // again once the policy has settled.
         window.orderFrontRegardless()
         DispatchQueue.main.async {
             NSApp.activate()
@@ -90,13 +76,11 @@ final class FirstRunWindow {
     }
 }
 
-/// Escape closes the window, as it would a sheet, since it has no Cancel button.
 private final class FirstRunPanel: NSWindow {
     override func cancelOperation(_ sender: Any?) {
         performClose(sender)
     }
 
-    /// Sets the content's height, keeping the window's top edge where it is.
     func fit(height: CGFloat) {
         let content = contentRect(forFrameRect: frame)
         guard height > 0, height != content.height else { return }
@@ -106,12 +90,8 @@ private final class FirstRunPanel: NSWindow {
     }
 }
 
-/// The window's content, laid out as the first-run board: the preview, the title, a line on what Warble does, the Open
-/// at login switch, and a footer with where Settings is and Done.
 private struct FirstRunView: View {
-    /// Whether any display has a notch. Without one, the text says Warble draws one.
     let hasNotch: Bool
-    /// Closes the window, as Done does.
     let close: @MainActor () -> Void
     @Environment(NotchSettings.self) private var settings
     @Environment(LoginItem.self) private var loginItem
@@ -188,7 +168,6 @@ private struct FirstRunView: View {
         .padding(.horizontal, 28)
         .padding(.top, 4)
         .padding(.bottom, 22)
-        // Login Items can change in System Settings, which tells Warble nothing.
         .onAppear { loginItem.refresh() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in loginItem.refresh() }
     }

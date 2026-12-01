@@ -1,8 +1,5 @@
-// The landing page's notch demo (NotchDemo.astro). It opens once by itself a moment after it scrolls into view, closes again, and
-// from then on belongs to the visitor. Nothing ticks while it is closed or off screen, so a page left open in another tab costs nothing.
 type Track = { title: string; artist: string; album: string; art: string; duration: number; glow: [string, string] };
 
-// Real songs, as the app would show them. The glow is the cover's two main colours, as the app's own would be.
 const tracks: Track[] = [
   { title: 'A Moment Apart', artist: 'ODESZA', album: 'A Moment Apart', art: 'moment-apart', duration: 234.244, glow: ['31 111 139', '20 64 90'] },
   { title: 'Take On Me', artist: 'a-ha', album: 'Hunting High and Low', art: 'take-on-me', duration: 228.48, glow: ['120 120 122', '100 100 100'] },
@@ -21,7 +18,6 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const label = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 
-/** A slider that follows a drag along its rail, and the arrow keys. `set` takes a fraction from 0 to 1. */
 const slider = (rail: HTMLElement, get: () => number, set: (fraction: number) => void) => {
   const at = (event: PointerEvent) => {
     const box = rail.getBoundingClientRect();
@@ -100,7 +96,6 @@ for (const demo of document.querySelectorAll<HTMLElement>('[data-notch-demo]')) 
     shuffleButton.setAttribute('aria-pressed', String(shuffle));
     repeatButton.dataset.mode = repeat;
     repeatButton.setAttribute('aria-label', `Repeat: ${repeat}`);
-    // The clock runs only while the card is open and the song plays.
     if (isOpen && playing && onScreen && !document.hidden) {
       timer ??= setInterval(() => {
         position += 0.5;
@@ -119,14 +114,12 @@ for (const demo of document.querySelectorAll<HTMLElement>('[data-notch-demo]')) 
     position = 0;
   };
 
-  // Shuffle picks any other song, otherwise the next one along.
   const upNext = () => {
     if (!shuffle) return index + 1;
     const other = Math.floor(Math.random() * (tracks.length - 1));
     return other >= index ? other + 1 : other;
   };
 
-  // What happens when a song ends: repeat one plays it again, and with nothing repeating the last song is the end.
   const finish = () => {
     if (repeat === 'one') position = 0;
     else if (repeat === 'off' && !shuffle && index === tracks.length - 1) {
@@ -150,8 +143,6 @@ for (const demo of document.querySelectorAll<HTMLElement>('[data-notch-demo]')) 
 
   const enter = () => { endTour(); hover = true; render(); };
   const leave = () => { hover = false; render(); };
-  // A finger can't hover: a touch fires pointerenter and pointerleave around the tap and focuses the notch, so the card would flash
-  // open and shut. Touch instead opens on a tap and stays open until a tap elsewhere, and ignores hover and focus.
   let touching = false;
   notch.addEventListener('pointerdown', (event) => {
     touching = event.pointerType === 'touch';
@@ -171,7 +162,6 @@ for (const demo of document.querySelectorAll<HTMLElement>('[data-notch-demo]')) 
   });
 
   toggle.addEventListener('click', () => { playing = !playing; render(); });
-  // Previous restarts a song that has been going a few seconds, and otherwise goes back one, as the app does.
   demo.querySelector('[data-prev]')!.addEventListener('click', () => {
     if (position > 3) position = 0;
     else go(history.pop() ?? index - 1, false);

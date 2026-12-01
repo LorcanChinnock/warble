@@ -1,6 +1,4 @@
 ---
-// Searches the guide with the static Pagefind index that astro.config.mjs builds into /pagefind/. It sits in the header,
-// with / to focus it from anywhere on the page, and its results drop down under it.
 ---
 
 <div class="guide-search" role="search" hidden>
@@ -66,10 +64,8 @@
   const list = box?.querySelector<HTMLOListElement>('.results');
 
   if (box && input && status && list) {
-    // The box needs this script, so it shows only once the script runs.
     box.hidden = false;
 
-    // Load the index on first use, so pages that nobody searches never fetch it.
     let pagefind: Promise<Pagefind> | undefined;
     const load = () => {
       const url = '/pagefind/pagefind.js';
@@ -89,10 +85,8 @@
         s.textContent = text;
         return s;
       };
-      // A section is labelled with its page; the page's own intro needs no label.
       if (sub.title !== page) a.append(span('page', page));
       const excerpt = span('excerpt', '');
-      // Pagefind escapes the page text in an excerpt and adds only <mark> around the matched words.
       excerpt.innerHTML = sub.excerpt;
       a.append(span('title', sub.title), excerpt);
       const li = document.createElement('li');
@@ -111,15 +105,12 @@
       try {
         found = await (await load()).debouncedSearch(query);
       } catch {
-        // `npm run dev` has no index; it's built with the site.
         status.textContent = 'Search works on the built site only.';
         return;
       }
       if (!found) return;
       const pages = await Promise.all(found.results.slice(0, 6).map((r) => r.data()));
-      // A newer search, or clearing the box, replaced this one while its pages loaded.
       if (input.value.trim() !== query) return;
-      // Each page lists its best-matching sections, at most two, so one long page can't fill the list.
       const items = pages.flatMap((page) =>
         [...page.sub_results]
           .sort((a, b) => b.locations.length - a.locations.length)
@@ -130,11 +121,8 @@
       status.textContent = items.length ? '' : `Nothing in the guide matches “${query}”.`;
     };
 
-    // Safari, and Firefox on macOS, don't focus a link that's clicked, so a press on a result would blur the input and
-    // hide the panel before the click lands. Keeping focus in the input while the pointer is on the panel lets it through.
     box.querySelector('.panel')?.addEventListener('mousedown', (event) => event.preventDefault());
 
-    // / focuses the search from anywhere, as on many documentation sites, unless you're already typing somewhere.
     addEventListener('keydown', (event) => {
       if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return;
       const target = event.target as HTMLElement;

@@ -1,8 +1,6 @@
 import AppKit
 import MediaPlayer
 
-/// Publishes a fixed playlist to macOS as now-playing information and answers the media keys and Warble's buttons, so
-/// Warble reads it through the adapter like any other app. It plays no sound.
 @MainActor
 final class Player {
     private let tracks = Track.all
@@ -16,7 +14,6 @@ final class Player {
         artwork = tracks.map(Player.makeArtwork)
     }
 
-    /// Not main-actor: the system asks for the image from its own queue.
     private nonisolated static func makeArtwork(_ track: Track) -> MPMediaItemArtwork {
         let image = track.artwork()
         return MPMediaItemArtwork(boundsSize: image.size) { _ in image }
@@ -40,7 +37,6 @@ final class Player {
 
     static let shared = Player()
 
-    /// Runs a command on the main actor, since the command center calls from elsewhere.
     private nonisolated static func run(_ change: @MainActor (Player) -> Void) -> MPRemoteCommandHandlerStatus {
         MainActor.assumeIsolated {
             shared.settle()
@@ -50,7 +46,6 @@ final class Player {
         return .success
     }
 
-    /// Brings `position` up to now before a change, as a player's clock would.
     private func settle() {
         if playing { position += Date().timeIntervalSince(startedAt) }
         startedAt = Date()
@@ -78,7 +73,6 @@ final class Player {
     }
 }
 
-// --track N starts on the Nth track (1 to 4). --paused starts paused.
 let arguments = CommandLine.arguments
 let track = arguments.firstIndex(of: "--track").flatMap { Int(arguments[$0 + 1]) } ?? 1
 let app = NSApplication.shared

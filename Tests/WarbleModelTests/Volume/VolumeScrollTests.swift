@@ -12,7 +12,6 @@ import Testing
 }
 
 @Test func fingersMovingUpRaiseTheVolumeWithNaturalScrolling() {
-    // Natural scrolling reports fingers moving up as a negative delta.
     #expect(VolumeScroll.volume(after: -40, from: 0.5, precise: true, inverted: true) == 0.6)
     #expect(VolumeScroll.volume(after: 40, from: 0.5, precise: true, inverted: true) == 0.4)
 }
@@ -43,7 +42,6 @@ import Testing
 
 @Test func aScrollWithinHalfASecondCarriesOnFromTheVolumeItSet() {
     var held = HeldVolume()
-    // The device reads 0.5 and then, late, still 0.5, but the first event set 0.6.
     #expect(held.start(delta: 40, device: { 0.5 }, isMuted: false, precise: true, inverted: false, at: 0) == 0.5)
     #expect(held.start(delta: 40, device: { 0.5 }, isMuted: false, precise: true, inverted: false, at: 0.1) == 0.6)
 }

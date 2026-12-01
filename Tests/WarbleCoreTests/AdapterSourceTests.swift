@@ -2,8 +2,6 @@ import Foundation
 import Testing
 @testable import WarbleCore
 
-/// A stand-in for mediaremote-adapter.pl: it logs each command to `log`, and for `stream` runs `stream`, Perl that
-/// prints to STDOUT. `test` exits with `testStatus`.
 private struct FakeAdapter {
     let folder: URL
     let paths: AdapterSource.Paths
@@ -36,7 +34,6 @@ private struct FakeAdapter {
     }
 }
 
-/// The first `count` states `source` reports, or fewer if `timeout` passes first.
 private func states(_ source: AdapterSource, count: Int, timeout: Duration = .seconds(10)) async -> [PlaybackState?] {
     await withTaskGroup(of: [PlaybackState?].self) { group in
         group.addTask {
@@ -58,7 +55,6 @@ private func states(_ source: AdapterSource, count: Int, timeout: Duration = .se
 }
 
 @Test func theSourceReadsLinesThatArriveInPieces() async throws {
-    // The second line is printed in two writes, as a long line with artwork can be.
     let adapter = try FakeAdapter(stream: #"""
     print '{"type":"data","diff":false,"payload":{"bundleIdentifier":"com.apple.Music","title":"Song","playing":true}}', "\n";
     select(undef, undef, undef, 0.2);
@@ -96,7 +92,6 @@ private func states(_ source: AdapterSource, count: Int, timeout: Duration = .se
     let source = AdapterSource(paths: adapter.paths)
     source.start()
     defer { source.stop() }
-    // The track, nothing once the stream exits, then the track again from the restarted stream.
     let seen = await states(source, count: 3)
     #expect(seen.map { $0?.title } == ["Song", nil, "Song"])
     #expect(try adapter.commands().prefix(3) == ["stream --micros", "test", "stream --micros"])
@@ -109,7 +104,6 @@ private func states(_ source: AdapterSource, count: Int, timeout: Duration = .se
     source.start()
     defer { source.stop() }
     _ = await states(source, count: 1)
-    // Long enough for a restart, had there been one.
     try await Task.sleep(for: .seconds(AdapterSupervisor.restartDelays[0] + 1))
     #expect(try adapter.commands() == ["stream --micros", "test"])
 }
@@ -120,7 +114,6 @@ private func states(_ source: AdapterSource, count: Int, timeout: Duration = .se
     let source = AdapterSource(paths: adapter.paths)
     source.start()
     defer { source.stop() }
-    // Nothing once the stream exits, then the end, well before the timeout's empty list.
     #expect(await states(source, count: 2) == [nil])
 }
 
@@ -135,7 +128,6 @@ private func states(_ source: AdapterSource, count: Int, timeout: Duration = .se
     #expect(paths.script.lastPathComponent == "mediaremote-adapter.pl")
 }
 
-/// Runs `script` the way `AdapterSource` runs the stream, behind its watchdog, with `lifeline` as its stdin.
 private func watchedPerl(_ script: String, lifeline: Pipe, output: Pipe? = nil) throws -> Process {
     let process = Process()
     process.executableURL = URL(fileURLWithPath: "/usr/bin/perl")
@@ -147,8 +139,6 @@ private func watchedPerl(_ script: String, lifeline: Pipe, output: Pipe? = nil) 
     return process
 }
 
-/// Whether `body` returns within `timeout`. It runs on its own thread since it may block, and is left running when it
-/// doesn't return in time, so a regression fails the test rather than hanging it.
 private func finishes(within timeout: Duration, _ body: @escaping @Sendable () -> Void) async -> Bool {
     let done = DispatchSemaphore(value: 0)
     Thread.detachNewThread {
@@ -166,7 +156,6 @@ private func finishes(within timeout: Duration, _ body: @escaping @Sendable () -
 @Test func theStreamEndsWhenWarbleHasGone() async throws {
     let lifeline = Pipe()
     let process = try watchedPerl("sleep 30", lifeline: lifeline)
-    // The kernel does this when Warble ends, however it ends.
     try lifeline.fileHandleForWriting.close()
     try #require(await finishes(within: .seconds(5)) { process.waitUntilExit() })
     #expect(process.terminationReason == .uncaughtSignal)
@@ -178,7 +167,6 @@ private func finishes(within timeout: Duration, _ body: @escaping @Sendable () -
     let output = Pipe()
     let process = try watchedPerl(#"print "line\n";"#, lifeline: lifeline, output: output)
     defer { try? lifeline.fileHandleForWriting.close() }
-    // The output ends when the stream exits, though the watchdog is still waiting on stdin.
     let reader = output.fileHandleForReading
     #expect(await finishes(within: .seconds(5)) { _ = reader.readDataToEndOfFile() })
     process.waitUntilExit()

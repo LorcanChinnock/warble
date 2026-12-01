@@ -4,9 +4,6 @@ import WarbleCore
 
 private let log = Logger.warble("displays")
 
-/// Which displays show a full-screen app now. macOS has no public way to tell: the window list needs Screen Recording for
-/// window names, and a zoomed window with the Dock hidden has the same frame as a full-screen one. So it reads each
-/// display's current Space from the window server, looked up at run time, and reports none where that's missing.
 @MainActor
 enum FullScreenSpaces {
     private typealias MainConnection = @convention(c) () -> Int32
@@ -22,7 +19,6 @@ enum FullScreenSpaces {
         return (unsafeBitCast(main, to: MainConnection.self), unsafeBitCast(copy, to: CopyDisplaySpaces.self))
     }()
 
-    /// The displays showing a full-screen app, by `NSScreen.uuid`.
     static func displays() -> Set<String> {
         guard let (main, copy) = functions, let spaces = copy(main())?.takeRetainedValue() as? [[String: Any]] else { return [] }
         return FullScreenDisplays.from(spaces: spaces, allDisplays: NSScreen.screens.map(\.uuid))

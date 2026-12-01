@@ -31,7 +31,6 @@ private func track(elapsed: TimeInterval = 30, rate: Double, duration: TimeInter
 }
 
 @Test func elapsedTimeStopsAtTheEndOfTheTrack() {
-    // The source reports the next track a moment after this one ends.
     #expect(track(rate: 1).elapsed(at: reported + 600) == 240)
 }
 

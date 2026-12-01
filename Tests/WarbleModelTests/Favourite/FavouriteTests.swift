@@ -13,7 +13,6 @@ private func ask(_ number: Int, _ title: String = "Song") -> Favourite.Ask {
     Favourite.Ask(track: Favourite.Track(title: title, artist: "Artist", album: "Album"), number: number)
 }
 
-/// A notch with `playing` on it, and the effects of everything after it.
 private struct Run {
     var state = AppState()
     var effects: [AppEffect] = []
@@ -60,7 +59,6 @@ private struct Run {
     #expect(run.reads.isEmpty)
     run.open()
     #expect(run.reads == [ask(1)])
-    // A new report of the same song, such as a pause, reads nothing more.
     run.send(.playbackReported(song(playing: false)), after: 1)
     run.send(.command(.togglePlayPause))
     #expect(run.reads == [ask(1)])
@@ -90,7 +88,6 @@ private struct Run {
     run.open()
     #expect(run.reads == [ask(1), ask(2)])
     #expect(run.state.favourite == false)
-    // Favourited in Music while the card was closed.
     run.send(.favouriteAnswered(true, ask(2)))
     #expect(run.state.favourite == true)
 }
@@ -156,7 +153,6 @@ private struct Run {
     run.close()
     run.send(.pointer(display: "built-in", inside: false))
     run.open()
-    // The click lands before the second read answers, which then reports what was there before the click.
     run.send(.toggleFavourite)
     run.send(.favouriteAnswered(false, ask(2)))
     #expect(run.state.favourite == true)

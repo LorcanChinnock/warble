@@ -7,7 +7,6 @@ private let builtIn = NotchHousing(display: "built-in", frame: CGRect(x: 856, y:
 private let external = NotchHousing(display: "external", frame: CGRect(x: 2800, y: 1400, width: 160, height: 24), isVirtual: true)
 private let song = PlaybackState(bundleIdentifier: "com.apple.Music", title: "Song", artist: "Artist", elapsedTimestamp: start, rate: 1)
 
-/// A state with both notches and `song` playing, and the effects of everything after it.
 private struct Run {
     var state = AppState.pausingAfterTenSeconds()
     var effects: [AppEffect] = []
@@ -26,7 +25,6 @@ private struct Run {
         effects += reduce(&state, action, now: now)
     }
 
-    /// Lets every deadline due in `seconds` pass, as the store's timer would.
     mutating func wait(_ seconds: TimeInterval) {
         let end = now + seconds
         while let due = state.deadline, due <= end {
@@ -36,7 +34,6 @@ private struct Run {
         now = end
     }
 
-    /// Opens `display` by resting the pointer on it.
     mutating func hover(_ display: String) {
         send(.pointer(display: display, inside: true))
         wait(HoverIntent.expandDelay)
@@ -80,7 +77,6 @@ private struct Run {
 @Test func escapeIsTakenOnlyWhileAnOpenNotchHasThePointer() {
     var run = Run()
     run.hover("built-in")
-    // Music is playing, so the open card also reads the song's heart.
     let read = AppEffect.readFavourite(Favourite.Ask(track: Favourite.Track(title: "Song", artist: "Artist"), number: 1))
     #expect(run.effects == [.watchClicksOutside(true), .takeEscape(true), .followVolume(true), read])
     run.effects = []
