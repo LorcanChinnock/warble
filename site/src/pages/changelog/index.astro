@@ -97,7 +97,7 @@ const squiggle = 'M4 14C40 2 70 22 110 12S190 4 230 14 280 8 296 12';
   .changelog .latest-badge { margin-top: 6px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--on-accent); background: var(--yellow); }
 
   .changelog .entries-card { padding: 10px 22px; border-radius: 22px; background: var(--surface); box-shadow: var(--lift); }
-  .changelog .summary { margin: 12px 0; }
+  .changelog .summary { max-width: var(--measure); margin: 12px 0; }
   .changelog .entries { list-style: none; margin: 0; padding: 0; }
   .changelog .entry { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--hairline); }
   .changelog .entry:last-child { border-bottom: 0; }
@@ -106,7 +106,7 @@ const squiggle = 'M4 14C40 2 70 22 110 12S190 4 230 14 280 8 296 12';
   .changelog .kind.fixed { background: color-mix(in srgb, var(--pink) 55%, #fff); }
   .changelog .kind.changed { background: none; color: var(--fg); box-shadow: inset 0 0 0 1.5px var(--fg); }
   .changelog .kind.faster { background: var(--sky); }
-  .changelog .change { font-size: 15.5px; line-height: 1.5; }
+  .changelog .change { max-width: var(--measure); font-size: 15.5px; line-height: 1.5; }
   .changelog .change code { font-size: 0.86em; padding: 0.1em 0.35em; border-radius: 5px; background: var(--fill-strong); }
   .changelog .area { display: inline-block; margin-left: 4px; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; vertical-align: 1px; color: var(--secondary); background: var(--fill); }
   .changelog .pr { font: 500 13px/1.6 var(--mono); color: var(--secondary); }

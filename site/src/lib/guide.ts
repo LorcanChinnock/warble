@@ -1,8 +1,11 @@
 import { createMarkdownProcessor } from '@astrojs/markdown-remark';
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { visit } from 'unist-util-visit';
 import { readGuide } from './guide-files.ts';
+import { motionToggle } from './motion-toggle.ts';
 import { rehypeRepoLinks } from './rehype.ts';
 
 export { groups } from './guide-files.ts';
@@ -17,8 +20,13 @@ export interface GuidePage {
   headings: { depth: number; slug: string; text: string }[];
 }
 
-const media = import.meta.glob<string>('../../../docs/media/*.{png,jpg,gif}', { query: '?url', import: 'default', eager: true });
-const mediaUrls = new Map(Object.entries(media).map(([path, url]) => [path.split('/').pop()!, url]));
+const media = import.meta.glob<string>('../../../docs/media/*.gif', { query: '?url', import: 'default', eager: true });
+const mediaUrls = new Map(Object.entries(media).map(([path, url]) => [path.split('/').pop()!, `src="${url}"`]));
+const stills = import.meta.glob<ImageMetadata>('../../../docs/media/*.{png,jpg}', { import: 'default', eager: true });
+for (const [path, still] of Object.entries(stills)) {
+  const image = await getImage({ src: still, width: Math.round(still.width / 2), densities: [1, 2], format: 'webp', quality: 95 });
+  mediaUrls.set(path.split('/').pop()!, `src="${image.src}" srcset="${image.srcSet.attribute}"`);
+}
 
 const callouts: Record<string, string> = { TIP: 'Tip', NOTE: 'Good to know', WARNING: 'Watch out' };
 
@@ -49,9 +57,12 @@ function webpSize(path: string): [number, number] | undefined {
 }
 
 function rehypeMedia() {
-  return (tree: any) =>
-    visit(tree, 'element', (node: any) => {
+  return (tree: any) => {
+    let first = true;
+    visit(tree, 'element', (node: any, index?: number, parent?: any) => {
       if (node.tagName !== 'img') return;
+      if (!first) Object.assign(node.properties, { loading: 'lazy', decoding: 'async' });
+      first = false;
       const file = /docs\/media\/([^/]+)$/.exec(node.properties.src ?? '')?.[1];
       if (!file) return;
       if (file.endsWith('.png')) {
@@ -67,12 +78,14 @@ function rehypeMedia() {
       const label = node.properties.alt ?? '';
       node.tagName = 'video';
       node.properties = {
-        className: ['loop'], autoPlay: true, muted: true, loop: true, playsInline: true, disablePictureInPicture: true,
+        className: ['loop'], muted: true, loop: true, playsInline: true, disablePictureInPicture: true,
         preload: 'none', poster: `/media/${name}.webp`, ariaLabel: label,
         ...(size && { width: Math.round(size[0] / 2), height: Math.round(size[1] / 2) }),
       };
       node.children = ['webm', 'mp4'].map((type) => ({ type: 'element', tagName: 'source', properties: { src: `/media/${name}.${type}`, type: `video/${type}` }, children: [] }));
+      parent.children.splice(index! + 1, 0, { type: 'raw', value: motionToggle });
     });
+  };
 }
 
 function rehypeFigures() {
@@ -139,5 +152,5 @@ export const pages: GuidePage[] = rendered.map(({ slug, title, summary, group, h
   headings,
   html: html
     .replace(/href="#([^"]+)"/g, (match, id) => (anchors[id] ? `href="${anchors[id]}"` : match))
-    .replace(/src="(?:\.\.\/)+docs\/media\/([^"]+)"/g, (match, file) => (mediaUrls.has(file) ? `src="${mediaUrls.get(file)}"` : match)),
+    .replace(/src="(?:\.\.\/)+docs\/media\/([^"]+)"/g, (match, file) => mediaUrls.get(file) ?? match),
 }));
