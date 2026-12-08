@@ -1,6 +1,7 @@
 ---
 import Copy from '../components/Copy.astro';
 import ForMacs from '../components/ForMacs.astro';
+import MotionToggle from '../components/MotionToggle.astro';
 import NotchDemo from '../components/NotchDemo.astro';
 import NotchStill from '../components/NotchStill.astro';
 import ScreenCrop from '../components/ScreenCrop.astro';
@@ -49,6 +50,7 @@ const software = {
       <p class="version">Version {release.version} · <a href="#install">How to install</a></p>
       <div class="stage">
         <NotchDemo />
+        <MotionToggle />
         <noscript><img class="still" src={player.src} width={player.width} height={player.height} alt="Warble's opened notch showing the song Paper Lanterns by Juniper Hale, with the position bar, previous, pause and next buttons and the volume slider." /></noscript>
       </div>
     </div>
@@ -204,6 +206,7 @@ const software = {
   .free { padding: 1px 9px; border-radius: 999px; font-weight: 700; color: var(--on-accent); background: var(--yellow); }
   .version { margin: 14px 0 0; font-size: 13px; color: var(--secondary); }
   .stage { width: 100%; max-width: 980px; margin-top: 48px; }
+  .stage :global(.motion-toggle) { position: relative; margin-top: -28px; }
   .still { display: block; max-width: 100%; height: auto; margin-inline: auto; border-radius: var(--radius); }
 
   .chapter { padding-block: clamp(44px, 6vw, 88px) 0; }
@@ -250,7 +253,7 @@ const software = {
     font-size: 18px; line-height: 1; background: var(--fill);
   }
   details[open] summary::after { content: '−'; }
-  details p, details ol { margin: 0 0 18px; font-size: 16px; color: var(--secondary); }
+  details p, details ol { max-width: var(--measure); margin: 0 0 18px; font-size: 16px; color: var(--secondary); }
   details ol { padding-left: 20px; display: grid; gap: 6px; }
 
   .install-section { padding-block: clamp(64px, 8vw, 104px) 0; }
@@ -264,6 +267,6 @@ const software = {
   .blurb { max-width: 540px; margin: 14px 0 26px; font-size: 18px; }
   .panel :global(.copy) { max-width: 100%; }
   .panel :global(.for-macs) { justify-content: center; margin-top: 18px; }
-  .after { max-width: 560px; margin: 22px 0 0; font-size: 14.5px; }
+  .after { max-width: var(--measure); margin: 22px 0 0; font-size: 14.5px; }
   .panel a { color: inherit; text-decoration-color: var(--on-accent); }
 </style>

@@ -1,7 +1,7 @@
 ---
 ---
 
-<div class="guide-search" role="search" hidden>
+<div class="guide-search" role="search">
   <input type="search" placeholder="Search the guide" aria-label="Search the guide" aria-keyshortcuts="/" autocomplete="off" spellcheck="false" />
   <kbd class="hint" aria-hidden="true">/</kbd>
   <div class="panel">
@@ -12,7 +12,7 @@
 
 <style>
   .guide-search { position: relative; flex: 0 1 340px; min-width: 0; }
-  .guide-search[hidden] { display: none; }
+  @media (scripting: none) { .guide-search { display: none; } }
   input {
     width: 100%; min-height: 44px; padding: 6px 44px 6px 16px;
     font: 500 15px/1.3 var(--font); color: var(--fg);
@@ -30,7 +30,7 @@
   input:focus ~ .hint, input:not(:placeholder-shown) ~ .hint { display: none; }
   .panel {
     position: absolute; left: 0; top: calc(100% + 8px); z-index: 20; width: max(100%, min(440px, 100vw - 32px)); max-height: min(70vh, 560px); overflow-y: auto;
-    padding: 6px; border-radius: 16px; background: var(--surface); box-shadow: var(--lift), 0 18px 40px -20px rgb(43 33 24 / 0.45);
+    padding: 6px; border-radius: 16px; background: var(--surface); box-shadow: var(--lift), var(--pop);
   }
   .panel:not(:has(.status:not(:empty), .results:not(:empty))), .guide-search:not(:focus-within) .panel { display: none; }
   .status { margin: 8px 10px; font-size: 14px; font-weight: 600; color: var(--secondary); }
@@ -64,8 +64,6 @@
   const list = box?.querySelector<HTMLOListElement>('.results');
 
   if (box && input && status && list) {
-    box.hidden = false;
-
     let pagefind: Promise<Pagefind> | undefined;
     const load = () => {
       const url = '/pagefind/pagefind.js';

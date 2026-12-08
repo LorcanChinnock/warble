@@ -69,6 +69,7 @@ const side = pages.length > 0 || Astro.slots.has('side');
     .doc:not(.with-side) .aside-toc { grid-column: 2; }
     article { grid-column: 2; grid-row: 1; }
     summary { display: none; }
+    details::details-content { content-visibility: visible; block-size: auto; }
   }
   @media (min-width: 1000px) and (max-width: 1199px) {
     .doc.with-side.with-toc { grid-template-columns: 230px minmax(0, 1fr); }
@@ -100,12 +101,17 @@ const side = pages.length > 0 || Astro.slots.has('side');
   }
 
   @media (max-width: 999px) {
+    .doc.with-side.with-toc { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; }
+    .doc.with-side.with-toc > article, .doc.with-side.with-toc > aside:has(details[open]) { grid-column: 1 / -1; }
     .pages ul, .on-page ul { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
     .on-page a { border-left: 0; padding-left: 14px; }
   }
 
   .to-top { position: fixed; right: 16px; bottom: 16px; z-index: 10; }
   .to-top[hidden] { display: none; }
+  @media (max-width: 1199px) {
+    .to-top, .to-top[hidden] { position: static; display: flex; width: fit-content; margin: 40px auto 0; }
+  }
 </style>
 
 <script>
