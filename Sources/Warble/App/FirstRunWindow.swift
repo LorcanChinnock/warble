@@ -129,8 +129,7 @@ private struct FirstRunView: View {
                         Toggle(isOn: Binding { loginItem.isEnabled } set: { loginItem.set($0) }) {
                             login
                         }
-                        .labelsHidden()
-                        .accentSwitch()
+                        .accentSwitch(isOn: loginItem.isEnabled)
                         .described(login, loginDetail)
                     }
                     if loginItem.failedChange != nil {

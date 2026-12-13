@@ -66,12 +66,7 @@ struct NotchTab: View {
 
                 let title = Text("Song title in the notch")
                 let titleDetail = Text("The middle of the notch shows the title and artist.")
-                Toggle(isOn: $settings.showsVirtualTitle) {
-                    title
-                    titleDetail
-                }
-                .accentSwitch()
-                .described(title, titleDetail)
+                AccentToggle(title: title, detail: titleDetail, isOn: $settings.showsVirtualTitle)
             } header: {
                 Text("Displays without a notch")
             } footer: {
@@ -99,12 +94,7 @@ struct GeneralTab: View {
                 let loginDetail = loginItem.failureDetail ?? (loginItem.needsApproval
                     ? Text("Turned off in System Settings. Turn Warble on in Login Items to open it at login again.")
                     : Text("Warble opens each time you log in, so it's there after a restart. It's the same switch as System Settings › General › Login Items & Extensions."))
-                Toggle(isOn: Binding { loginItem.isEnabled } set: { loginItem.set($0) }) {
-                    login
-                    loginDetail
-                }
-                .accentSwitch()
-                .described(login, loginDetail)
+                AccentToggle(title: login, detail: loginDetail, isOn: Binding { loginItem.isEnabled } set: { loginItem.set($0) })
                 if loginItem.needsApproval || loginItem.failedChange != nil {
                     LabeledContent("Login Items") {
                         Button("Open Login Items…") { SMAppService.openSystemSettingsLoginItems() }
@@ -114,12 +104,7 @@ struct GeneralTab: View {
             Section("Menu bar") {
                 let icon = Text("Show menu bar icon")
                 let iconDetail = Text("With it off, open Warble again from Finder or Spotlight, or right-click the notch, to get to Settings. The icon comes back while an update is waiting.")
-                Toggle(isOn: Bindable(menuBarIcon).isShown) {
-                    icon
-                    iconDetail
-                }
-                .accentSwitch()
-                .described(icon, iconDetail)
+                AccentToggle(title: icon, detail: iconDetail, isOn: Bindable(menuBarIcon).isShown)
             }
             Section("Help") {
                 LinkRow(Text("User guide"), value: Text(verbatim: "warble.lorcanchinnock.com"), url: Site.guide)
@@ -161,23 +146,13 @@ struct AboutTab: View {
                 Section("Updates") {
                     let checks = Text("Check for updates automatically")
                     let checksDetail = Text("Warble checks once a day for a new version.")
-                    Toggle(isOn: Binding { switches.checks } set: { updater.automaticallyChecks = $0 }) {
-                        checks
-                        checksDetail
-                    }
-                    .accentSwitch()
+                    AccentToggle(title: checks, detail: checksDetail, isOn: Binding { switches.checks } set: { updater.automaticallyChecks = $0 })
                     .disabled(!switches.canChangeChecks)
-                    .described(checks, checksDetail)
 
                     let installs = Text("Install updates automatically")
                     let installsDetail = Text("New versions download by themselves and install the next time Warble quits. While it's off, Warble asks before it downloads anything.")
-                    Toggle(isOn: Binding { switches.installs } set: { updater.automaticallyDownloads = $0 }) {
-                        installs
-                        installsDetail
-                    }
-                    .accentSwitch()
+                    AccentToggle(title: installs, detail: installsDetail, isOn: Binding { switches.installs } set: { updater.automaticallyDownloads = $0 })
                     .disabled(!switches.canChangeInstalls)
-                    .described(installs, installsDetail)
 
                     LinkRow(Text("What's new"), value: Text("Release notes"), url: Site.changelog)
                 }
@@ -441,10 +416,6 @@ extension View {
     func described(_ title: Text, _ detail: Text?) -> some View {
         accessibilityLabel(title)
             .accessibilityHint(detail ?? Text(verbatim: ""))
-    }
-
-    func accentSwitch() -> some View {
-        toggleStyle(EdgedSwitch())
     }
 
     func accentSegments() -> some View {

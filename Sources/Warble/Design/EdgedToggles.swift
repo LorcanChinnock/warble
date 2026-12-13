@@ -1,45 +1,47 @@
 import SwiftUI
 
-struct EdgedSwitch: ToggleStyle {
-    func makeBody(configuration: Configuration) -> some View {
+struct AccentToggle: View {
+    let title: Text
+    var detail: Text?
+    @Binding var isOn: Bool
+
+    var body: some View {
         LabeledContent {
-            Toggle(isOn: configuration.$isOn) { configuration.label }
-                .labelsHidden()
-                .toggleStyle(.switch)
-                .controlSize(.mini)
-                .modifier(OnColour())
-                .overlay { OffEdge(shape: Capsule(), isOn: configuration.isOn) }
+            Toggle(isOn: $isOn) { title }
+                .accentSwitch(isOn: isOn)
+                .described(title, detail)
         } label: {
-            configuration.label
-                .accessibilityHidden(true)
-        }
-        .accessibilityRepresentation {
-            Toggle(isOn: configuration.$isOn) { configuration.label }
-                .labelsHidden()
-                .toggleStyle(.switch)
-                .controlSize(.mini)
-                .frame(maxWidth: .infinity, alignment: .trailing)
+            title
+            detail
         }
     }
 }
 
-struct EdgedCheckbox: ToggleStyle {
+struct EdgedCheckbox: View {
+    let title: Text
+    @Binding var isOn: Bool
     private static let radius: CGFloat = 5
 
-    func makeBody(configuration: Configuration) -> some View {
+    var body: some View {
         HStack(spacing: 6) {
-            Toggle(isOn: configuration.$isOn) { configuration.label }
+            Toggle(isOn: $isOn) { title }
                 .labelsHidden()
                 .toggleStyle(.checkbox)
-                .overlay { OffEdge(shape: RoundedRectangle(cornerRadius: Self.radius, style: .continuous), isOn: configuration.isOn) }
-            configuration.label
+                .overlay { OffEdge(shape: RoundedRectangle(cornerRadius: Self.radius, style: .continuous), isOn: isOn) }
+            title
                 .accessibilityHidden(true)
-                .onTapGesture { configuration.isOn.toggle() }
+                .onTapGesture { isOn.toggle() }
         }
-        .accessibilityRepresentation {
-            Toggle(isOn: configuration.$isOn) { configuration.label }
-                .toggleStyle(.checkbox)
-        }
+    }
+}
+
+extension View {
+    func accentSwitch(isOn: Bool) -> some View {
+        labelsHidden()
+            .toggleStyle(.switch)
+            .controlSize(.mini)
+            .modifier(OnColour())
+            .overlay { OffEdge(shape: Capsule(), isOn: isOn) }
     }
 }
 
