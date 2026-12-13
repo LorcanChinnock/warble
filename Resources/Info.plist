@@ -42,9 +42,8 @@
 	<true/>
 	<key>NSHighResolutionCapable</key>
 	<true/>
-	<!-- Asked the first time Warble scripts Music or Spotify, which it does only when it can't read what's playing otherwise. -->
 	<key>NSAppleEventsUsageDescription</key>
-	<string>Warble shows what Music and Spotify are playing and lets you control them from the notch.</string>
+	<string>Warble shows and controls what Music and Spotify are playing, and can switch to the tab that's playing in your browser.</string>
 	<!-- Empty in WarbleDev, so the updater never starts and Sparkle can't replace a local build with a release. -->
 	<key>SUFeedURL</key>
 	<string>$(WARBLE_FEED_URL)</string>

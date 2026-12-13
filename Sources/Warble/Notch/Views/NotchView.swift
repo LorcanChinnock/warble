@@ -30,6 +30,7 @@ struct NotchView: View {
                 .frame(width: size.width + 2 * flare, height: size.height)
                 .transaction(snapWithReduceMotion)
         }
+        .environment(\.notchHasKeyboard, model.hasKeyboard)
         .contentShape(shape)
         .onTapGesture { model.player.notchClicked() }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
