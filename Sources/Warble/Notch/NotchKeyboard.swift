@@ -6,11 +6,7 @@ final class NotchKeyboard {
     private var previousApp: NSRunningApplication?
     private var previousWindow: NSWindow?
 
-    func move(to next: NotchPanel?) {
-        guard let next else {
-            release()
-            return
-        }
+    func move(to next: NotchPanel) {
         if panel == nil {
             if NSApp.isActive {
                 previousWindow = NSApp.keyWindow
@@ -26,12 +22,12 @@ final class NotchKeyboard {
         next.makeFirstResponder(next.contentView?.subviews.first)
     }
 
-    private func release() {
-        guard let panel else { return }
+    func release(heldBy held: NotchPanel? = nil) {
+        guard let panel, held == nil || held === panel else { return }
         let hadKeyboard = panel.isKeyWindow
         panel.takesKeyboard = false
         if hadKeyboard, NSApp.isActive {
-            if let previousApp {
+            if let previousApp, !previousApp.isTerminated {
                 NSApp.yieldActivation(to: previousApp)
                 previousApp.activate()
             } else if let previousWindow, previousWindow.isVisible {

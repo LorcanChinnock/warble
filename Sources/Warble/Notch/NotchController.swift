@@ -44,6 +44,7 @@ final class NotchController {
         let housings = environment.displays.housings
         let kept = Set(housings.map(\.display))
         for (display, surface) in surfaces where !kept.contains(display) {
+            keyboard.release(heldBy: surface.panel)
             surface.remove()
             surfaces[display] = nil
         }
@@ -68,9 +69,8 @@ final class NotchController {
             dispatch: { [weak store] in store?.dispatch($0) }
         ) { [weak self] in self?.scroll($0) }
         surface.panel.onKey = { [weak store] key in
-            guard let store, let action = key.action(volume: store.state.volume, isMuted: store.state.isMuted) else { return false }
+            guard let store, let action = key.action(volume: store.state.volume, isMuted: store.state.isMuted) else { return }
             store.dispatch(action)
-            return true
         }
         surface.makeMenu = { [weak self] in
             guard let self else { return nil }
@@ -119,6 +119,9 @@ final class NotchController {
             player.showsPlayback = new.showsPlayback
             log.notice("Playback \(new.showsPlayback ? "shown" : "idle", privacy: .public)")
         }
+        if new.keyboardDisplay == nil {
+            keyboard.release()
+        }
         for (display, surface) in surfaces {
             surface.render(new, animated: !layingOut)
             guard old.notchState(display) != .expanded, new.notchState(display) == .expanded else { continue }
@@ -130,8 +133,8 @@ final class NotchController {
                 break
             }
         }
-        if new.keyboardDisplay != old.keyboardDisplay {
-            keyboard.move(to: new.keyboardDisplay.flatMap { surfaces[$0]?.panel })
+        if new.keyboardDisplay != old.keyboardDisplay, let panel = new.keyboardDisplay.flatMap({ surfaces[$0]?.panel }) {
+            keyboard.move(to: panel)
         }
     }
 

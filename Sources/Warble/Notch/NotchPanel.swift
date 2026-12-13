@@ -8,7 +8,7 @@ final class NotchPanel: NSPanel {
     var onScroll: ((NSEvent) -> Void)?
     var onMenu: ((NSEvent) -> Void)?
     var onDisplaced: (() -> Void)?
-    var onKey: ((NotchKey) -> Bool)?
+    var onKey: ((NotchKey) -> Void)?
     var onKeyboardLost: (() -> Void)?
     var takesKeyboard = false
     private var hoverArea = CGRect.zero
@@ -85,9 +85,12 @@ final class NotchPanel: NSPanel {
 
     override func keyDown(with event: NSEvent) {
         let modifiers = event.modifierFlags.intersection([.command, .option, .control, .shift])
-        guard takesKeyboard, modifiers.isEmpty, let key = NotchKey(keyCode: Int(event.keyCode)), onKey?(key) == true else {
+        guard takesKeyboard, modifiers.isEmpty, let key = NotchKey(keyCode: Int(event.keyCode)) else {
             super.keyDown(with: event)
             return
+        }
+        if key != .space || !event.isARepeat {
+            onKey?(key)
         }
     }
 

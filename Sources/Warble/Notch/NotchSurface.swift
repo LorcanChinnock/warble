@@ -33,7 +33,7 @@ final class NotchSurface {
         panel.onPointer = { inside in dispatch(.pointer(display: display, inside: inside)) }
         panel.onScroll = onScroll
         panel.onDisplaced = { [weak self] in self?.replace() }
-        panel.onKeyboardLost = { dispatch(.dismiss(except: nil)) }
+        panel.onKeyboardLost = { dispatch(.hover(display: display, .dismiss)) }
         panel.onMenu = { [weak self] event in self?.showMenu(for: event) }
         model.openWithKeyboard = { dispatch(.openWithKeyboard(pointerOn: display)) }
         model.onMenu = { [weak self] open in self?.menu(open: open) }

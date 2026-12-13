@@ -54,6 +54,32 @@ private func state(_ housings: [NotchHousing] = [builtIn, external], playing: Pl
     #expect(effects.contains(.takeEscape(false)))
 }
 
+@Test func aNotchGivesUpTheKeyboardWhenItsDisplayGoes() {
+    var state = state()
+    _ = reduce(&state, .openWithKeyboard(pointerOn: "external"), now: start)
+    _ = reduce(&state, .housingsChanged([builtIn]), now: start)
+    #expect(state.keyboardDisplay == nil)
+    #expect(!state.takesEscape)
+}
+
+@Test func aNotchGivesUpTheKeyboardWhenAnAppGoesFullScreen() {
+    var state = state()
+    _ = reduce(&state, .openWithKeyboard(pointerOn: "external"), now: start)
+    _ = reduce(&state, .fullScreenChanged(["external"]), now: start)
+    #expect(state.keyboardDisplay == nil)
+    #expect(state.notchState("external") == .hidden)
+}
+
+@Test func losingTheKeyboardLeavesANotchOpenUnderThePointer() {
+    var state = state()
+    _ = reduce(&state, .openWithKeyboard(pointerOn: "external"), now: start)
+    _ = reduce(&state, .pointer(display: "built-in", inside: true), now: start)
+    _ = reduce(&state, .tick, now: start + HoverIntent.expandDelay)
+    _ = reduce(&state, .hover(display: "external", .dismiss), now: start + 1)
+    #expect(state.notchState("external") == .resting)
+    #expect(state.notchState("built-in") == .expanded)
+}
+
 @Test func withNothingPlayingTheKeyboardStillOpensARealNotch() {
     var state = state(playing: nil)
     #expect(state.canOpenWithKeyboard)
