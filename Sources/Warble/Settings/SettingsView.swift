@@ -107,8 +107,8 @@ struct GeneralTab: View {
                 AccentToggle(title: icon, detail: iconDetail, isOn: Bindable(menuBarIcon).isShown)
             }
             Section("Help") {
-                LinkRow(Text("User guide"), value: Text(verbatim: "warble.lorcanchinnock.com"), url: Site.guide)
-                LinkRow(Text("If nothing shows in the notch"), url: Site.whenNothingShows)
+                LinkRow(Text("User guide"), value: englishNotice ?? Text(verbatim: "warble.lorcanchinnock.com"), url: Site.guide)
+                LinkRow(Text("If nothing shows in the notch"), value: englishNotice, url: Site.whenNothingShows)
             }
         }
         .onAppear { loginItem.refresh() }
@@ -144,13 +144,13 @@ struct AboutTab: View {
                     AccentToggle(title: installs, detail: installsDetail, isOn: Binding { switches.installs } set: { updater.automaticallyDownloads = $0 })
                         .disabled(!switches.canChangeInstalls)
 
-                    LinkRow(Text("What's new"), value: Text("Release notes"), url: Site.changelog)
+                    LinkRow(Text("What's new"), value: englishNotice ?? Text("Release notes"), url: Site.changelog)
                 }
             }
             HStack(alignment: .top, spacing: 0) {
                 GroupedForm {
                     Section("Warble") {
-                        LinkRow(Text("User guide"), url: Site.guide)
+                        LinkRow(Text("User guide"), value: englishNotice, url: Site.guide)
                         LinkRow(Text("Source code"), url: Site.source)
                         LinkRow(Text("Sponsor Warble"), url: Site.sponsor)
                     }
@@ -300,6 +300,8 @@ private struct GroupedForm<Content: View>: View {
             .scrollDisabled(true)
     }
 }
+
+@MainActor private let englishNotice = Site.needsEnglishNotice ? Text("In English", comment: "Beside a link to a page that is only in English. Shown only when Warble is in another language.") : nil
 
 private struct LinkRow: View {
     let title: Text

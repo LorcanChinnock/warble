@@ -372,6 +372,11 @@ private struct NotesBand: View {
 
     var body: some View {
         let list = VStack(alignment: .leading, spacing: 12) {
+            if Site.needsEnglishNotice {
+                Text("These notes are in English.", comment: "Above the release notes. Shown only when Warble is in another language.")
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+            }
             ForEach(Array(notes.versions.enumerated()), id: \.offset) { _, release in
                 VStack(alignment: .leading, spacing: 10) {
                     if notes.showsVersions, let version = release.version {
