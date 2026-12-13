@@ -49,7 +49,7 @@ final class PlayerModel {
             guard let keptOutput, keptOutput != oldValue else { return }
             NSAccessibility.post(
                 element: NSApp as Any, notification: .announcementRequested,
-                userInfo: [.announcement: String(localized: "macOS kept the sound on \(keptOutput). Switch in System Settings › Sound instead.")]
+                userInfo: [.announcement: String(localized: "macOS kept the sound on \(keptOutput). Switch in System Settings › Sound.")]
             )
         }
     }
