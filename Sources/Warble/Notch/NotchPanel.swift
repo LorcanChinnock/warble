@@ -1,4 +1,5 @@
 import AppKit
+import Carbon.HIToolbox
 import SwiftUI
 import WarbleCore
 
@@ -7,6 +8,9 @@ final class NotchPanel: NSPanel {
     var onScroll: ((NSEvent) -> Void)?
     var onMenu: ((NSEvent) -> Void)?
     var onDisplaced: (() -> Void)?
+    var onKey: ((NotchKey) -> Bool)?
+    var onKeyboardLost: (() -> Void)?
+    var takesKeyboard = false
     private var hoverArea = CGRect.zero
     private var trackingArea: NSTrackingArea?
 
@@ -79,6 +83,34 @@ final class NotchPanel: NSPanel {
         }
     }
 
-    override var canBecomeKey: Bool { false }
+    override func keyDown(with event: NSEvent) {
+        let modifiers = event.modifierFlags.intersection([.command, .option, .control, .shift])
+        guard takesKeyboard, modifiers.isEmpty, let key = NotchKey(keyCode: Int(event.keyCode)), onKey?(key) == true else {
+            super.keyDown(with: event)
+            return
+        }
+    }
+
+    override func resignKey() {
+        super.resignKey()
+        if takesKeyboard {
+            onKeyboardLost?()
+        }
+    }
+
+    override var canBecomeKey: Bool { takesKeyboard }
     override var canBecomeMain: Bool { false }
+}
+
+private extension NotchKey {
+    init?(keyCode: Int) {
+        switch keyCode {
+        case kVK_Space: self = .space
+        case kVK_LeftArrow: self = .left
+        case kVK_RightArrow: self = .right
+        case kVK_UpArrow: self = .up
+        case kVK_DownArrow: self = .down
+        default: return nil
+        }
+    }
 }

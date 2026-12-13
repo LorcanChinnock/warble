@@ -10,8 +10,32 @@ struct NotchButtonStyle: PrimitiveButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         Button(action: configuration.trigger) { configuration.label }
             .buttonStyle(PressFeedback(nudge: pressNudge))
+            .focusable(false)
+            .modifier(TabFocus())
             .pressedByKeyboard(configuration.trigger)
     }
+}
+
+private struct TabFocus: ViewModifier {
+    @FocusState private var isFocused: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .overlay {
+                RoundedRectangle(cornerRadius: NotchFocus.radius, style: .continuous)
+                    .strokeBorder(.white, lineWidth: NotchFocus.width)
+                    .opacity(isFocused ? 1 : 0)
+                    .allowsHitTesting(false)
+            }
+            .focusable(interactions: .edit)
+            .focused($isFocused)
+            .focusEffectDisabled()
+    }
+}
+
+enum NotchFocus {
+    static let radius: CGFloat = 8
+    static let width: CGFloat = 2
 }
 
 private struct PressFeedback: ButtonStyle {

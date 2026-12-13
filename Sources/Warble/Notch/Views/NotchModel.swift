@@ -13,6 +13,7 @@ final class NotchModel {
     var isPlaying = false
     var showsTitle = false
     var cardSize = CardSize.standard
+    @ObservationIgnored var openWithKeyboard: () -> Void = {}
     @ObservationIgnored var onMenu: (Bool) -> Void = { _ in }
 
     init(player: PlayerModel) {

@@ -50,6 +50,7 @@ private struct OutputMenu: NSViewRepresentable {
 
         init() {
             super.init(frame: .zero)
+            focusRingType = .none
             setAccessibilityElement(true)
             setAccessibilityRole(.popUpButton)
             setAccessibilityLabel(String(localized: "Output"))
@@ -67,9 +68,27 @@ private struct OutputMenu: NSViewRepresentable {
         }
 
         override var acceptsFirstResponder: Bool { true }
-        override var canBecomeKeyView: Bool { NSApp.isFullKeyboardAccessEnabled }
-        override var focusRingMaskBounds: NSRect { bounds }
-        override func drawFocusRingMask() { NSBezierPath(roundedRect: bounds, xRadius: 6, yRadius: 6).fill() }
+        override var canBecomeKeyView: Bool { true }
+
+        override func becomeFirstResponder() -> Bool {
+            needsDisplay = true
+            return super.becomeFirstResponder()
+        }
+
+        override func resignFirstResponder() -> Bool {
+            needsDisplay = true
+            return super.resignFirstResponder()
+        }
+
+        override func draw(_ dirtyRect: NSRect) {
+            guard let window, window.isKeyWindow, window.firstResponder === self else { return }
+            let outline = NSBezierPath(
+                roundedRect: bounds.insetBy(dx: NotchFocus.width / 2, dy: NotchFocus.width / 2), xRadius: NotchFocus.radius, yRadius: NotchFocus.radius
+            )
+            outline.lineWidth = NotchFocus.width
+            NSColor.white.setStroke()
+            outline.stroke()
+        }
 
         override func keyDown(with event: NSEvent) {
             if [kVK_Space, kVK_Return].contains(Int(event.keyCode)) {

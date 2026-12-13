@@ -1,6 +1,7 @@
 import Foundation
 
 public enum AppMenuItem: Equatable, Sendable {
+    case openNotch(enabled: Bool)
     case openApp
     case copySong
     case update(UpdateMenuItem)
@@ -48,7 +49,11 @@ public enum UpdateMenuItem: Equatable, Sendable {
 }
 
 public enum AppMenu {
-    public static func items(update: UpdateMenuItem) -> [AppMenuItem] {
+    public static func items(update: UpdateMenuItem, canOpenNotch: Bool) -> [AppMenuItem] {
+        [.openNotch(enabled: canOpenNotch), .separator] + shared(update: update)
+    }
+
+    private static func shared(update: UpdateMenuItem) -> [AppMenuItem] {
         [.settings, .update(update), .separator, .quit]
     }
 
@@ -60,6 +65,6 @@ public enum AppMenu {
         if copySong {
             song.append(.copySong)
         }
-        return (song.isEmpty ? [] : song + [.separator]) + items(update: update)
+        return (song.isEmpty ? [] : song + [.separator]) + shared(update: update)
     }
 }
