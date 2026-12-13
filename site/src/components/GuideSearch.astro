@@ -99,7 +99,8 @@
 
     const say = (message: string, isSeen = true) => {
       status.textContent = isSeen ? message : '';
-      announcement.textContent = message;
+      announcement.textContent = '';
+      requestAnimationFrame(() => { announcement.textContent = message; });
     };
 
     const search = async () => {
