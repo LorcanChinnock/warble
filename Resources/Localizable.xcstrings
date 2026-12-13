@@ -7934,58 +7934,6 @@
         }
       }
     },
-    "Warble checks once a day and tells you when there's a new version. You can change this later in Settings › About." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Warble sucht einmal am Tag und sagt dir, wenn es eine neue Version gibt. Du kannst das später unter Einstellungen › Über ändern."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Warble busca una vez al día y te avisa cuando hay una versión nueva. Puedes cambiarlo más adelante en Ajustes › Acerca de."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Warble vérifie une fois par jour et vous prévient quand une nouvelle version est disponible. Vous pourrez changer ce choix dans Réglages › À propos."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Warble controlla una volta al giorno e ti avvisa quando c’è una nuova versione. Puoi cambiare questa scelta in Impostazioni › Info."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Warbleは1日に1回確認し、新しいバージョンがあるとお知らせします。この設定は、あとで設定 › 情報で変更できます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Warble은 하루에 한 번 확인하고 새 버전이 있으면 알려 줍니다. 나중에 설정 › 정보에서 바꿀 수 있습니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O Warble verifica uma vez por dia e avisa quando há uma nova versão. Você pode mudar isso depois em Ajustes › Sobre."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Warble 每天检查一次，有新版本时会告诉你。之后可以在“设置 › 关于”中更改。"
-          }
-        }
-      }
-    },
     "Warble checks once a day for a new version." : {
       "localizations" : {
         "de" : {
@@ -8926,6 +8874,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS 仍使用 %@。请在“系统设置”›“声音”中切换。"
+          }
+        }
+      }
+    },
+    "Warble can check once a day and tell you when there's a new version. You can change this later in Settings › About." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warble kann einmal am Tag suchen und dir sagen, wenn es eine neue Version gibt. Du kannst das später unter Einstellungen › Über ändern."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warble puede buscar una vez al día y avisarte cuando haya una versión nueva. Puedes cambiarlo más adelante en Ajustes › Acerca de."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warble peut vérifier une fois par jour et vous prévenir quand une nouvelle version est disponible. Vous pourrez changer ce choix dans Réglages › À propos."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warble può controllare una volta al giorno e avvisarti quando c’è una nuova versione. Puoi cambiare questa scelta in Impostazioni › Info."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warbleは1日に1回確認して、新しいバージョンがあればお知らせできます。この設定は、あとで設定 › 情報で変更できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warble이 하루에 한 번 확인하고 새 버전이 있으면 알려 줄 수 있습니다. 나중에 설정 › 정보에서 바꿀 수 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Warble pode verificar uma vez por dia e avisar quando houver uma nova versão. Você pode mudar isso depois em Ajustes › Sobre."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warble 可以每天检查一次，并在有新版本时告诉你。之后可以在“设置 › 关于”中更改。"
           }
         }
       }

@@ -460,7 +460,7 @@ private struct StepView: View {
             Text("It was installed while this copy was running. Relaunch to start using it.")
                 .fixedSize(horizontal: false, vertical: true)
         case .askToCheck:
-            Text("Warble checks once a day and tells you when there's a new version. You can change this later in Settings › About.")
+            Text("Warble can check once a day and tell you when there's a new version. You can change this later in Settings › About.")
                 .fixedSize(horizontal: false, vertical: true)
         case .noUpdate(let reason):
             Text(verbatim: UpdateWindowLabel.noUpdateMessage(reason, version: Updater.version))

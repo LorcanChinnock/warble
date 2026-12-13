@@ -131,7 +131,7 @@ Under them, centred, in 11 pt secondary text: "Made by Lorcan Chinnock. Free and
 
 ## Update window
 
-#430 builds it: Warble's own Sparkle user driver, ported from Shot's `UpdateUserDriver` (LorcanChinnock/shot#1228) and drawn with system controls. #557 made it a borderless card, as Shot's is: the window background with a 16 pt radius and a hairline edge, floating on top, dragged from anywhere outside its controls, and rising 8 pt as it fades in the first time (only fading with Reduce Motion). Esc and ⌘W close it as the close button did. Its accessibility title is still "Software Update". The update's status, the offer and the release-notes parsing live in WarbleModel, with tests. Sparkle's standard alerts still handle the first question about checking automatically, "You're up to date" and errors.
+#430 builds it: Warble's own Sparkle user driver, ported from Shot's `UpdateUserDriver` (LorcanChinnock/shot#1228) and drawn with system controls. #557 made it a borderless card, as Shot's is: the window background with a 16 pt radius and a hairline edge, floating on top, dragged from anywhere outside its controls, and rising 8 pt as it fades in the first time (only fading with Reduce Motion). Esc and ⌘W close it as the close button did. Its accessibility title is still "Software Update". The update's status, the offer and the release-notes parsing live in WarbleModel, with tests. #592 moved the first question about checking automatically, "up to date" and errors into it too, so Sparkle shows no alerts of its own.
 
 | State | When | Title | Text | Buttons |
 | --- | --- | --- | --- | --- |

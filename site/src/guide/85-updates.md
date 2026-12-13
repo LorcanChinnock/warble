@@ -8,9 +8,9 @@ Warble updates itself. If you let it, it checks once a day, and when there's a n
 
 ## How Warble checks
 
-The second time you open Warble, it asks once whether to check for updates automatically. If you say yes, it checks once a day. You can change your answer at any time with **Check for updates automatically**, on the About tab of [Settings](/docs/settings/#about).
+The second time you open Warble, it asks once whether to check for updates automatically. If you choose **Check Automatically**, it checks once a day. Choose **Don't Check**, or close the question, and it only checks when you ask. You can change your answer at any time with **Check for updates automatically**, on the About tab of [Settings](/docs/settings/#about).
 
-To check right away, click Warble's icon in the menu bar, or right-click the notch, and choose **Check for Updates…**. The Software Update window opens and says **Checking for updates…**, with **Cancel** to stop. If you already have the newest version, a short message says so.
+To check right away, click Warble's icon in the menu bar, or right-click the notch, and choose **Check for Updates…**. The Software Update window opens and says **Checking for updates…**, with **Cancel** to stop. If you already have the newest version, the window says **Warble is up to date**. If the check fails, the window says why and has a **Try Again** button.
 
 ## See whether Warble is up to date
 
