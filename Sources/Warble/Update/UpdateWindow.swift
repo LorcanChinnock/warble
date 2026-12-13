@@ -264,7 +264,7 @@ private struct OfferView: View {
             VStack(alignment: .leading, spacing: 14) {
                 if model.buttons?.showsAutomaticInstall == true {
                     Toggle("Install updates automatically from now on", isOn: $model.installsAutomatically)
-                        .toggleStyle(.checkbox)
+                        .toggleStyle(EdgedCheckbox())
                         .help(String(localized: "New versions download by themselves and install the next time Warble quits. You can turn this off in Settings › About."))
                 }
                 buttons

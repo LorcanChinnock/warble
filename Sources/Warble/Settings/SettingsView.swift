@@ -444,20 +444,11 @@ extension View {
     }
 
     func accentSwitch() -> some View {
-        modifier(AccentSwitch())
+        toggleStyle(EdgedSwitch())
     }
 
     func accentSegments() -> some View {
         modifier(AccentSegments())
-    }
-}
-
-private struct AccentSwitch: ViewModifier {
-    @Environment(\.colorSchemeContrast) private var contrast
-    @Environment(\.colorScheme) private var colorScheme
-
-    func body(content: Content) -> some View {
-        content.tint(contrast == .increased && colorScheme == .light ? Color.warbleGold : Color.warbleYellow)
     }
 }
 

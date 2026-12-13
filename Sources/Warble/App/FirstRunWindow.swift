@@ -129,8 +129,6 @@ private struct FirstRunView: View {
                         Toggle(isOn: Binding { loginItem.isEnabled } set: { loginItem.set($0) }) {
                             login
                         }
-                        .toggleStyle(.switch)
-                        .controlSize(.mini)
                         .labelsHidden()
                         .accentSwitch()
                         .described(login, loginDetail)
