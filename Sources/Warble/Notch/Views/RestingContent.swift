@@ -26,6 +26,7 @@ struct RestingContent: View {
                         .accessibilityLabel(nowPlaying(playback))
                         .accessibilityAddTraits(.isStaticText)
                         .accessibilityValue(playback.isPlaying ? Text("Playing") : Text("Paused"))
+                        .accessibilityAction(named: Text("Open the Notch"), model.openWithKeyboard)
                 }
             }
             .frame(width: wing)

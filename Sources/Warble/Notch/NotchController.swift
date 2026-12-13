@@ -17,6 +17,7 @@ final class NotchController {
     private var heldVolume = HeldVolume()
     private var surfaces: [String: NotchSurface] = [:]
     private var layingOut = false
+    private let keyboard = NotchKeyboard()
     private var observers: [NSObjectProtocol] = []
 
     init(environment: AppEnvironment) {
@@ -43,6 +44,7 @@ final class NotchController {
         let housings = environment.displays.housings
         let kept = Set(housings.map(\.display))
         for (display, surface) in surfaces where !kept.contains(display) {
+            keyboard.release(heldBy: surface.panel)
             surface.remove()
             surfaces[display] = nil
         }
@@ -66,6 +68,10 @@ final class NotchController {
             display: housing.display, housing: housing.frame, player: player,
             dispatch: { [weak store] in store?.dispatch($0) }
         ) { [weak self] in self?.scroll($0) }
+        surface.panel.onKey = { [weak store] key in
+            guard let store, let action = key.action(volume: store.state.volume, isMuted: store.state.isMuted) else { return }
+            store.dispatch(action)
+        }
         surface.makeMenu = { [weak self] in
             guard let self else { return nil }
             let state = self.store.state
@@ -113,6 +119,9 @@ final class NotchController {
             player.showsPlayback = new.showsPlayback
             log.notice("Playback \(new.showsPlayback ? "shown" : "idle", privacy: .public)")
         }
+        if new.keyboardDisplay == nil {
+            keyboard.release()
+        }
         for (display, surface) in surfaces {
             surface.render(new, animated: !layingOut)
             guard old.notchState(display) != .expanded, new.notchState(display) == .expanded else { continue }
@@ -124,6 +133,16 @@ final class NotchController {
                 break
             }
         }
+        if new.keyboardDisplay != old.keyboardDisplay, let panel = new.keyboardDisplay.flatMap({ surfaces[$0]?.panel }) {
+            keyboard.move(to: panel)
+        }
+    }
+
+    func openWithKeyboard() {
+        let pointer = NSEvent.mouseLocation
+        let screen = NSScreen.screens.first { NSMouseInRect(pointer, $0.frame, false) }
+        let display = surfaces.first { _, surface in screen.map { $0.frame.intersects(surface.housing) } ?? false }?.key
+        store.dispatch(.openWithKeyboard(pointerOn: display))
     }
 
     private func scroll(_ event: NSEvent) {

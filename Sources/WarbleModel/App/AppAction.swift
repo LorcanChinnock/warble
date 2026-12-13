@@ -6,6 +6,7 @@ public enum AppAction: Equatable, Sendable {
     case fullScreenChanged(Set<String>)
     case pointer(display: String, inside: Bool)
     case hover(display: String, HoverEvent)
+    case openWithKeyboard(pointerOn: String?)
     case menu(display: String, open: Bool)
     case dismiss(except: String?)
     case command(PlaybackCommand)

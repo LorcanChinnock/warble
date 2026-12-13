@@ -29,7 +29,7 @@ The menu bar icon keeps its three bars and gains a small dot at its top right. I
 
 When the daily check finds a new version, the Software Update window also opens by itself, on top of your other windows. It doesn't take the keyboard from what you're typing in, and if you close it, the menu item brings it back.
 
-![Warble's menu bar menu open, with Settings…, Update to 1.0.0… and a yellow dot, and Quit Warble](../../../docs/media/menu-update.png "The menu item that opens the waiting update.")
+![Warble's menu bar menu open, with Open the Notch, Settings…, Update to 1.0.0… and a yellow dot, and Quit Warble](../../../docs/media/menu-update.png "The menu item that opens the waiting update.")
 
 If you let Warble check automatically, the Software Update window also opens by itself when a check finds a new version. Apart from the window at your first launch and the question about checking, it's the only window Warble opens on its own.
 
