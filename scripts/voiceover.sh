@@ -106,20 +106,18 @@ activate
 expect "mute pressed" "$(under)" 'Unmute button'
 activate
 
-find_control 'Position slider'
-tell "position before: $(under)"
-press 125 "$vo_keys, shift down"
-press 126
-press 126
-tell "position after: $(under) | said $(said)"
-press 126 "$vo_keys, shift down"
-find_control 'Volume slider'
-tell "volume before: $(under)"
-press 125 "$vo_keys, shift down"
-press 125
-press 125
-tell "volume after: $(under) | said $(said)"
-press 126 "$vo_keys, shift down"
+into() { press 125 "$vo_keys, shift down" 2; }
+out_of() { press 126 "$vo_keys, shift down" 2; }
+for slider in Position Volume; do
+    find_control "$slider slider"
+    tell "$slider before: $(under)"
+    into
+    left; left
+    tell "$slider after two lefts: $(under) | said $(said)"
+    right
+    tell "$slider after a right: $(under) | said $(said)"
+    out_of
+done
 picture 4-sliders
 
 find_control 'Output pop up button'
@@ -133,16 +131,48 @@ press 53 "" 3
 expect "notch after Esc" "$(notch_state)" resting
 front=$(ask 'tell application "System Events" to return name of first process whose frontmost is true')
 expect "app in front after Esc" "$front" Finder
-tell "cursor after Esc: $(under)"
+for second in 1 2 3; do
+    tell "cursor ${second}s after Esc: $(under) | said $(said)"
+    sleep 1
+done
+press 124
+tell "after an arrow key in Finder: $(under) | said $(said)"
 picture 6-closed
 
-press 49 "$vo_keys, command down" 2
-tell "actions: $(under) | said $(said)"
-picture 7-actions
+find_notch() {
+    ask 'tell application "VoiceOver" to tell commander to perform command "open window chooser"' >/dev/null
+    sleep 2
+    tell "window chooser: $(under) | said $(said)"
+    picture 7a-chooser
+    press 53
+}
+find_notch
+
+ask 'tell application "System Events" to tell process "WarbleDev" to return {role, subrole, description} of every UI element of every window' | tee -a "$transcript"
+ask 'tell application "System Events" to tell process "WarbleDev" to return name of every action of every UI element of UI element 1 of window 1' | tee -a "$transcript"
+ask 'tell application "System Events" to tell process "WarbleDev" to return entire contents of window 1' | cut -c1-1500 | tee -a "$transcript"
+
+ask 'tell application "System Events" to tell process "WarbleDev" to click menu bar item 1 of menu bar (count of menu bars)' >/dev/null
+sleep 2
 press 125
-tell "actions down: $(under) | said $(said)"
-press 36 "" 3
-tell "after action: $(under) | $(notch_state)"
+press 36 "" 4
+press 53 "" 3
+tell "on the closed notch: $(under)"
+press 49 "$vo_keys, command down" 2
+tell "actions there: $(under) | said $(said)"
+picture 7b-actions
+press 53
+into
+tell "inside it: $(under) | said $(said)"
+press 49 "$vo_keys, command down" 2
+tell "actions inside: $(said)"
+picture 7c-actions-inside
+press 125
+tell "first action: $(said)"
+press 125
+tell "second action: $(said)"
+press 36 "" 4
+tell "after choosing it: $(notch_state) | $(under)"
 picture 8-action
 
 echo "$failures failed."
