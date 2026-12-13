@@ -21,7 +21,7 @@ Until you've moved to a button, <kbd>Space</kbd> plays or pauses. The left and r
 
 ## Use VoiceOver
 
-- The closed notch reads "Now playing", then the song and the artist, and whether it's playing or paused. On the closed notch's artwork, the Actions rotor has **Open the Notch**, which opens it, as the item in the menu bar icon's menu does. With nothing playing, use the menu.
+- The closed notch reads "Now playing", then the song and the artist, and whether it's playing or paused. On the closed notch's artwork, the Actions menu has **Open the Notch**, which opens it, as the item in the menu bar icon's menu does. To find the closed notch, open VoiceOver's Window Chooser, where it's listed as a system dialog from Warble. With nothing playing, use the menu.
 - In the open notch, every button has a name, and the speaker at the left end of the volume bar reads **Mute** or **Unmute**. The position reads as the time played of the whole song, such as "1:12 of 3:20", and the volume as a percentage, or "Muted". On the song, the Actions rotor has **Go to the artist**.
 
 ## Increase Contrast and Reduce Motion

@@ -1,0 +1,41 @@
+name: VoiceOver
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: voiceover-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  voiceover:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.head_ref, 'release-please--') || contains(github.event.pull_request.labels.*.name, 'accessibility')
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          submodules: true
+      - name: Build WarbleDev
+        run: make build
+      - name: Use the card with VoiceOver
+        run: scripts/voiceover.sh
+      - name: Show what VoiceOver said
+        if: always()
+        run: |
+          if [ -f build/voiceover/transcript.txt ]; then
+            { echo '```'; cat build/voiceover/transcript.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Keep the transcript and pictures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: voiceover
+          path: build/voiceover
+          if-no-files-found: ignore
+          retention-days: 7
