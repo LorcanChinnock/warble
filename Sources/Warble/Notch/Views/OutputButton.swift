@@ -36,6 +36,7 @@ private struct OutputMenu: NSViewRepresentable {
         view.current = model.player.currentOutput
         view.select = model.player.selectOutput
         view.onMenu = model.onMenu
+        view.hasKeyboard = model.hasKeyboard
     }
 
     final class OutputMenuView: NSView {
@@ -47,6 +48,7 @@ private struct OutputMenu: NSViewRepresentable {
         }
         var select: (UInt32) -> Void = { _ in }
         var onMenu: (Bool) -> Void = { _ in }
+        var hasKeyboard = false
 
         init() {
             super.init(frame: .zero)
@@ -68,7 +70,7 @@ private struct OutputMenu: NSViewRepresentable {
         }
 
         override var acceptsFirstResponder: Bool { true }
-        override var canBecomeKeyView: Bool { true }
+        override var canBecomeKeyView: Bool { hasKeyboard }
 
         override func becomeFirstResponder() -> Bool {
             needsDisplay = true

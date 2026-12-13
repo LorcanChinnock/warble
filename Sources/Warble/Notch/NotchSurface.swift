@@ -45,6 +45,7 @@ final class NotchSurface {
             panel.ignoresMouseEvents = value.ignoresMouseEvents
             model.showsTitle = value.showsTitle
             model.cardSize = value.cardSize
+            model.hasKeyboard = value.hasKeyboard
         }
         if let last {
             draw(last, animated: animated)
