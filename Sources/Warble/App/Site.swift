@@ -1,6 +1,9 @@
 import Foundation
+import WarbleModel
 
 enum Site {
+    static let needsEnglishNotice = EnglishPages.needNotice(appLanguage: Bundle.main.preferredLocalizations.first)
+
     static let guide = URL(string: "https://warble.lorcanchinnock.com/docs/")!
     static let whenNothingShows = URL(string: "https://warble.lorcanchinnock.com/docs/when-nothing-shows/")!
     static let changelog = URL(string: "https://warble.lorcanchinnock.com/changelog/")!
