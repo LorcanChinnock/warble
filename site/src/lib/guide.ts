@@ -4,6 +4,7 @@ import type { ImageMetadata } from 'astro';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { visit } from 'unist-util-visit';
+import { commandWords } from './command.ts';
 import { readGuide } from './guide-files.ts';
 import { motionToggle } from './motion-toggle.ts';
 import { rehypeRepoLinks } from './rehype.ts';
@@ -105,6 +106,17 @@ function rehypeFigures() {
 
 const textOf = (node: any): string => (node.type === 'text' ? node.value : (node.children ?? []).map(textOf).join(''));
 
+const commandNodes = (command: string) =>
+  commandWords(command).flatMap(({ space, flag, pieces }) => [
+    { type: 'text', value: space },
+    ...(flag
+      ? [{ type: 'element', tagName: 'span', properties: { className: ['flag'] }, children: [{ type: 'text', value: pieces.join('') }] }]
+      : pieces.flatMap((piece, index) => [
+          ...(index > 0 ? [{ type: 'element', tagName: 'wbr', properties: {}, children: [] }] : []),
+          { type: 'text', value: piece },
+        ])),
+  ]);
+
 function rehypeCopyCommands() {
   return (tree: any) =>
     visit(tree, 'element', (node: any) => {
@@ -116,7 +128,7 @@ function rehypeCopyCommands() {
       node.tagName = 'div';
       node.properties = { className: ['copy', 'card'] };
       node.children = [
-        { type: 'element', tagName: 'code', properties: { tabIndex: 0 }, children: [{ type: 'text', value: command }] },
+        { type: 'element', tagName: 'code', properties: {}, children: commandNodes(command) },
         { type: 'element', tagName: 'button', properties: { type: 'button', className: ['button', 'small', 'quiet'], dataCopy: command }, children: [{ type: 'text', value: 'Copy' }] },
         { type: 'element', tagName: 'span', properties: { className: ['status'], ariaLive: 'polite' }, children: [] },
       ];
