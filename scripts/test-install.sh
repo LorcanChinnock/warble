@@ -23,7 +23,7 @@ run() { WARBLE_INSTALL_BASE="file://$release" WARBLE_INSTALL_DEST="$dest" "$scri
 
 run > /dev/null
 [ "$(cat "$dest/Warble.app/Contents/MacOS/Warble")" = "new" ] || { echo "FAIL: Warble.app wasn't installed"; exit 1; }
-if xattr -lr "$dest/Warble.app" | grep -q com.apple.quarantine; then echo "FAIL: the installed app is quarantined"; exit 1; fi
+if grep -q com.apple.quarantine <<< "$(xattr -lr "$dest/Warble.app")"; then echo "FAIL: the installed app is quarantined"; exit 1; fi
 
 echo "stale" > "$dest/Warble.app/Contents/stale.txt"
 run > /dev/null
