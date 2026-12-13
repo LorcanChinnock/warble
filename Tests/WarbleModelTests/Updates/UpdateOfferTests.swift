@@ -59,6 +59,13 @@ private let start = Date(timeIntervalSinceReferenceDate: 800_000_000)
     #expect(offer(stage: .installing).message == .relaunch)
 }
 
+@Test func anOfferIsDownloadedOnceWarbleHasTheUpdate() {
+    #expect(!offer().isDownloaded)
+    #expect(offer(stage: .downloaded).isDownloaded)
+    #expect(offer(stage: .installing).isDownloaded)
+    #expect(!offer(stage: .downloaded, infoOnly: true).isDownloaded)
+}
+
 @Test func offerVersionsAddBuildsWhenTheyReadTheSame() {
     #expect(offer().versions == ("0.2.0", "0.1.0-beta.14"))
     let same = UpdateOffer(version: "0.2.0", build: "201", installedVersion: "0.2.0", installedBuild: "200")
