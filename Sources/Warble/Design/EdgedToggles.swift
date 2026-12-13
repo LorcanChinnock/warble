@@ -8,7 +8,7 @@ struct AccentToggle: View {
     var body: some View {
         LabeledContent {
             Toggle(isOn: $isOn) { title }
-                .accentSwitch(isOn: isOn)
+                .accentSwitch(isOn: $isOn)
                 .described(title, detail)
         } label: {
             title
@@ -36,20 +36,26 @@ struct EdgedCheckbox: View {
 }
 
 extension View {
-    func accentSwitch(isOn: Bool) -> some View {
-        labelsHidden()
-            .toggleStyle(.switch)
-            .controlSize(.mini)
-            .modifier(OnColour())
-            .overlay { OffEdge(shape: Capsule(), isOn: isOn) }
+    func accentSwitch(isOn: Binding<Bool>) -> some View {
+        modifier(AccentSwitch(isOn: isOn))
     }
 }
 
-private struct OnColour: ViewModifier {
+private struct AccentSwitch: ViewModifier {
+    @Binding var isOn: Bool
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.isEnabled) private var isEnabled
 
     func body(content: Content) -> some View {
-        content.tint(colorScheme == .light ? Color.warbleGold : Color.warbleYellow)
+        content
+            .labelsHidden()
+            .toggleStyle(.switch)
+            .controlSize(.mini)
+            .tint(colorScheme == .light ? Color.warbleGold : Color.warbleYellow)
+            .overlay { OffEdge(shape: Capsule(), isOn: isOn) }
+            .accessibilityAction {
+                if isEnabled { isOn.toggle() }
+            }
     }
 }
 
