@@ -44,8 +44,8 @@ const software = {
     <div class="wrap">
       <h1>Your music, in the <span class="squig now">notch<svg aria-hidden="true" viewBox="0 0 300 24" preserveAspectRatio="none"><path d={squiggle} fill="none" stroke="var(--pink)" stroke-width="8" stroke-linecap="round" pathLength="1" /></svg></span>.</h1>
       <p class="lede">Hover over your Mac's notch to see the song, then play, pause, skip or switch speakers. When nothing's playing, it stays out of sight.</p>
-      <div class="cta"><Copy command={install} /></div>
       <ForMacs />
+      <div class="cta"><Copy command={install} /></div>
       <p class="facts"><span class="free">Free</span>Open source · No account · macOS 15 or later · Apple silicon and Intel</p>
       <p class="version">Version {release.version} · <a href="#install">How to install</a></p>
       <div class="stage">
@@ -142,7 +142,7 @@ const software = {
       </details>
       <details name="faq" id="gatekeeper">
         <summary>Why does macOS warn me when I open it?</summary>
-        <p>Apple hasn't notarized Warble. The install command avoids the warning, since macOS doesn't check apps that Terminal downloads. If you downloaded the zip, allow it once:</p>
+        <p>Apple hasn't notarized Warble. Notarizing is Apple's check of an app that's shared outside the App Store, and without it macOS warns about a copy you downloaded in a browser. The install command doesn't get that warning, because macOS only asks about files a browser downloads. Instead, the script makes sure the download is the exact file published with the release. If you downloaded the zip, allow it once:</p>
         <ol>
           <li>Open Warble from Applications. macOS says it can't check Warble. Click <b>Done</b>.</li>
           <li>Open <b>System Settings</b>, choose <b>Privacy &amp; Security</b> and scroll down to <b>Security</b>.</li>
@@ -169,10 +169,11 @@ const software = {
       <div class="panel rise">
         <div class="panel-notch" aria-hidden="true"><NotchStill state="rest" track={tracks.momentApart} /></div>
         <h2 id="install-title">Play something.</h2>
-        <p class="blurb">Paste this into Terminal. It downloads the latest release, checks it against the release's checksum and copies Warble into Applications.</p>
-        <Copy command={install} />
         <ForMacs />
-        <p class="after">Warble opens by itself. Play a song and the notch slides out. <a href="/docs/get-started/">Get started</a> covers the rest. Warble is a beta, so expect changes between versions. If you downloaded the zip, <a href="#gatekeeper">allow it once</a>.</p>
+        <p class="blurb">Open Terminal: press <kbd class="key">⌘</kbd> <kbd class="key">Space</kbd>, type Terminal and press <kbd class="key">Return</kbd>. Then paste this line and press <kbd class="key">Return</kbd> again.</p>
+        <Copy command={install} />
+        <p class="after">It downloads the latest release, makes sure it's the exact file that was published, copies Warble into Applications and opens it. You can <a href="/install.sh">read the script</a> first.</p>
+        <p class="after">Play a song and the notch slides out. <a href="/docs/get-started/">Get started</a> covers the rest. Warble is a beta, so expect changes between versions.</p>
       </div>
     </div>
   </section>
@@ -268,5 +269,8 @@ const software = {
   .panel :global(.copy) { max-width: 100%; }
   .panel :global(.for-macs) { justify-content: center; margin-top: 18px; }
   .after { max-width: var(--measure); margin: 22px 0 0; font-size: 14.5px; }
+  .after + .after { margin-top: 10px; }
+  .blurb kbd { color: var(--fg); }
+  .panel :global(.for-macs) + .blurb { margin-top: 18px; }
   .panel a { color: inherit; text-decoration-color: var(--on-accent); }
 </style>

@@ -8,21 +8,18 @@ Warble is in beta. You can use it every day, but it's still being built, so thin
 
 ## Install Warble
 
-Open Terminal (in Applications › Utilities), paste this line and press Return. It downloads the latest release, checks it against the release's checksum, copies Warble into Applications and opens it:
+1. Open Terminal: press <kbd>⌘</kbd> <kbd>Space</kbd>, type Terminal and press <kbd>Return</kbd>.
+2. Paste this line and press <kbd>Return</kbd>:
 
 ```sh
 curl -fsSL https://warble.lorcanchinnock.com/install.sh | bash
 ```
 
-macOS doesn't check apps that Terminal downloads, so Warble opens without a warning.
+It downloads the latest release, makes sure it's the exact file that was published, copies Warble into Applications and opens it. You can [read the script](https://warble.lorcanchinnock.com/install.sh) before you run it.
 
-## If you downloaded the zip instead
+macOS only warns about apps you download in a browser, so Warble opens without asking you to approve it.
 
-Download the zip from the [latest release](https://github.com/LorcanChinnock/warble/releases/latest), open it and drag **Warble** into your Applications folder. Apple hasn't notarized Warble, so macOS blocks a browser download the first time you open it. You only do this once.
-
-1. Open Warble from your Applications folder. macOS says it can't check Warble for malicious software. Click **Done**.
-2. Open **System Settings**, choose **Privacy & Security**, and scroll down to **Security**.
-3. Click **Open Anyway** next to the message about Warble, then confirm with your password or Touch ID.
+## Open it for the first time
 
 A small icon of three bars appears in the menu bar, and a window opens to say that Warble is in your notch. It shows the open notch with a made-up song, or the one that's playing, and has one switch, **Open Warble when you log in**. Turn it on to have Warble there after you restart your Mac, then click **Done**. The window opens only this once, and an update never brings it back.
 
