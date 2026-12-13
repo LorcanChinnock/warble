@@ -59,6 +59,7 @@ public enum UpdateWindowLabel {
         switch reason {
         case .newest: String(localized: "Warble is up to date")
         case .needsNewerSystem: String(localized: "There's no update for this version of macOS")
+        case .notForThisMac: String(localized: "There's no update for this Mac")
         }
     }
 
@@ -66,6 +67,7 @@ public enum UpdateWindowLabel {
         switch reason {
         case .newest: String(localized: "\(version) is the newest version.", comment: "The number is a version of Warble: “1.0.0 is the newest version.”")
         case .needsNewerSystem: String(localized: "A newer Warble is out, but it needs a later version of macOS.")
+        case .notForThisMac: String(localized: "A newer Warble is out, but it doesn't run on this Mac.")
         }
     }
 

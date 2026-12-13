@@ -65,6 +65,23 @@ final class UpdateWindowModel {
         }
     }
 
+    var message: String? {
+        switch phase {
+        case .ready, .installing:
+            String(localized: "Warble quits and reopens to finish. Your music keeps playing.")
+        case .installedWhileRunning:
+            String(localized: "It was installed while this copy was running. Relaunch to start using it.")
+        case .askToCheck:
+            String(localized: "Warble can check once a day and tell you when there's a new version. You can change this later in Settings › About.")
+        case .noUpdate(let reason):
+            UpdateWindowLabel.noUpdateMessage(reason, version: Updater.version)
+        case .failed(let failure):
+            UpdateStatus.failed(failure).label()
+        case .checking, .offer, .downloading, .preparing:
+            nil
+        }
+    }
+
     func close() {
         switch phase.closing {
         case .cancel:
@@ -149,7 +166,7 @@ final class UpdateWindow: NSWindow {
             arrive(activating: activating)
         }
         NSAccessibility.post(element: NSApp as Any, notification: .announcementRequested, userInfo: [
-            .announcement: model.title, .priority: NSAccessibilityPriorityLevel.high.rawValue,
+            .announcement: [model.title, model.message].compactMap(\.self).joined(separator: "\n"), .priority: NSAccessibilityPriorityLevel.high.rawValue,
         ])
     }
 
@@ -453,23 +470,11 @@ private struct StepView: View {
             progress(model.download.fraction, leading: UpdateWindowLabel.downloaded(model.download), trailing: model.secondsLeft.map(UpdateWindowLabel.timeLeft))
         case .preparing(let fraction):
             progress(fraction, leading: String(localized: "Getting it ready to install…"), trailing: nil)
-        case .ready, .installing:
-            Text("Warble quits and reopens to finish. Your music keeps playing.")
-                .fixedSize(horizontal: false, vertical: true)
-        case .installedWhileRunning:
-            Text("It was installed while this copy was running. Relaunch to start using it.")
-                .fixedSize(horizontal: false, vertical: true)
-        case .askToCheck:
-            Text("Warble can check once a day and tell you when there's a new version. You can change this later in Settings › About.")
-                .fixedSize(horizontal: false, vertical: true)
-        case .noUpdate(let reason):
-            Text(verbatim: UpdateWindowLabel.noUpdateMessage(reason, version: Updater.version))
-                .fixedSize(horizontal: false, vertical: true)
-        case .failed(let failure):
-            Text(verbatim: UpdateStatus.failed(failure).label() ?? "")
-                .fixedSize(horizontal: false, vertical: true)
-        case .checking, .offer:
-            EmptyView()
+        case .checking, .offer, .ready, .installing, .installedWhileRunning, .askToCheck, .noUpdate, .failed:
+            if let message = model.message {
+                Text(verbatim: message)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 

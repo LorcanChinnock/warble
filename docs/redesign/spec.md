@@ -140,6 +140,10 @@ Under them, centred, in 11 pt secondary text: "Made by Lorcan Chinnock. Free and
 | Downloading | After Install and Relaunch | Downloading Warble 0.2.0 | A progress bar, then "3.2 of 6.0 MB" and "About 5 seconds left" | Cancel |
 | Ready to relaunch | The download finishes after an automatic download, or Warble didn't quit when asked | Warble 0.2.0 is downloaded | Warble quits and reopens to finish. Your music keeps playing. | Later, Relaunch Now (default) |
 | Installing | Install and Relaunch's download is ready, or Relaunch Now | Installing Warble 0.2.0, with a spinner | Warble quits and reopens to finish. Your music keeps playing. | none |
+| Question | The second launch, once | Check for updates automatically? | Warble can check once a day and tell you when there's a new version. You can change this later in Settings › About. | Don't Check, Check Automatically (default) |
+| Up to date | Check for Updates… finds nothing | Warble is up to date | 0.1.0-beta.14 is the newest version. | OK (default) |
+| No update for this Mac | The newer version needs a later macOS, or doesn't run on this Mac | There's no update for this version of macOS, or for this Mac | What the newer version needs | OK (default) |
+| Failed | A check or an install you asked for fails | Couldn't check for updates, or Couldn't install the update | The sentence About shows | Close, Try Again (default) |
 | Installed while running | Another installer replaced Warble while it ran | Warble 0.2.0 is installed | It was installed while this copy was running. Relaunch to start using it. | Later, Relaunch (default) |
 
 - The offer shows the release notes for every version since the installed one, on a lightly filled band across the card between hairlines, and under it a checkbox, "Install updates automatically from now on". It turns on the same setting as About's Install updates automatically, which is where it's turned off again.
@@ -148,7 +152,7 @@ Under them, centred, in 11 pt secondary text: "Made by Lorcan Chinnock. Free and
 - Installed while running replaces the `NSAlert` that was in `Updater.offerRelaunch(installed:)`.
 - Install and Relaunch installs and relaunches as soon as the download is ready, as Shot's window does, since you already chose to. #430 first stopped at Ready to ask again, and #557 dropped that.
 - The release notes are the last 10 GitHub releases' bodies, which the release workflow embeds in the feed, cut at the installed version. Features show as New, Bug Fixes as Fixed and Performance Improvements as Faster. #430 added this, since the feed carried only the newest release's notes.
-- Remind Me Tomorrow waits for the next daily check, so it's hidden while Check for updates automatically is off, and a critical update has neither it nor Skip This Version, as in Sparkle. Closing the offer is Remind Me Tomorrow, closing Checking is Cancel, and closing Installed while running is Later.
+- Remind Me Tomorrow waits for the next daily check, so it's hidden while Check for updates automatically is off, and a critical update has neither it nor Skip This Version, as in Sparkle. Closing the offer is Remind Me Tomorrow, closing Checking is Cancel, closing Installed while running is Later, and closing the question is Don't Check. Closing the others only closes them.
 - The window takes a Dock icon while it's open, as Settings does, so it can come to the front from the menu bar.
 - A menu bar app's window can open behind others, so the menu still offers a waiting update (see Menus).
 

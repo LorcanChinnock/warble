@@ -114,8 +114,7 @@ final class UpdateUserDriver: NSObject, SPUUserDriver {
     }
 
     func showUpdateNotFoundWithError(_ error: any Error, acknowledgement: @escaping () -> Void) {
-        let reason = (error as NSError).userInfo[SPUNoUpdateFoundReasonKey] as? NSNumber
-        show(.noUpdate(NoUpdate(sparkleReason: reason?.intValue)), acknowledgement: acknowledgement)
+        show(.noUpdate(NoUpdate(error)), acknowledgement: acknowledgement)
     }
 
     func showUpdaterError(_ error: any Error, acknowledgement: @escaping () -> Void) {
@@ -139,7 +138,9 @@ final class UpdateUserDriver: NSObject, SPUUserDriver {
     }
 
     private func tryAgain() {
-        owner?.checkAgainWhenFinished()
+        if acknowledgement != nil {
+            owner?.checkAgainWhenFinished()
+        }
         acknowledge()
     }
 
@@ -425,6 +426,8 @@ final class UpdateUserDriver: NSObject, SPUUserDriver {
             model.phase = .noUpdate(.newest)
         case "needsNewerSystem":
             model.phase = .noUpdate(.needsNewerSystem)
+        case "notForThisMac":
+            model.phase = .noUpdate(.notForThisMac)
         case "failed":
             model.phase = .failed(.unreachable)
         case "failedInstall":
@@ -461,4 +464,16 @@ final class UpdateUserDriver: NSObject, SPUUserDriver {
     * **notch:** click the speaker to mute ([#407](https://github.com/LorcanChinnock/warble/issues/407))
     """
     #endif
+}
+
+private extension NoUpdate {
+    init(_ error: any Error) {
+        let reason = ((error as NSError).userInfo[SPUNoUpdateFoundReasonKey] as? NSNumber)
+            .flatMap { SPUNoUpdateFoundReason(rawValue: $0.int32Value) }
+        switch reason {
+        case .systemIsTooOld: self = .needsNewerSystem
+        case .systemIsTooNew, .hardwareDoesNotSupportARM64: self = .notForThisMac
+        default: self = .newest
+        }
+    }
 }

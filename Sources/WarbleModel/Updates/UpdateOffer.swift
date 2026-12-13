@@ -185,10 +185,5 @@ public enum UpdateClose: Equatable, Sendable {
 public enum NoUpdate: Equatable, Sendable {
     case newest
     case needsNewerSystem
-
-    public init(sparkleReason: Int?) {
-        self = sparkleReason == Self.systemIsTooOld ? .needsNewerSystem : .newest
-    }
-
-    private static let systemIsTooOld = 3
+    case notForThisMac
 }

@@ -125,13 +125,6 @@ private let start = Date(timeIntervalSinceReferenceDate: 800_000_000)
     #expect(UpdatePhase.failed(.unreachable).closing == .acknowledge)
 }
 
-@Test func onlyAnUpdateThisMacCantRunSaysSo() {
-    #expect(NoUpdate(sparkleReason: 3) == .needsNewerSystem)
-    #expect(NoUpdate(sparkleReason: 1) == .newest)
-    #expect(NoUpdate(sparkleReason: 2) == .newest)
-    #expect(NoUpdate(sparkleReason: nil) == .newest)
-}
-
 @Test func onlyTheOfferIsTheWideWindow() {
     #expect(UpdatePhase.offer.width == 540)
     #expect(UpdatePhase.checking.width == 500)
