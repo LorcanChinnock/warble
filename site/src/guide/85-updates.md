@@ -19,17 +19,17 @@ The About tab of Settings shows the version you have, with a line under it:
 - **Up to date · checked today at 09:12**, with a green dot, after a check since Warble opened found nothing new.
 - **Last checked today at 09:12**, with a grey dot, when the last check was before Warble last opened. Click **Check for Updates…** to check again.
 - **Checking for updates…** while a check runs.
-- **Version 0.2.0 is ready**, with a yellow dot, when there's a new version. Click **Update…** to see it.
+- **Version 1.0.0 is ready**, with a yellow dot, when there's a new version. Click **Update…** to see it.
 - **Couldn't reach the update server. Check your connection.**, with a grey dot, when a check failed. Click **Try Again** once you're back online.
 - **The update downloaded but couldn't be installed.**, with a grey dot, when a new version arrived but something went wrong while installing it. Click **Try Again** to download it afresh.
 
 ## When a new version is ready
 
-The menu bar icon keeps its three bars and gains a small dot at its top right. In both menus, **Update to 0.2.0…**, with the new version's number and a yellow dot, takes the place of **Check for Updates…**. Choose it to open the Software Update window.
+The menu bar icon keeps its three bars and gains a small dot at its top right. In both menus, **Update to 1.0.0…**, with the new version's number and a yellow dot, takes the place of **Check for Updates…**. Choose it to open the Software Update window.
 
 When the daily check finds a new version, the Software Update window also opens by itself, on top of your other windows. It doesn't take the keyboard from what you're typing in, and if you close it, the menu item brings it back.
 
-![Warble's menu bar menu open, with About Warble, Update to 1.0.0… and a yellow dot, Settings… and Quit Warble](../../../docs/media/menu-update.png "The menu item that opens the waiting update.")
+![Warble's menu bar menu open, with Settings…, Update to 1.0.0… and a yellow dot, and Quit Warble](../../../docs/media/menu-update.png "The menu item that opens the waiting update.")
 
 If you let Warble check automatically, the Software Update window also opens by itself when a check finds a new version. Apart from the window at your first launch and the question about checking, it's the only window Warble opens on its own.
 
@@ -41,7 +41,7 @@ The Software Update window says which version is ready and which one you have, h
 
 Click **Install and Relaunch**. The window shows the download's progress and about how long is left. When the download finishes, Warble quits and opens the new version by itself, and your music keeps playing.
 
-You can close the window while it downloads. The download carries on, and the menu item shows how far it's got, such as **Downloading 0.2.0 (53%)…**. Choose it to see the window again. It comes back by itself just before Warble relaunches.
+You can close the window while it downloads. The download carries on, and the menu item shows how far it's got, such as **Downloading 1.0.0 (53%)…**. Choose it to see the window again. It comes back by itself just before Warble relaunches.
 
 The other buttons wait:
 
