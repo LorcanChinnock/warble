@@ -16,7 +16,12 @@ mkdir -p "$out"
 ask() { perl -e 'alarm 15; exec @ARGV' osascript -e "$1" 2>&1; }
 under() { ask 'tell application "VoiceOver" to return text under cursor of vo cursor'; }
 said() { ask 'tell application "VoiceOver" to return content of last phrase'; }
-press() { ask "tell application \"System Events\" to key code $1${2:+ using {$2\}}" >/dev/null; sleep "${3:-1}"; }
+press() {
+    local modifiers=""
+    [ -z "${2:-}" ] || modifiers=" using {$2}"
+    ask "tell application \"System Events\" to key code $1$modifiers" >/dev/null
+    sleep "${3:-1}"
+}
 vo_keys='control down, option down'
 right() { press 124 "$vo_keys"; }
 left() { press 123 "$vo_keys"; }
@@ -34,9 +39,11 @@ expect() {
 }
 
 find_control() {
-    local step
-    for step in $(seq 1 12); do under | grep -qE "$1" && return; left; done
-    for step in $(seq 1 14); do under | grep -qE "$1" && return; right; done
+    local move
+    for move in left left left left left left left left left left left left right right right right right right right right right right right right; do
+        under | grep -qE "$1" && return
+        "$move"
+    done
 }
 
 notch_state() {
