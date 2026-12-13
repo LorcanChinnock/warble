@@ -59,6 +59,7 @@ enum AdapterValue: Decodable, Equatable, Sendable {
     case string(String)
     case number(Double)
     case bool(Bool)
+    case listOrObject
     case null
 
     init(from decoder: Decoder) throws {
@@ -69,8 +70,10 @@ enum AdapterValue: Decodable, Equatable, Sendable {
             self = .bool(bool)
         } else if let number = try? container.decode(Double.self) {
             self = .number(number)
+        } else if let string = try? container.decode(String.self) {
+            self = .string(string)
         } else {
-            self = .string(try container.decode(String.self))
+            self = .listOrObject
         }
     }
 

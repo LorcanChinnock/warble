@@ -4,6 +4,8 @@ set -eu
 app=${1:-build/WarbleDev.app}
 name=$(basename "$app" .app)
 seconds=${SMOKE_TEST_SECONDS:-8}
+player=${SMOKE_TEST_PLAYER:-}
+song_seconds=${SMOKE_TEST_SONG_SECONDS:-30}
 reports="$HOME/Library/Logs/DiagnosticReports"
 
 [ -x "$app/Contents/MacOS/$name" ] || { echo "No executable at $app/Contents/MacOS/$name"; exit 1; }
@@ -13,7 +15,13 @@ if pgrep -x "$name" >/dev/null; then
 fi
 
 started=$(mktemp)
-trap 'rm -f "$started"; pkill -x "$name" 2>/dev/null || true' EXIT
+player_name=""
+trap 'rm -f "$started"; pkill -x "$name" 2>/dev/null || true; [ -z "$player_name" ] || pkill -x "$player_name" 2>/dev/null || true' EXIT
+
+if [ -n "$player" ]; then
+    player_name=$(basename "$player" .app)
+    open "$player"
+fi
 
 "$app/Contents/MacOS/$name" &
 pid=$!
@@ -36,6 +44,24 @@ for report in "$reports/$name"*.ips; do
         exit 1
     fi
 done
+
+if [ -n "$player" ]; then
+    bundle_id=$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")
+    log_of_app() {
+        /usr/bin/log show --last 5m --style compact --predicate "subsystem == \"$bundle_id\" AND processID == $pid"
+    }
+    waited=0
+    until log_of_app | grep "Playback shown" >/dev/null; do
+        if [ "$waited" -ge "$song_seconds" ]; then
+            echo "$name never showed the song $player_name is playing. Its now-playing log:"
+            log_of_app | grep now-playing || true
+            exit 1
+        fi
+        sleep 2
+        waited=$((waited + 2))
+    done
+    echo "$name shows the song $player_name is playing."
+fi
 
 kill "$pid"
 wait "$pid" 2>/dev/null || true
