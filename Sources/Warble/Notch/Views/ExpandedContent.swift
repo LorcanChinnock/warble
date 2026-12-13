@@ -78,12 +78,7 @@ struct ExpandedContent: View {
             HStack(spacing: 8) {
                 ZStack(alignment: .leading) {
                 if let kept = model.player.keptOutput {
-                    Text("macOS kept the sound on \(kept). Switch in System Settings › Sound instead.")
-                        .font(.system(size: 10))
-                        .foregroundStyle(Native.secondary)
-                        .lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
+                    KeptOutputNote(speaker: kept)
                         .transition(.opacity)
                 } else if let volume = model.player.volume {
                     VolumeSlider(volume: model.player.isMuted ? 0 : volume, isMuted: model.player.isMuted, set: model.player.setVolume, toggleMute: model.player.toggleMute)

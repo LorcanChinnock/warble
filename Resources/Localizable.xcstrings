@@ -8149,54 +8149,54 @@
         }
       }
     },
-    "macOS kept the sound on %@. Switch in System Settings › Sound instead." : {
+    "macOS kept the sound on %@. Switch in System Settings › Sound." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS hat den Ton auf %@ gelassen. Wechsle stattdessen in den Systemeinstellungen › Ton."
+            "value" : "macOS blieb bei %@. Wechsle in Systemeinstellungen › Ton."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS mantuvo el sonido en %@. Cambia en Ajustes del Sistema › Sonido."
+            "value" : "macOS sigue en %@. Cambia en Ajustes del Sistema › Sonido."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS a gardé le son sur %@. Changez plutôt dans Réglages Système › Son."
+            "value" : "macOS est resté sur %@. Changez dans Réglages Système › Son."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS ha mantenuto l’audio su %@. Cambia invece da Impostazioni di Sistema › Suono."
+            "value" : "macOS è rimasto su %@. Cambia in Impostazioni di Sistema › Suono."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOSが%@でサウンドを再生し続けました。代わりにシステム設定 › サウンドで切り替えてください。"
+            "value" : "macOSは%@のままです。システム設定 › サウンドで切り替えてください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS가 %@에서 소리를 유지했습니다. 대신 시스템 설정 › 사운드에서 전환하세요."
+            "value" : "macOS가 %@에서 소리를 유지했습니다. 시스템 설정 › 사운드에서 전환하세요."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O macOS manteve o som em %@. Troque nos Ajustes do Sistema › Som."
+            "value" : "O macOS manteve %@. Troque em Ajustes do Sistema › Som."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS 仍在 %@ 上播放声音。请改在“系统设置”›“声音”中切换。"
+            "value" : "macOS 仍使用 %@。请在“系统设置”›“声音”中切换。"
           }
         }
       }
