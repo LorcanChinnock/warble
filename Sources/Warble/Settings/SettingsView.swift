@@ -147,12 +147,12 @@ struct AboutTab: View {
                     let checks = Text("Check for updates automatically")
                     let checksDetail = Text("Warble checks once a day for a new version.")
                     AccentToggle(title: checks, detail: checksDetail, isOn: Binding { switches.checks } set: { updater.automaticallyChecks = $0 })
-                    .disabled(!switches.canChangeChecks)
+                        .disabled(!switches.canChangeChecks)
 
                     let installs = Text("Install updates automatically")
                     let installsDetail = Text("New versions download by themselves and install the next time Warble quits. While it's off, Warble asks before it downloads anything.")
                     AccentToggle(title: installs, detail: installsDetail, isOn: Binding { switches.installs } set: { updater.automaticallyDownloads = $0 })
-                    .disabled(!switches.canChangeInstalls)
+                        .disabled(!switches.canChangeInstalls)
 
                     LinkRow(Text("What's new"), value: Text("Release notes"), url: Site.changelog)
                 }
