@@ -10,6 +10,7 @@ interface Props {
   imageAlt?: string;
   noindex?: boolean;
   guide?: boolean;
+  content?: string;
 }
 
 const {
@@ -19,6 +20,7 @@ const {
   imageAlt = 'Your music, in the notch. Warble\'s notch hangs open from the top of a Mac\'s screen, showing the song Paper Lanterns by Juniper Hale with its position, playback buttons and volume.',
   noindex = false,
   guide = false,
+  content = 'main',
 } = Astro.props;
 const fullTitle = title ? `${title} · Warble` : 'Warble for Mac: your music, in the notch';
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -96,6 +98,7 @@ const footer: { title: string; links: [string, string][] }[] = [
     <slot name="head" />
   </head>
   <body>
+    <a class="skip" href={`#${content}`}>Skip to content</a>
     <header class="site-header">
       <div class="bar wrap">
         <a class="brand" href="/">
@@ -120,7 +123,7 @@ const footer: { title: string; links: [string, string][] }[] = [
       </div>
     </header>
 
-    <main>
+    <main id="main" tabindex="-1">
       <slot />
     </main>
 

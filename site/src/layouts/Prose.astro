@@ -16,7 +16,7 @@ const toc = headings.filter((h) => h.depth === 2);
 const side = pages.length > 0 || Astro.slots.has('side');
 ---
 
-<Base title={title} description={description} image={image} imageAlt={imageAlt} guide={guide}>
+<Base title={title} description={description} image={image} imageAlt={imageAlt} guide={guide} content="article">
   <slot name="header" slot="header" />
   <div id="top" class={`wrap doc ${side ? 'with-side' : ''} ${toc.length > 0 ? 'with-toc' : ''}`}>
     {side && (
@@ -48,7 +48,7 @@ const side = pages.length > 0 || Astro.slots.has('side');
         <slot name="rail" />
       </aside>
     )}
-    <article class="prose">
+    <article id="article" class="prose" tabindex="-1">
       <slot />
     </article>
   </div>
