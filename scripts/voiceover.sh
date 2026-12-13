@@ -26,6 +26,8 @@ vo_keys='control down, option down'
 right() { press 124 "$vo_keys"; }
 left() { press 123 "$vo_keys"; }
 activate() { press 49 "$vo_keys" 2; }
+into() { press 125 "$vo_keys, shift down" 2; }
+out_of() { press 126 "$vo_keys, shift down" 2; }
 picture() { screencapture -x "$out/$1.png"; }
 tell() { echo "$1" | tee -a "$transcript"; }
 
@@ -97,83 +99,55 @@ find_control 'Pause button'
 activate
 expect "pause pressed" "$(under)" 'Play button'
 find_control 'Shuffle button'
-before=$(under)
 activate
-after=$(under)
-tell "shuffle: $before -> $after"
+expect "shuffle pressed" "$(under)" 'On Shuffle button'
 find_control 'Mute button'
 activate
 expect "mute pressed" "$(under)" 'Unmute button'
 activate
 
-into() { press 125 "$vo_keys, shift down" 2; }
-out_of() { press 126 "$vo_keys, shift down" 2; }
-for slider in Position Volume; do
-    find_control "$slider slider"
-    tell "$slider before: $(under)"
+move_slider() {
+    local before lower higher
+    find_control "$1 slider"
+    before=$(under)
     into
-    left; left
-    tell "$slider after two lefts: $(under) | said $(said)"
+    left
+    left
+    lower=$(under)
     right
-    tell "$slider after a right: $(under) | said $(said)"
+    higher=$(under)
     out_of
-done
+    tell "$1 slider: $before, two steps left: $lower, one step right: $higher"
+    if [ "$before" = "$lower" ] || [ "$lower" = "$higher" ]; then
+        tell "FAIL  the $1 slider didn't move"
+        failures=$((failures + 1))
+    fi
+}
+move_slider Position
+move_slider Volume
 picture 4-sliders
 
 find_control 'Output pop up button'
 activate
-tell "output pressed: $(under) | said $(said)"
+expect "output pressed" "$(said)" 'menu'
 picture 5-output
 press 53
-tell "output closed: $(under) | $(notch_state)"
+expect "notch after closing the output menu" "$(notch_state)" expanded
 
 press 53 "" 3
 expect "notch after Esc" "$(notch_state)" resting
 front=$(ask 'tell application "System Events" to return name of first process whose frontmost is true')
 expect "app in front after Esc" "$front" Finder
-for second in 1 2 3; do
-    tell "cursor ${second}s after Esc: $(under) | said $(said)"
-    sleep 1
-done
-press 124
-tell "after an arrow key in Finder: $(under) | said $(said)"
 picture 6-closed
 
-find_notch() {
-    ask 'tell application "VoiceOver" to tell commander to perform command "open window chooser"' >/dev/null
-    sleep 2
-    tell "window chooser: $(under) | said $(said)"
-    picture 7a-chooser
-    press 53
-}
-find_notch
-
-ask 'tell application "System Events" to tell process "WarbleDev" to return {role, subrole, description} of every UI element of every window' | tee -a "$transcript"
-ask 'tell application "System Events" to tell process "WarbleDev" to return name of every action of every UI element of UI element 1 of window 1' | tee -a "$transcript"
-ask 'tell application "System Events" to tell process "WarbleDev" to return entire contents of window 1' | cut -c1-1500 | tee -a "$transcript"
-
-ask 'tell application "System Events" to tell process "WarbleDev" to click menu bar item 1 of menu bar (count of menu bars)' >/dev/null
-sleep 2
-press 125
-press 36 "" 4
-press 53 "" 3
-tell "on the closed notch: $(under)"
-press 49 "$vo_keys, command down" 2
-tell "actions there: $(under) | said $(said)"
-picture 7b-actions
-press 53
 into
-tell "inside it: $(under) | said $(said)"
 press 49 "$vo_keys, command down" 2
-tell "actions inside: $(said)"
-picture 7c-actions-inside
 press 125
-tell "first action: $(said)"
-press 125
-tell "second action: $(said)"
+expect "action on the closed notch" "$(said)" 'Open the Notch'
+picture 7-action
 press 36 "" 4
-tell "after choosing it: $(notch_state) | $(under)"
-picture 8-action
+expect "notch after the action" "$(notch_state)" expanded
+picture 8-reopened
 
-echo "$failures failed."
+tell "$failures failed."
 [ "$failures" = 0 ]
