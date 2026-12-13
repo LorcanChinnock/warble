@@ -215,3 +215,34 @@ private let playingLine = line(diff: false, #""bundleIdentifier":"com.apple.Musi
     #expect(PlaybackCommand.setRepeat(.one).adapterArguments == ["repeat", "2"])
     #expect(PlaybackCommand.setRepeat(.all).adapterArguments == ["repeat", "3"])
 }
+
+private let supportedCommands = #""supportedCommands":[{"id":0,"name":"Play","enabled":true},{"id":24,"enabled":true,"options":{"kMRMediaRemoteCommandInfoCanBeControlledByScrubbingKey":false},"name":"SeekToPlaybackPosition"}]"#
+
+@Test func aFieldThatHoldsAListDoesNotHideTheSong() throws {
+    var stream = AdapterStream()
+    let payload = #""bundleIdentifier":"com.apple.Music","title":"Song","playing":true,"# + supportedCommands
+    #expect(try stream.apply(line(diff: false, payload), at: .now))
+    #expect(stream.state?.title == "Song")
+    #expect(stream.state?.isPlaying == true)
+}
+
+@Test func aFieldThatHoldsAnObjectDoesNotHideTheSong() throws {
+    var stream = AdapterStream()
+    let payload = #""bundleIdentifier":"com.apple.Music","title":"Song","playing":true,"somethingNew":{"nested":{"deeper":[1,null,"two"]}}"#
+    #expect(try stream.apply(line(diff: false, payload), at: .now))
+    #expect(stream.state?.title == "Song")
+}
+
+@Test func aChangedListKeepsTheSongAndReportsNoChange() throws {
+    var stream = AdapterStream()
+    try stream.apply(playingLine, at: .now)
+    let before = stream.state
+    #expect(try !stream.apply(line(diff: true, supportedCommands), at: .now))
+    #expect(stream.state == before)
+}
+
+@Test func aTitleThatIsNotTextCountsAsNoSong() throws {
+    var stream = AdapterStream()
+    #expect(try !stream.apply(line(diff: false, #""bundleIdentifier":"com.apple.Music","title":["Song"]"#), at: .now))
+    #expect(stream.state == nil)
+}
