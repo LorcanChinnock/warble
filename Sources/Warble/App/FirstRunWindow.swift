@@ -126,13 +126,11 @@ private struct FirstRunView: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityHidden(true)
                         Spacer(minLength: 0)
-                        Toggle(isOn: Binding { loginItem.isEnabled } set: { loginItem.set($0) }) {
+                        let opensAtLogin = Binding { loginItem.isEnabled } set: { loginItem.set($0) }
+                        Toggle(isOn: opensAtLogin) {
                             login
                         }
-                        .toggleStyle(.switch)
-                        .controlSize(.mini)
-                        .labelsHidden()
-                        .accentSwitch()
+                        .accentSwitch(isOn: opensAtLogin)
                         .described(login, loginDetail)
                     }
                     if loginItem.failedChange != nil {

@@ -4,7 +4,7 @@ summary: How Warble finds a new version and tells you about it, and how the Soft
 group: Reference
 ---
 
-Warble updates itself. If you let it, it checks once a day, and when a new version is ready a small dot appears on its menu bar icon.
+Warble updates itself. If you let it, it checks once a day, and when there's a new version a small dot appears on its menu bar icon.
 
 ## How Warble checks
 
@@ -19,11 +19,11 @@ The About tab of Settings shows the version you have, with a line under it:
 - **Up to date · checked today at 09:12**, with a green dot, after a check since Warble opened found nothing new.
 - **Last checked today at 09:12**, with a grey dot, when the last check was before Warble last opened. Click **Check for Updates…** to check again.
 - **Checking for updates…** while a check runs.
-- **Version 1.0.0 is ready**, with a yellow dot, when there's a new version. Click **Update…** to see it.
+- **Version 1.0.0 is available**, with a yellow dot, when there's a new version. It says **is ready** instead once Warble has downloaded it. Click **Update…** to see it.
 - **Couldn't reach the update server. Check your connection.**, with a grey dot, when a check failed. Click **Try Again** once you're back online.
 - **The update downloaded but couldn't be installed.**, with a grey dot, when a new version arrived but something went wrong while installing it. Click **Try Again** to download it afresh.
 
-## When a new version is ready
+## When there's a new version
 
 The menu bar icon keeps its three bars and gains a small dot at its top right. In both menus, **Update to 1.0.0…**, with the new version's number and a yellow dot, takes the place of **Check for Updates…**. Choose it to open the Software Update window.
 
@@ -35,9 +35,9 @@ If you let Warble check automatically, the Software Update window also opens by 
 
 ## Install an update
 
-The Software Update window says which version is ready and which one you have, how big the download is, and that Warble quits and reopens to finish. Under that is what's new in every version since yours.
+The Software Update window says which version is available and which one you have, how big the download is, and that Warble quits and reopens to finish. Under that is what's new in every version since yours.
 
-![The Software Update window: Warble 1.0.0 is ready, the version you have and the download size, a list of what's new and fixed in each version, a checkbox to install updates automatically from now on, and the buttons Skip This Version, Remind Me Tomorrow and Install and Relaunch](../../../docs/media/update-offer.png "The Software Update window, with what changed since your version.")
+![The Software Update window: Warble 1.0.0 is available, the version you have and the download size, a list of what's new and fixed in each version, a checkbox to install updates automatically from now on, and the buttons Skip This Version, Remind Me Tomorrow and Install and Relaunch](../../../docs/media/update-offer.png "The Software Update window, with what changed since your version.")
 
 Click **Install and Relaunch**. The window shows the download's progress and about how long is left. When the download finishes, Warble quits and opens the new version by itself, and your music keeps playing.
 
@@ -48,7 +48,7 @@ The other buttons wait:
 - **Remind Me Tomorrow** offers the version again at the next day's check. Closing the window does the same. It's there only while Warble checks automatically, since otherwise there's no next check.
 - **Skip This Version** stops offering that version. Warble offers the next one when it comes out.
 
-An important fix may come without either button, so it can't be put off. If an earlier check already downloaded and unpacked the version, the middle button is **Install on Quit** instead, and an update with nothing to download, only a page to read, has **Learn More…** as its main button.
+An important fix may come without either button, so it can't be put off. If Warble has already downloaded the version, the window says it's ready, and the middle button may be **Install on Quit** instead. An update with nothing to download, only a page to read, has **Learn More…** as its main button.
 
 ## Install updates automatically
 

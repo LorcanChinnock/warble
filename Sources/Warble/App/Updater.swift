@@ -10,6 +10,7 @@ private let log = Logger.warble("update")
 @Observable
 final class Updater: NSObject {
     private(set) var pendingVersion: String?
+    private(set) var downloadedVersion: String?
     private(set) var canCheckForUpdates = false
     private(set) var isChecking = false
     private(set) var canCancelCheck = false
@@ -103,7 +104,7 @@ final class Updater: NSObject {
             return preview
         }
         #endif
-        return UpdateStatus(hasFeed: isEnabled, isChecking: isChecking, pendingVersion: pendingVersion, lastResult: lastCheckResult, lastCheck: lastCheckDate)
+        return UpdateStatus(hasFeed: isEnabled, isChecking: isChecking, pendingVersion: pendingVersion, downloadedVersion: downloadedVersion, lastResult: lastCheckResult, lastCheck: lastCheckDate)
     }
 
     var menuItem: UpdateMenuItem {
@@ -123,7 +124,8 @@ final class Updater: NSObject {
     #if DEBUG
     private static let previewStatus: UpdateStatus? = switch UserDefaults.standard.string(forKey: "updateStatusPreview") {
     case "checking": .checking
-    case "ready": .available(version: "0.2.0")
+    case "ready": .available(version: "0.2.0", isDownloaded: false)
+    case "downloaded": .available(version: "0.2.0", isDownloaded: true)
     case "upToDate": .upToDate(checked: .now.addingTimeInterval(-3600))
     case "lastChecked": .lastChecked(.now.addingTimeInterval(-26 * 3600))
     case "failed": .failed(.unreachable)
@@ -142,7 +144,8 @@ final class Updater: NSObject {
         driver.cancelCheck()
     }
 
-    func updateShown(version: String, userInitiated: Bool) {
+    func updateShown(version: String, isDownloaded: Bool, userInitiated: Bool) {
+        downloadedVersion = isDownloaded ? version : nil
         if !userInitiated {
             pendingVersion = version
         }
@@ -175,6 +178,13 @@ extension Updater: SPUUpdaterDelegate {
         let version = item.displayVersionString
         MainActor.assumeIsolated {
             finishCheck(.found(version: version))
+        }
+    }
+
+    nonisolated func updater(_ updater: SPUUpdater, didDownloadUpdate item: SUAppcastItem) {
+        let version = item.displayVersionString
+        MainActor.assumeIsolated {
+            downloadedVersion = version
         }
     }
 
