@@ -55,6 +55,7 @@ final class NotchPanel: NSPanel {
     func takeKeyboard() {
         takesKeyboard = true
         showToVoiceOver()
+        orderFrontRegardless()
         makeKey()
         makeFirstResponder(contentView?.subviews.first)
     }
@@ -67,12 +68,13 @@ final class NotchPanel: NSPanel {
     }
 
     private func sendVoiceOverAway() {
-        guard isShown, !takesKeyboard else { return }
+        guard isShown, !takesKeyboard, NSWorkspace.shared.isVoiceOverEnabled else { return }
         orderOut(nil)
         DispatchQueue.main.asyncAfter(deadline: .now() + VoiceOverPause.away) { [weak self] in
-            guard let self, isShown else { return }
+            guard let self, isShown, !takesKeyboard else { return }
             hideFromVoiceOverBriefly()
             orderFrontRegardless()
+            recheckPointer()
         }
     }
 
