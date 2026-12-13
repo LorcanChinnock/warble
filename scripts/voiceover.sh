@@ -1,6 +1,6 @@
 #!/bin/bash
 set -u
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 
 if [ "${GITHUB_ACTIONS:-}" != true ]; then
     echo "This changes protected VoiceOver settings, so it only runs on a GitHub runner, which is thrown away afterwards."
@@ -28,6 +28,7 @@ defaults write com.apple.VoiceOver4/default SCREnableAppleScript -bool true
 defaults write com.apple.VoiceOverTraining doNotShowSplashScreen -bool true
 defaults write com.apple.HIToolbox AppleDictationAutoEnable -bool false
 
+defaults write dev.lorcan.Warble.dev SUHasLaunchedBefore -bool true
 "$app/Contents/MacOS/WarbleDev" -notchPreviewState resting &
 sleep 6
 (/System/Library/CoreServices/VoiceOver.app/Contents/MacOS/VoiceOverStarter &) 2>/dev/null
@@ -35,24 +36,28 @@ sleep 8
 note "start"
 screencapture -x "$out/1-start.png"
 
-command "go to status menus"
-note "status menus"
-for step in 1 2 3 4 5 6; do
-    case "$(under)" in *Warble*) break ;; esac
-    command "move right"
-    note "status $step"
+keys() { ask "tell application \"System Events\" to key code $1 using {$2}" >/dev/null; sleep "${3:-1}"; }
+right() { keys 124 "control down, option down" 1; }
+keys 100 "control down" 2
+note "control F8"
+for step in 1 2 3 4; do
+    case "$(under) $(said)" in *Warble*) break ;; esac
+    key 124
+    note "arrow $step"
 done
-command "perform action for item" 2
+key 125 2
 note "menu open"
 screencapture -x "$out/2-menu.png"
-command "move down"
-note "menu down"
-case "$(under)" in *"Open the Notch"*) ;; *) command "move up"; note "menu up" ;; esac
-command "perform action for item" 3
+for step in 1 2; do
+    case "$(under) $(said)" in *"Open the Notch"*) break ;; esac
+    key 125
+    note "menu arrow $step"
+done
+key 36 4
 note "card opened"
 screencapture -x "$out/3-card.png"
-for step in $(seq 1 18); do
-    command "move right"
+for step in $(seq 1 20); do
+    right
     note "right $step"
 done
 screencapture -x "$out/4-end.png"
