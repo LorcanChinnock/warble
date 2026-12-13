@@ -7,6 +7,7 @@ struct NotchRender: Equatable {
     var cardSize: CardSize
     var showsTitle: Bool
     var ignoresMouseEvents: Bool
+    var hasKeyboard: Bool
 
     init?(_ app: AppState, display: String) {
         guard let surface = app.surfaces[display], let state = app.notchState(display) else { return nil }
@@ -15,5 +16,6 @@ struct NotchRender: Equatable {
         cardSize = app.cardSize
         showsTitle = app.titleInNotch(display)
         ignoresMouseEvents = surface.isFullScreen
+        hasKeyboard = app.keyboardDisplay == display
     }
 }

@@ -10,12 +10,16 @@ final class StatusItem: NSObject, NSMenuDelegate {
     private let updater: Updater
     private let setting: MenuBarIconSetting
     private let settingsWindow: SettingsWindow
+    private let canOpenNotch: () -> Bool
+    private let openNotch: () -> Void
     private var removal: NSKeyValueObservation?
 
-    init(updater: Updater, setting: MenuBarIconSetting, settingsWindow: SettingsWindow) {
+    init(updater: Updater, setting: MenuBarIconSetting, settingsWindow: SettingsWindow, canOpenNotch: @escaping () -> Bool, openNotch: @escaping () -> Void) {
         self.updater = updater
         self.setting = setting
         self.settingsWindow = settingsWindow
+        self.canOpenNotch = canOpenNotch
+        self.openNotch = openNotch
         super.init()
         menu.delegate = self
         item.menu = menu
@@ -42,6 +46,6 @@ final class StatusItem: NSObject, NSMenuDelegate {
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
-        NotchMenu.fill(menu, source: nil, copyText: nil, updater: updater, settingsWindow: settingsWindow, openApp: {})
+        NotchMenu.fillMenuBar(menu, canOpenNotch: canOpenNotch(), updater: updater, settingsWindow: settingsWindow, openNotch: openNotch)
     }
 }

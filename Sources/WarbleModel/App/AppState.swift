@@ -65,6 +65,14 @@ public struct AppState: Equatable, Sendable {
         notches.notchState(surface, shared)
     }
 
+    public var keyboardDisplay: String? {
+        surfaces.first { $0.value.hover.hasKeyboard }?.key
+    }
+
+    public var canOpenWithKeyboard: Bool {
+        notches.displayToOpen(pointerOn: nil, shared) != nil
+    }
+
     var shared: SharedState {
         SharedState(playback: playback, showsPlayback: showsPlayback, remembersTrack: lastPlayed != nil, hideAt: hideAt)
     }

@@ -8,33 +8,46 @@ enum NotchMenu {
         source: String?, copyText: String?, updater: Updater, settingsWindow: SettingsWindow, openApp: @escaping () -> Void
     ) -> NSMenu {
         let menu = NSMenu()
-        fill(menu, source: source, copyText: copyText, updater: updater, settingsWindow: settingsWindow, openApp: openApp)
+        let app = source.flatMap { source in NSWorkspace.shared.urlForApplication(withBundleIdentifier: source).map { (source, $0) } }
+        let items = AppMenu.items(update: updater.menuItem, openApp: app != nil, copySong: copyText != nil)
+        fill(menu, items, updater: updater, settingsWindow: settingsWindow) { item in
+            switch item {
+            case .openApp:
+                guard let (source, url) = app else { return nil }
+                let made = ActionItem(title: String(localized: "Open \(name(of: url, bundleIdentifier: source))"), action: openApp)
+                let icon = NSWorkspace.shared.icon(forFile: url.path)
+                icon.size = NSSize(width: 16, height: 16)
+                made.image = icon
+                return made
+            case .copySong:
+                guard let copyText else { return nil }
+                return ActionItem(title: String(localized: "Copy Song and Artist")) {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(copyText, forType: .string)
+                }
+            default:
+                return nil
+            }
+        }
         return menu
     }
 
-    static func fill(
-        _ menu: NSMenu, source: String?, copyText: String?, updater: Updater, settingsWindow: SettingsWindow, openApp: @escaping () -> Void
+    static func fillMenuBar(_ menu: NSMenu, canOpenNotch: Bool, updater: Updater, settingsWindow: SettingsWindow, openNotch: @escaping () -> Void) {
+        fill(menu, AppMenu.items(update: updater.menuItem, canOpenNotch: canOpenNotch), updater: updater, settingsWindow: settingsWindow) { item in
+            guard case .openNotch(let enabled) = item else { return nil }
+            let made = ActionItem(title: String(localized: "Open the Notch"), action: openNotch)
+            made.isEnabled = enabled
+            return made
+        }
+    }
+
+    private static func fill(
+        _ menu: NSMenu, _ items: [AppMenuItem], updater: Updater, settingsWindow: SettingsWindow, own: (AppMenuItem) -> NSMenuItem?
     ) {
-        let app = source.flatMap { source in NSWorkspace.shared.urlForApplication(withBundleIdentifier: source).map { (source, $0) } }
-        for item in AppMenu.items(update: updater.menuItem, openApp: app != nil, copySong: copyText != nil) {
+        for item in items {
             switch item {
-            case .openApp:
-                guard let (source, url) = app else {
-                    continue
-                }
-                let open = ActionItem(title: String(localized: "Open \(name(of: url, bundleIdentifier: source))"), action: openApp)
-                let icon = NSWorkspace.shared.icon(forFile: url.path)
-                icon.size = NSSize(width: 16, height: 16)
-                open.image = icon
-                menu.addItem(open)
-            case .copySong:
-                guard let copyText else {
-                    continue
-                }
-                menu.addItem(ActionItem(title: String(localized: "Copy Song and Artist")) {
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(copyText, forType: .string)
-                })
+            case .openNotch, .openApp, .copySong:
+                if let made = own(item) { menu.addItem(made) }
             case .update(let update):
                 let check = ActionItem(title: update.title) { updater.checkForUpdates() }
                 if update.hasDot {
