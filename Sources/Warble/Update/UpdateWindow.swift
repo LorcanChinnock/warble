@@ -16,6 +16,9 @@ final class UpdateWindowModel {
         var relaunch: @MainActor () -> Void = {}
         var installOnQuit: @MainActor () -> Void = {}
         var later: @MainActor () -> Void = {}
+        var answerChecks: @MainActor (Bool) -> Void = { _ in }
+        var acknowledge: @MainActor () -> Void = {}
+        var tryAgain: @MainActor () -> Void = {}
         var setInstallsAutomatically: @MainActor (Bool) -> Void = { _ in }
     }
 
@@ -53,6 +56,29 @@ final class UpdateWindowModel {
             UpdateWindowLabel.installingTitle(version: version)
         case .installedWhileRunning(let version):
             UpdateWindowLabel.installedTitle(version: version)
+        case .askToCheck:
+            String(localized: "Check for updates automatically?")
+        case .noUpdate(let reason):
+            UpdateWindowLabel.noUpdateTitle(reason)
+        case .failed(let failure):
+            UpdateWindowLabel.failedTitle(failure)
+        }
+    }
+
+    var message: String? {
+        switch phase {
+        case .ready, .installing:
+            String(localized: "Warble quits and reopens to finish. Your music keeps playing.")
+        case .installedWhileRunning:
+            String(localized: "It was installed while this copy was running. Relaunch to start using it.")
+        case .askToCheck:
+            String(localized: "Warble can check once a day and tell you when there's a new version. You can change this later in Settings › About.")
+        case .noUpdate(let reason):
+            UpdateWindowLabel.noUpdateMessage(reason, version: Updater.version)
+        case .failed(let failure):
+            UpdateStatus.failed(failure).label()
+        case .checking, .offer, .downloading, .preparing:
+            nil
         }
     }
 
@@ -72,6 +98,10 @@ final class UpdateWindowModel {
             actions.later()
         case .refuse:
             NSSound.beep()
+        case .declineChecks:
+            actions.answerChecks(false)
+        case .acknowledge:
+            actions.acknowledge()
         }
     }
 
@@ -136,7 +166,7 @@ final class UpdateWindow: NSWindow {
             arrive(activating: activating)
         }
         NSAccessibility.post(element: NSApp as Any, notification: .announcementRequested, userInfo: [
-            .announcement: model.title, .priority: NSAccessibilityPriorityLevel.high.rawValue,
+            .announcement: [model.title, model.message].compactMap(\.self).joined(separator: "\n"), .priority: NSAccessibilityPriorityLevel.high.rawValue,
         ])
     }
 
@@ -440,14 +470,11 @@ private struct StepView: View {
             progress(model.download.fraction, leading: UpdateWindowLabel.downloaded(model.download), trailing: model.secondsLeft.map(UpdateWindowLabel.timeLeft))
         case .preparing(let fraction):
             progress(fraction, leading: String(localized: "Getting it ready to install…"), trailing: nil)
-        case .ready, .installing:
-            Text("Warble quits and reopens to finish. Your music keeps playing.")
-                .fixedSize(horizontal: false, vertical: true)
-        case .installedWhileRunning:
-            Text("It was installed while this copy was running. Relaunch to start using it.")
-                .fixedSize(horizontal: false, vertical: true)
-        case .checking, .offer:
-            EmptyView()
+        case .checking, .offer, .ready, .installing, .installedWhileRunning, .askToCheck, .noUpdate, .failed:
+            if let message = model.message {
+                Text(verbatim: message)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 
@@ -493,6 +520,18 @@ private struct StepView: View {
             HStack(spacing: 8) {
                 Button("Later") { model.actions.later() }
                 DefaultButton("Relaunch") { model.actions.relaunch() }
+            }
+        case .askToCheck:
+            HStack(spacing: 8) {
+                Button("Don't Check") { model.actions.answerChecks(false) }
+                DefaultButton("Check Automatically") { model.actions.answerChecks(true) }
+            }
+        case .noUpdate:
+            DefaultButton("OK") { model.actions.acknowledge() }
+        case .failed:
+            HStack(spacing: 8) {
+                Button("Close") { model.actions.acknowledge() }
+                DefaultButton("Try Again") { model.actions.tryAgain() }
             }
         case .offer, .installing:
             EmptyView()

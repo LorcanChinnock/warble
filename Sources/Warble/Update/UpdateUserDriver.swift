@@ -8,7 +8,6 @@ private let log = Logger.warble("update")
 
 @MainActor
 final class UpdateUserDriver: NSObject, SPUUserDriver {
-    private let standard: SPUStandardUserDriver
     private weak var owner: Updater?
     weak var updater: SPUUpdater?
 
@@ -20,14 +19,15 @@ final class UpdateUserDriver: NSObject, SPUUserDriver {
     private var cancellation: (() -> Void)?
     private var installReply: ((SPUUserUpdateChoice) -> Void)?
     private var retryTermination: (() -> Void)?
+    private var checksReply: ((SUUpdatePermissionResponse) -> Void)?
+    private var acknowledgement: (() -> Void)?
     private var choseInstall = false
     private var receivedAttention = false
     private var opportuneTime = ContinuousClock.now
     private var observers: [NSObjectProtocol] = []
 
-    init(owner: Updater, standardDelegate: SPUStandardUserDriverDelegate) {
+    init(owner: Updater) {
         self.owner = owner
-        standard = SPUStandardUserDriver(hostBundle: .main, delegate: standardDelegate)
         super.init()
         model.actions = UpdateWindowModel.Actions(
             install: { [weak self] in self?.install() },
@@ -38,6 +38,9 @@ final class UpdateUserDriver: NSObject, SPUUserDriver {
             relaunch: { [weak self] in self?.relaunch() },
             installOnQuit: { [weak self] in self?.installOnQuit() },
             later: { [weak self] in self?.closeWindow() },
+            answerChecks: { [weak self] on in self?.answerChecks(on) },
+            acknowledge: { [weak self] in self?.acknowledge() },
+            tryAgain: { [weak self] in self?.tryAgain() },
             setInstallsAutomatically: { [weak owner] on in owner?.automaticallyDownloads = on }
         )
         let center = NotificationCenter.default
@@ -54,7 +57,9 @@ final class UpdateUserDriver: NSObject, SPUUserDriver {
     }
 
     func show(_ request: SPUUpdatePermissionRequest, reply: @escaping (SUUpdatePermissionResponse) -> Void) {
-        standard.show(request, reply: reply)
+        checksReply = reply
+        model.phase = .askToCheck
+        showScheduled()
     }
 
     func showUserInitiatedUpdateCheck(cancellation: @escaping () -> Void) {
@@ -109,13 +114,41 @@ final class UpdateUserDriver: NSObject, SPUUserDriver {
     }
 
     func showUpdateNotFoundWithError(_ error: any Error, acknowledgement: @escaping () -> Void) {
-        closeWindow()
-        standard.showUpdateNotFoundWithError(error, acknowledgement: acknowledgement)
+        show(.noUpdate(NoUpdate(error)), acknowledgement: acknowledgement)
     }
 
     func showUpdaterError(_ error: any Error, acknowledgement: @escaping () -> Void) {
+        show(.failed(UpdateFailure(error)), acknowledgement: acknowledgement)
+        owner?.checkFailed(error)
+    }
+
+    private func show(_ phase: UpdatePhase, acknowledgement: @escaping () -> Void) {
+        self.acknowledgement = acknowledgement
+        cancellation = nil
+        model.phase = phase
+        owner?.checkWindowChanged()
+        promptWindow().present(activating: true)
+    }
+
+    private func acknowledge() {
+        let acknowledgement = acknowledgement
+        self.acknowledgement = nil
         closeWindow()
-        standard.showUpdaterError(error, acknowledgement: acknowledgement)
+        acknowledgement?()
+    }
+
+    private func tryAgain() {
+        if acknowledgement != nil {
+            owner?.checkAgainWhenFinished()
+        }
+        acknowledge()
+    }
+
+    private func answerChecks(_ automatic: Bool) {
+        let reply = checksReply
+        checksReply = nil
+        closeWindow()
+        reply?(SUUpdatePermissionResponse(automaticUpdateChecks: automatic, sendSystemProfile: false))
     }
 
     func showDownloadInitiated(cancellation: @escaping () -> Void) {
@@ -170,7 +203,7 @@ final class UpdateUserDriver: NSObject, SPUUserDriver {
 
     func showUpdateInstalledAndRelaunched(_ relaunched: Bool, acknowledgement: @escaping () -> Void) {
         closeWindow()
-        standard.showUpdateInstalledAndRelaunched(relaunched, acknowledgement: acknowledgement)
+        acknowledgement()
     }
 
     func showUpdateInFocus() {
@@ -181,8 +214,6 @@ final class UpdateUserDriver: NSObject, SPUUserDriver {
         } else if retryTermination != nil {
             model.phase = .ready
             promptWindow().present(activating: true)
-        } else {
-            standard.showUpdateInFocus()
         }
     }
 
@@ -191,13 +222,13 @@ final class UpdateUserDriver: NSObject, SPUUserDriver {
         cancellation = nil
         installReply = nil
         retryTermination = nil
+        acknowledgement = nil
         choseInstall = false
         receivedAttention = false
         item = nil
         if case .installedWhileRunning = model.phase {} else {
             closeWindow()
         }
-        standard.dismissUpdateInstallation()
         owner?.updateSessionEnded()
     }
 
@@ -373,6 +404,9 @@ final class UpdateUserDriver: NSObject, SPUUserDriver {
         model.actions = UpdateWindowModel.Actions(
             install: close, remindLater: close, skip: close, cancel: close, relaunch: close, installOnQuit: close, later: close
         )
+        model.actions.answerChecks = { _ in close() }
+        model.actions.acknowledge = close
+        model.actions.tryAgain = close
         model.actions.hide = { [weak self] in self?.window?.orderOut(nil) }
         switch name {
         case "checking":
@@ -386,6 +420,18 @@ final class UpdateUserDriver: NSObject, SPUUserDriver {
             model.phase = .ready
         case "installed":
             model.phase = .installedWhileRunning(version: "0.2.0")
+        case "ask":
+            model.phase = .askToCheck
+        case "upToDate":
+            model.phase = .noUpdate(.newest)
+        case "needsNewerSystem":
+            model.phase = .noUpdate(.needsNewerSystem)
+        case "notForThisMac":
+            model.phase = .noUpdate(.notForThisMac)
+        case "failed":
+            model.phase = .failed(.unreachable)
+        case "failedInstall":
+            model.phase = .failed(.install)
         default:
             model.phase = .offer
         }
@@ -418,4 +464,16 @@ final class UpdateUserDriver: NSObject, SPUUserDriver {
     * **notch:** click the speaker to mute ([#407](https://github.com/LorcanChinnock/warble/issues/407))
     """
     #endif
+}
+
+private extension NoUpdate {
+    init(_ error: any Error) {
+        let reason = ((error as NSError).userInfo[SPUNoUpdateFoundReasonKey] as? NSNumber)
+            .flatMap { SPUNoUpdateFoundReason(rawValue: $0.int32Value) }
+        switch reason {
+        case .systemIsTooOld: self = .needsNewerSystem
+        case .systemIsTooNew, .hardwareDoesNotSupportARM64: self = .notForThisMac
+        default: self = .newest
+        }
+    }
 }

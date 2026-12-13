@@ -120,6 +120,9 @@ private let start = Date(timeIntervalSinceReferenceDate: 800_000_000)
     #expect(UpdatePhase.ready.closing == .installOnQuit)
     #expect(UpdatePhase.installing.closing == .refuse)
     #expect(UpdatePhase.installedWhileRunning(version: "0.2.0").closing == .later)
+    #expect(UpdatePhase.askToCheck.closing == .declineChecks)
+    #expect(UpdatePhase.noUpdate(.newest).closing == .acknowledge)
+    #expect(UpdatePhase.failed(.unreachable).closing == .acknowledge)
 }
 
 @Test func onlyTheOfferIsTheWideWindow() {
