@@ -61,10 +61,10 @@ const scenes = {
   'external-displays': screen(notch.drawn(), 1.8, 260),
   accessibility: screen(`${notch.open({ ring: true })}<kbd class="esc">esc</kbd>`, 1.25),
   settings: window('settings-notch.png', [1200, 1616], [0, 760, 1200, 856]),
-  updates: window('update-offer.png', [1080, 860], [0, 0, 1080, 860]),
+  updates: window('update-offer.png', [1080, 858], [0, 0, 1080, 858]),
   'when-nothing-shows': screen(notch.note(), 1.5, 260),
   'remove-warble': code(['<b>$</b> curl -fsSL \\', '  warble.lorcanchinnock.com/uninstall.sh \\', '  | bash']),
-  changelog: window('update-offer.png', [1080, 860], [0, 192, 1080, 488]),
+  changelog: window('update-offer.png', [1080, 858], [0, 192, 1080, 488]),
   privacy: list([['✕', 'No account'], ['✕', 'No analytics or cookies'], ['✓', "What's playing stays on your Mac"]]),
 };
 const fallback = screen(notch.open(), 1.35);
