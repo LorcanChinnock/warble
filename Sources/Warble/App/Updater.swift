@@ -22,10 +22,12 @@ final class Updater: NSObject {
     @ObservationIgnored private var driver: UpdateUserDriver!
     @ObservationIgnored private var canCheckObservation: NSKeyValueObservation?
     @ObservationIgnored private var lastCheckObservation: NSKeyValueObservation?
+    @ObservationIgnored private var checksAgain = false
+    static let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
 
     override init() {
         super.init()
-        driver = UpdateUserDriver(owner: self, standardDelegate: self)
+        driver = UpdateUserDriver(owner: self)
         updater = SPUUpdater(hostBundle: .main, applicationBundle: .main, userDriver: driver, delegate: self)
         driver.updater = updater
         canCheckObservation = updater.observe(\.canCheckForUpdates, options: [.initial, .new]) { [weak self] _, _ in
@@ -64,10 +66,7 @@ final class Updater: NSObject {
             log.error("The updater didn't start: \(error.localizedDescription, privacy: .public)")
             Task { @MainActor in
                 try? await Task.sleep(for: .seconds(1))
-                let alert = NSAlert()
-                alert.messageText = String(localized: "Warble can't check for updates")
-                alert.informativeText = String(localized: "The updater didn't start. Install the latest Warble from the website to get updates again.")
-                alert.runModal()
+                Self.warn(String(localized: "Couldn't check for updates"), String(localized: "Install the latest Warble from the website to get updates again."))
             }
         }
     }
@@ -201,15 +200,28 @@ extension Updater: SPUUpdaterDelegate {
         MainActor.assumeIsolated {
             if failed {
                 log.error("Update check failed: \(error.localizedDescription, privacy: .public)")
+                checkFailed(error)
+            } else {
+                finishCheck(nil)
             }
-            finishCheck(failed ? .failed(UpdateFailure(sparkleCode: error.domain == SUSparkleErrorDomain ? error.code : nil)) : nil)
         }
     }
 
     nonisolated func updater(_ updater: SPUUpdater, didFinishUpdateCycleFor updateCheck: SPUUpdateCheck, error: (any Error)?) {
         MainActor.assumeIsolated {
             finishCheck(nil)
+            guard checksAgain else { return }
+            checksAgain = false
+            DispatchQueue.main.async { self.checkForUpdates() }
         }
+    }
+
+    func checkFailed(_ error: any Error) {
+        finishCheck(.failed(UpdateFailure(error)))
+    }
+
+    func checkAgainWhenFinished() {
+        checksAgain = true
     }
 
     private func finishCheck(_ result: UpdateCheckResult?) {
@@ -244,12 +256,22 @@ extension Updater: SPUUpdaterDelegate {
             NSApp.terminate(nil)
         } catch {
             log.error("Couldn't relaunch: \(error.localizedDescription)")
-            let alert = NSAlert()
-            alert.messageText = String(localized: "Couldn't relaunch Warble")
-            alert.informativeText = String(localized: "Quit Warble and open it again.")
-            alert.runModal()
+            warn(String(localized: "Couldn't relaunch Warble"), String(localized: "Quit Warble and open it again."))
         }
+    }
+
+    private static func warn(_ title: String, _ detail: String) {
+        NSApp.activate()
+        let alert = NSAlert()
+        alert.messageText = title
+        alert.informativeText = detail
+        alert.runModal()
     }
 }
 
-extension Updater: SPUStandardUserDriverDelegate {}
+extension UpdateFailure {
+    init(_ error: any Error) {
+        let error = error as NSError
+        self.init(sparkleCode: error.domain == SUSparkleErrorDomain ? error.code : nil)
+    }
+}

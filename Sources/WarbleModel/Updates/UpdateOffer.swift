@@ -142,6 +142,9 @@ public enum UpdatePhase: Equatable, Sendable {
     case ready
     case installing
     case installedWhileRunning(version: String)
+    case askToCheck
+    case noUpdate(NoUpdate)
+    case failed(UpdateFailure)
 
     public var closing: UpdateClose {
         switch self {
@@ -151,6 +154,8 @@ public enum UpdatePhase: Equatable, Sendable {
         case .ready: .installOnQuit
         case .installing: .refuse
         case .installedWhileRunning: .later
+        case .askToCheck: .declineChecks
+        case .noUpdate, .failed: .acknowledge
         }
     }
 
@@ -173,4 +178,17 @@ public enum UpdateClose: Equatable, Sendable {
     case installOnQuit
     case later
     case refuse
+    case declineChecks
+    case acknowledge
+}
+
+public enum NoUpdate: Equatable, Sendable {
+    case newest
+    case needsNewerSystem
+
+    public init(sparkleReason: Int?) {
+        self = sparkleReason == Self.systemIsTooOld ? .needsNewerSystem : .newest
+    }
+
+    private static let systemIsTooOld = 3
 }

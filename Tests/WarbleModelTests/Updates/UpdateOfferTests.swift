@@ -120,6 +120,16 @@ private let start = Date(timeIntervalSinceReferenceDate: 800_000_000)
     #expect(UpdatePhase.ready.closing == .installOnQuit)
     #expect(UpdatePhase.installing.closing == .refuse)
     #expect(UpdatePhase.installedWhileRunning(version: "0.2.0").closing == .later)
+    #expect(UpdatePhase.askToCheck.closing == .declineChecks)
+    #expect(UpdatePhase.noUpdate(.newest).closing == .acknowledge)
+    #expect(UpdatePhase.failed(.unreachable).closing == .acknowledge)
+}
+
+@Test func onlyAnUpdateThisMacCantRunSaysSo() {
+    #expect(NoUpdate(sparkleReason: 3) == .needsNewerSystem)
+    #expect(NoUpdate(sparkleReason: 1) == .newest)
+    #expect(NoUpdate(sparkleReason: 2) == .newest)
+    #expect(NoUpdate(sparkleReason: nil) == .newest)
 }
 
 @Test func onlyTheOfferIsTheWideWindow() {

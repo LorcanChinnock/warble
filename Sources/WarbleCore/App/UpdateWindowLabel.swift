@@ -55,6 +55,27 @@ public enum UpdateWindowLabel {
         String(localized: "Warble \(version) is installed")
     }
 
+    public static func noUpdateTitle(_ reason: NoUpdate) -> String {
+        switch reason {
+        case .newest: String(localized: "Warble is up to date")
+        case .needsNewerSystem: String(localized: "There's no update for this version of macOS")
+        }
+    }
+
+    public static func noUpdateMessage(_ reason: NoUpdate, version: String) -> String {
+        switch reason {
+        case .newest: String(localized: "\(version) is the newest version.", comment: "The number is a version of Warble: “1.0.0 is the newest version.”")
+        case .needsNewerSystem: String(localized: "A newer Warble is out, but it needs a later version of macOS.")
+        }
+    }
+
+    public static func failedTitle(_ failure: UpdateFailure) -> String {
+        switch failure {
+        case .unreachable: String(localized: "Couldn't check for updates")
+        case .install: String(localized: "Couldn't install the update")
+        }
+    }
+
     public static func notesName(version: String) -> String {
         String(localized: "What's new in \(version)")
     }
