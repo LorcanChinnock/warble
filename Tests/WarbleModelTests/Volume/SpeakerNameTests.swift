@@ -6,7 +6,7 @@ import Testing
 }
 
 @Test func aShortenedSpeakerNameHasNoSpaceBeforeItsEllipsis() {
-    #expect(SpeakerName.shortenings(of: "A B") == ["A B", "A…", "A…"])
+    #expect(SpeakerName.shortenings(of: "A B") == ["A B", "A…"])
 }
 
 @Test func aNameTooShortToShortenStaysAsItIs() {

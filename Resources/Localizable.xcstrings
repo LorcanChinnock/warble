@@ -8154,7 +8154,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS blieb bei %@. Wechsle in Systemeinstellungen › Ton."
+            "value" : "macOS blieb bei %@. Wechsle unter Systemeinstellungen › Ton."
           }
         },
         "es" : {
@@ -8190,7 +8190,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O macOS manteve %@. Troque em Ajustes do Sistema › Som."
+            "value" : "O macOS manteve o som em %@. Troque em Ajustes do Sistema › Som."
           }
         },
         "zh-Hans" : {
