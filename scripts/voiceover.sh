@@ -48,6 +48,8 @@ find_control() {
     done
 }
 
+finder='icon view|status bar|Folder'
+
 notch_state() {
     /usr/bin/log show --last 25m --style compact --predicate 'subsystem == "dev.lorcan.Warble.dev" AND category == "notch"' \
         | grep -oE 'Notch (resting|expanded|hidden|empty)' | tail -1
@@ -66,13 +68,16 @@ allow_scripting() {
 
 start() {
     defaults write dev.lorcan.Warble.dev SUHasLaunchedBefore -bool true
-    "$app/Contents/MacOS/WarbleDev" -notchPreviewState resting 2>/dev/null &
-    sleep 6
     (/System/Library/CoreServices/VoiceOver.app/Contents/MacOS/VoiceOverStarter &) 2>/dev/null
     sleep 8
     ask 'tell application "Finder" to open home' >/dev/null
     ask 'tell application "Finder" to activate' >/dev/null
     sleep 3
+    press 124
+    expect "VoiceOver before Warble opens" "$(under)" "$finder"
+    "$app/Contents/MacOS/WarbleDev" -notchPreviewState resting 2>/dev/null &
+    sleep 6
+    expect "VoiceOver once the notch has appeared" "$(under)" "$finder"
 }
 
 allow_scripting
@@ -138,8 +143,14 @@ press 53 "" 3
 expect "notch after Esc" "$(notch_state)" resting
 front=$(ask 'tell application "System Events" to return name of first process whose frontmost is true')
 expect "app in front after Esc" "$front" Finder
+expect "VoiceOver after Esc" "$(under)" "$finder"
 picture 6-closed
 
+ask 'tell application "VoiceOver" to tell commander to perform command "open window chooser"' >/dev/null
+sleep 2
+press 125
+expect "window chooser" "$(said)" 'from WarbleDev'
+press 36 "" 2
 into
 press 49 "$vo_keys, command down" 2
 press 125

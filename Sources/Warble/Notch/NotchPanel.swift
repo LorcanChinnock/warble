@@ -10,7 +10,10 @@ final class NotchPanel: NSPanel {
     var onDisplaced: (() -> Void)?
     var onKey: ((NotchKey) -> Void)?
     var onKeyboardLost: (() -> Void)?
-    var takesKeyboard = false
+    private(set) var takesKeyboard = false
+    private var isShown = false
+    private var isHiddenFromVoiceOver = false
+    private var reveal: DispatchWorkItem?
     private var hoverArea = CGRect.zero
     private var trackingArea: NSTrackingArea?
 
@@ -33,11 +36,74 @@ final class NotchPanel: NSPanel {
     }
 
     func show(in frame: CGRect, flare: CGFloat) {
+        if !isShown {
+            isShown = true
+            hideFromVoiceOverBriefly()
+        }
         setFrame(NotchLayout.window(for: frame, flare: flare), display: false)
         contentView?.layoutSubtreeIfNeeded()
         displayIfNeeded()
         orderFrontRegardless()
         retrack()
+    }
+
+    func hide() {
+        isShown = false
+        orderOut(nil)
+    }
+
+    func takeKeyboard() {
+        takesKeyboard = true
+        showToVoiceOver()
+        orderFrontRegardless()
+        makeKey()
+        makeFirstResponder(contentView?.subviews.first)
+    }
+
+    func giveUpKeyboard() {
+        takesKeyboard = false
+        guard NSWorkspace.shared.isVoiceOverEnabled else { return }
+        hideFromVoiceOverBriefly()
+        DispatchQueue.main.asyncAfter(deadline: .now() + VoiceOverPause.closing) { [weak self] in self?.sendVoiceOverAway() }
+    }
+
+    private func sendVoiceOverAway() {
+        guard isShown, !takesKeyboard, NSWorkspace.shared.isVoiceOverEnabled else { return }
+        orderOut(nil)
+        DispatchQueue.main.asyncAfter(deadline: .now() + VoiceOverPause.away) { [weak self] in
+            guard let self, isShown, !takesKeyboard else { return }
+            hideFromVoiceOverBriefly()
+            orderFrontRegardless()
+            recheckPointer()
+        }
+    }
+
+    private func hideFromVoiceOverBriefly() {
+        guard NSWorkspace.shared.isVoiceOverEnabled else { return }
+        setHiddenFromVoiceOver(true)
+        let reveal = DispatchWorkItem { [weak self] in self?.setHiddenFromVoiceOver(false) }
+        self.reveal = reveal
+        DispatchQueue.main.asyncAfter(deadline: .now() + VoiceOverPause.hidden, execute: reveal)
+    }
+
+    private func showToVoiceOver() {
+        if isHiddenFromVoiceOver {
+            setHiddenFromVoiceOver(false)
+        }
+    }
+
+    private func setHiddenFromVoiceOver(_ hidden: Bool) {
+        reveal?.cancel()
+        reveal = nil
+        isHiddenFromVoiceOver = hidden
+        setAccessibilityElement(!hidden)
+        setAccessibilityHidden(hidden)
+        contentView?.setAccessibilityHidden(hidden)
+        NSAccessibility.post(element: NSApp as Any, notification: .layoutChanged)
+    }
+
+    override func accessibilityChildren() -> [Any]? {
+        isHiddenFromVoiceOver ? [] : super.accessibilityChildren()
     }
 
     func track(_ area: CGRect) {
@@ -103,6 +169,12 @@ final class NotchPanel: NSPanel {
 
     override var canBecomeKey: Bool { takesKeyboard }
     override var canBecomeMain: Bool { false }
+}
+
+private enum VoiceOverPause {
+    static let hidden: TimeInterval = 2
+    static let closing: TimeInterval = 0.6
+    static let away: TimeInterval = 0.2
 }
 
 private extension NotchKey {

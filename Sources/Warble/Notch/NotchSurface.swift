@@ -148,7 +148,7 @@ final class NotchSurface {
     private var flare: CGFloat { NotchLayout.topCornerRadius(notch: housing, shape: shape) }
 
     private func hide() {
-        panel.orderOut(nil)
+        panel.hide()
         panelFrame = nil
         model.state = .hidden
     }

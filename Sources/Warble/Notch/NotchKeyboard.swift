@@ -14,18 +14,16 @@ final class NotchKeyboard {
                 previousApp = NSWorkspace.shared.frontmostApplication
             }
         }
-        panel?.takesKeyboard = false
+        panel?.giveUpKeyboard()
         panel = next
-        next.takesKeyboard = true
         NSApp.activate()
-        next.makeKey()
-        next.makeFirstResponder(next.contentView?.subviews.first)
+        next.takeKeyboard()
     }
 
     func release(heldBy held: NotchPanel? = nil) {
         guard let panel, held == nil || held === panel else { return }
         let hadKeyboard = panel.isKeyWindow
-        panel.takesKeyboard = false
+        panel.giveUpKeyboard()
         if hadKeyboard, NSApp.isActive {
             if let previousApp, !previousApp.isTerminated {
                 NSApp.yieldActivation(to: previousApp)
