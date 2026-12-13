@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.1.0-beta.33](https://github.com/LorcanChinnock/warble/compare/v0.1.0-beta.32...v0.1.0-beta.33) (2026-12-13)
+
+
+### Features
+
+* **notch:** open the card without a pointer ([#605](https://github.com/LorcanChinnock/warble/issues/605)) ([c8a0874](https://github.com/LorcanChinnock/warble/commit/c8a0874876a84c4f15d3d89781c766ab52254cb6))
+* **settings:** say which pages are in English ([#615](https://github.com/LorcanChinnock/warble/issues/615)) ([a924519](https://github.com/LorcanChinnock/warble/commit/a924519410eca1cf240127bd5705e68d3acb6b40))
+* **update:** show every update message in Warble's own window ([#614](https://github.com/LorcanChinnock/warble/issues/614)) ([947c9fd](https://github.com/LorcanChinnock/warble/commit/947c9fd4d1672b9417dd8a5684d62dfc6b200221))
+
+
+### Bug Fixes
+
+* **app:** say why Warble asks to control a browser ([#603](https://github.com/LorcanChinnock/warble/issues/603)) ([99419fe](https://github.com/LorcanChinnock/warble/commit/99419feb2e7da9f7be527e7f630c19fd09bf945a))
+* **menu:** open the guide from Help and Settings from About ([#609](https://github.com/LorcanChinnock/warble/issues/609)) ([c19b18d](https://github.com/LorcanChinnock/warble/commit/c19b18dba5aa2a99ce00adae90e351778c2f0cb4))
+* **notch:** always show where to switch speakers ([#604](https://github.com/LorcanChinnock/warble/issues/604)) ([c51fdbc](https://github.com/LorcanChinnock/warble/commit/c51fdbcf4fbb579c9cbee35cfd7e4d2f003f4eda))
+* **notch:** let VoiceOver stay where it is when the notch appears ([#618](https://github.com/LorcanChinnock/warble/issues/618)) ([e1b2529](https://github.com/LorcanChinnock/warble/commit/e1b2529be9ba96124280a645c89cbc0f18db7cab))
+* **now-playing:** show the song when the adapter sends a list ([#600](https://github.com/LorcanChinnock/warble/issues/600)) ([11d935f](https://github.com/LorcanChinnock/warble/commit/11d935f5573f9631fe0104ed545af87eee59c1fa)), closes [#588](https://github.com/LorcanChinnock/warble/issues/588)
+* **settings:** make switches and checkboxes easy to see in light mode ([#608](https://github.com/LorcanChinnock/warble/issues/608)) ([e152e7e](https://github.com/LorcanChinnock/warble/commit/e152e7ec14ecb4fe992bdc326465731a53471465))
+* **update:** say an update is available until it has downloaded ([#607](https://github.com/LorcanChinnock/warble/issues/607)) ([0b03f05](https://github.com/LorcanChinnock/warble/commit/0b03f057285a28ec7b5c8fafbe2ebb48ee6a30a8))
+
 ## [0.1.0-beta.32](https://github.com/LorcanChinnock/warble/compare/v0.1.0-beta.31...v0.1.0-beta.32) (2026-11-25)
 
 
