@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { entries as overrides } from '../data/changelog-entries';
 import { summaries } from '../data/changelog-summaries';
 
 const repo = 'https://github.com/LorcanChinnock/warble';
@@ -57,10 +58,12 @@ function entry(line: string, kind: Kind): Entry {
   body = body.replace(/,?\s*closes(?:\s*\[#\d+\]\([^)]*\))+/g, '').trim();
   const pr = /\s*\(\[#(\d+)\]\([^)]*\)\)\s*$/.exec(body);
   if (pr) body = body.slice(0, pr.index).trim();
+  const override = pr ? overrides[Number(pr[1])] : undefined;
+  if (override?.text) body = override.text;
   const text = sentence(body);
   const key = scope?.[1].trim();
   return {
-    kind,
+    kind: override?.kind ?? kind,
     scope: key ? (scopeNames[key] ?? key.replace(/-/g, ' ')) : undefined,
     html: inline(text),
     text: plain(text),
