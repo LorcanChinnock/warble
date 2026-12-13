@@ -129,7 +129,7 @@ picture 4-sliders
 
 find_control 'Output pop up button'
 activate
-expect "output pressed" "$(said)" 'in a menu'
+expect "output pressed" "$(said)" 'menu \([0-9]+ items?\)|currently in a menu'
 picture 5-output
 press 53
 expect "notch after closing the output menu" "$(notch_state)" expanded
