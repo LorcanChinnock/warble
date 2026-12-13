@@ -1,0 +1,46 @@
+name: VoiceOver
+on:
+  push:
+    branches: [ci/voiceover]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - name: Probe
+        run: |
+          set +e
+          ask() { perl -e 'alarm 20; exec @ARGV' osascript -e "$1"; echo "  -> exit $?"; }
+          sw_vers; csrutil status; defaults read -g AppleLocale
+          sudo sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" "select service,client,auth_value,indirect_object_identifier from access" | head -60
+          echo "--- user"
+          sqlite3 "$HOME/Library/Application Support/com.apple.TCC/TCC.db" "select service,client,auth_value,indirect_object_identifier from access" | head -80
+          sqlite3 "$HOME/Library/Application Support/com.apple.TCC/TCC.db" ".schema access"
+          ps -axo pid,ppid,comm | grep -iE "runner|provision|hosted" | head -20
+          sudo sh -c 'printf a > /private/var/db/Accessibility/.VoiceOverAppleScriptEnabled'
+          ls -la /private/var/db/Accessibility/
+          defaults write com.apple.VoiceOver4/default SCREnableAppleScript -bool true
+          defaults write com.apple.VoiceOverTraining doNotShowSplashScreen -bool true
+          (/System/Library/CoreServices/VoiceOver.app/Contents/MacOS/VoiceOverStarter &)
+          sleep 8
+          pgrep -fl VoiceOver
+          for i in 1 2 3; do ask 'tell application "VoiceOver" to return content of last phrase'; sleep 3; done
+          ask 'tell application "VoiceOver" to tell commander to perform command "go to status menus"'
+          sleep 2
+          ask 'tell application "VoiceOver" to return content of last phrase'
+          ask 'tell application "VoiceOver" to return text under cursor of vo cursor'
+          ask 'tell application "System Events" to key code 124 using {control down, option down}'
+          sleep 2
+          ask 'tell application "VoiceOver" to return content of last phrase'
+          mkdir -p "$RUNNER_TEMP/vo"
+          screencapture -x "$RUNNER_TEMP/vo/screen.png"
+          sdef /System/Library/CoreServices/VoiceOver.app > "$RUNNER_TEMP/vo/VoiceOver.sdef"
+          exit 0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: probe
+          path: ${{ runner.temp }}/vo
+          retention-days: 1
