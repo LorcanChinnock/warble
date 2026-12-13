@@ -84,7 +84,7 @@ final class UpdateUserDriver: NSObject, SPUUserDriver {
         model.installsAutomatically = updater?.automaticallyDownloadsUpdates ?? false
         model.phase = .offer
         log.notice("Update \(appcastItem.displayVersionString) available")
-        owner?.updateShown(version: appcastItem.displayVersionString, userInitiated: state.userInitiated)
+        owner?.updateShown(version: appcastItem.displayVersionString, isDownloaded: offer.isDownloaded, userInitiated: state.userInitiated)
         owner?.checkWindowChanged()
         if state.userInitiated {
             promptWindow().present(activating: true)
@@ -362,7 +362,10 @@ final class UpdateUserDriver: NSObject, SPUUserDriver {
 
     #if DEBUG
     func preview(_ name: String) {
-        let offer = UpdateOffer(version: "0.2.0", build: "200", installedVersion: "0.1.0-beta.14", installedBuild: "114", downloadSize: 6_000_000)
+        let offer = UpdateOffer(
+            version: "0.2.0", build: "200", installedVersion: "0.1.0-beta.14", installedBuild: "114",
+            stage: name == "downloaded" ? .downloaded : .notDownloaded, downloadSize: 6_000_000
+        )
         model.offer = offer
         model.buttons = UpdateOfferButtons(offer: offer, automaticallyChecks: true, allowsAutomaticUpdates: true)
         model.notes = ReleaseNotes(Self.previewNotes, format: .markdown).since(offer.installedVersion)

@@ -3,7 +3,7 @@ import WarbleModel
 
 public enum UpdateWindowLabel {
     public static func offerTitle(_ offer: UpdateOffer) -> String {
-        String(localized: "Warble \(offer.versions.new) is ready")
+        offer.isDownloaded ? String(localized: "Warble \(offer.versions.new) is ready") : String(localized: "Warble \(offer.versions.new) is available")
     }
 
     public static func offerMessage(_ offer: UpdateOffer) -> String {

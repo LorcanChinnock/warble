@@ -23,13 +23,13 @@ public enum UpdateFailure: Equatable, Sendable {
 public enum UpdateStatus: Equatable, Sendable {
     case off
     case checking
-    case available(version: String)
+    case available(version: String, isDownloaded: Bool)
     case upToDate(checked: Date?)
     case failed(UpdateFailure)
     case lastChecked(Date)
     case notChecked
 
-    public init(hasFeed: Bool, isChecking: Bool, pendingVersion: String?, lastResult: UpdateCheckResult?, lastCheck: Date?) {
+    public init(hasFeed: Bool, isChecking: Bool, pendingVersion: String?, downloadedVersion: String?, lastResult: UpdateCheckResult?, lastCheck: Date?) {
         guard hasFeed else {
             self = .off
             return
@@ -39,12 +39,12 @@ public enum UpdateStatus: Equatable, Sendable {
             return
         }
         if let pendingVersion {
-            self = .available(version: pendingVersion)
+            self = .available(version: pendingVersion, isDownloaded: pendingVersion == downloadedVersion)
             return
         }
         switch lastResult {
         case .found(let version):
-            self = .available(version: version)
+            self = .available(version: version, isDownloaded: version == downloadedVersion)
         case .upToDate:
             self = .upToDate(checked: lastCheck)
         case .failed(let failure):
@@ -55,7 +55,7 @@ public enum UpdateStatus: Equatable, Sendable {
     }
 
     public var availableVersion: String? {
-        if case .available(let version) = self {
+        if case .available(let version, _) = self {
             return version
         }
         return nil
