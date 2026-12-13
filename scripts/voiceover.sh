@@ -49,7 +49,7 @@ find_control() {
 }
 
 notch_state() {
-    /usr/bin/log show --last 3m --style compact --predicate 'subsystem == "dev.lorcan.Warble.dev" AND category == "notch"' \
+    /usr/bin/log show --last 25m --style compact --predicate 'subsystem == "dev.lorcan.Warble.dev" AND category == "notch"' \
         | grep -oE 'Notch (resting|expanded|hidden|empty)' | tail -1
 }
 
@@ -129,7 +129,7 @@ picture 4-sliders
 
 find_control 'Output pop up button'
 activate
-expect "output pressed" "$(said)" 'menu'
+expect "output pressed" "$(said)" 'in a menu'
 picture 5-output
 press 53
 expect "notch after closing the output menu" "$(notch_state)" expanded
