@@ -57,7 +57,7 @@ const scenes = {
   'get-started': screen(`${notch.rest()}<span class="aim">${icons.pointer}</span>`, 1.5, 260),
   'control-playback': screen(notch.open(), 1.35),
   'switch-speakers': screen(`${notch.open()}<div class="outputs"><p class="on"><span class="tick">✓</span>${icons.laptop}MacBook Air Speakers</p><p><span class="tick"></span>${icons.headphones}Headphones</p></div>`, 1.15),
-  'more-than-one-player': screen(`${notch.rest()}${menu([{ title: 'Open Music', on: true }, { title: 'Copy Song and Artist' }, '-', { title: 'About Warble' }, { title: 'Check for Updates…' }, '-', { title: 'Settings…', key: '⌘,' }, '-', { title: 'Quit Warble', key: '⌘Q' }])}`, 1.3),
+  'more-than-one-player': screen(`${notch.rest()}${menu([{ title: 'Open Music', on: true }, { title: 'Copy Song and Artist' }, '-', { title: 'Settings…', key: '⌘,' }, { title: 'Check for Updates…' }, '-', { title: 'Quit Warble', key: '⌘Q' }])}`, 1.3),
   'external-displays': screen(notch.drawn(), 1.8, 260),
   accessibility: screen(`${notch.open({ ring: true })}<kbd class="esc">esc</kbd>`, 1.25),
   settings: window('settings-notch.png', [1200, 1616], [0, 760, 1200, 856]),
