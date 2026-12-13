@@ -23,7 +23,7 @@ struct EdgedCheckbox: View {
     private static let radius: CGFloat = 5
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
             Toggle(isOn: $isOn) { title }
                 .labelsHidden()
                 .toggleStyle(.checkbox)
@@ -47,6 +47,7 @@ private struct AccentSwitch: ViewModifier {
     @Environment(\.isEnabled) private var isEnabled
 
     func body(content: Content) -> some View {
+        let pressed = !isOn
         content
             .labelsHidden()
             .toggleStyle(.switch)
@@ -54,7 +55,7 @@ private struct AccentSwitch: ViewModifier {
             .tint(colorScheme == .light ? Color.warbleGold : Color.warbleYellow)
             .overlay { OffEdge(shape: Capsule(), isOn: isOn) }
             .accessibilityAction {
-                if isEnabled { isOn.toggle() }
+                if isEnabled { isOn = pressed }
             }
     }
 }
