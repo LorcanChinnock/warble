@@ -51,8 +51,10 @@
 </style>
 
 <script>
+  import { withEllipses } from '../lib/excerpt';
+
   interface SubResult { title: string; url: string; excerpt: string; locations: number[] }
-  interface Result { url: string; meta: { title: string }; sub_results: SubResult[] }
+  interface Result { url: string; content: string; meta: { title: string }; sub_results: SubResult[] }
   interface Pagefind {
     options(options: Record<string, unknown>): Promise<void>;
     debouncedSearch(query: string): Promise<{ results: { data(): Promise<Result> }[] } | null>;
@@ -74,7 +76,7 @@
       return pagefind;
     };
 
-    const item = (page: string, sub: SubResult) => {
+    const item = (page: string, content: string, sub: SubResult) => {
       const a = document.createElement('a');
       a.href = sub.url;
       const span = (name: string, text: string) => {
@@ -85,7 +87,7 @@
       };
       if (sub.title !== page) a.append(span('page', page));
       const excerpt = span('excerpt', '');
-      excerpt.innerHTML = sub.excerpt;
+      excerpt.innerHTML = withEllipses(sub.excerpt, content);
       a.append(span('title', sub.title), excerpt);
       const li = document.createElement('li');
       li.append(a);
@@ -103,7 +105,8 @@
       try {
         found = await (await load()).debouncedSearch(query);
       } catch {
-        status.textContent = 'Search works on the built site only.';
+        list.replaceChildren();
+        status.textContent = 'Search isn’t working. Reload the page to try again, or choose a page from the guide’s list.';
         return;
       }
       if (!found) return;
@@ -113,7 +116,7 @@
         [...page.sub_results]
           .sort((a, b) => b.locations.length - a.locations.length)
           .slice(0, 2)
-          .map((sub) => item(page.meta.title, sub)),
+          .map((sub) => item(page.meta.title, page.content, sub)),
       );
       list.replaceChildren(...items);
       status.textContent = items.length ? '' : `Nothing in the guide matches “${query}”.`;
