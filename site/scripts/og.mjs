@@ -60,7 +60,7 @@ const scenes = {
   'more-than-one-player': screen(`${notch.rest()}${menu([{ title: 'Open Music', on: true }, { title: 'Copy Song and Artist' }, '-', { title: 'About Warble' }, { title: 'Check for Updates…' }, '-', { title: 'Settings…', key: '⌘,' }, '-', { title: 'Quit Warble', key: '⌘Q' }])}`, 1.3),
   'external-displays': screen(notch.drawn(), 1.8, 260),
   accessibility: screen(`${notch.open({ ring: true })}<kbd class="esc">esc</kbd>`, 1.25),
-  settings: window('settings-notch.png', [1200, 1722], [0, 760, 1200, 880]),
+  settings: window('settings-notch.png', [1200, 1616], [0, 760, 1200, 856]),
   updates: window('update-offer.png', [1080, 864], [0, 0, 1080, 864]),
   'when-nothing-shows': screen(notch.note(), 1.5, 260),
   'remove-warble': code(['<b>$</b> curl -fsSL \\', '  warble.lorcanchinnock.com/uninstall.sh \\', '  | bash']),

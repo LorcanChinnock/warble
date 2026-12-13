@@ -130,7 +130,7 @@ A string reaches the catalog when it's a literal passed to an API that localizes
 
 Interpolate values into one string, such as `"Playing on \(device)"`, rather than joining fragments, so a translator can reorder the words. Leave log messages and text that scripts read in English.
 
-A new string needs a translation in each language, and `make strings` adds it untranslated, so translate it before you merge. The two permission prompts in `Resources/Info.plist` are translated in `Resources/InfoPlist.xcstrings`. To add a language, open both catalogs in Xcode, add the language, translate each string and add its code to `CFBundleLocalizations` in `Resources/Info.plist`. To try a language without changing your Mac's, turn on `-AppleLanguages (de)` in the scheme's Run arguments, or run `make run APP_ARGS="-AppleLanguages '(de)'"`.
+A new string needs a translation in each language, and `make strings` adds it untranslated, so translate it before you merge. The permission prompt in `Resources/Info.plist` is translated in `Resources/InfoPlist.xcstrings`, and names the Music app as macOS does in each language. To add a language, open both catalogs in Xcode, add the language, translate each string and add its code to `CFBundleLocalizations` in `Resources/Info.plist`. To try a language without changing your Mac's, turn on `-AppleLanguages (de)` in the scheme's Run arguments, or run `make run APP_ARGS="-AppleLanguages '(de)'"`.
 
 ## Debugging
 
