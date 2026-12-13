@@ -71,7 +71,7 @@ public func reduce(_ state: inout AppState, _ action: AppAction, now: Date) -> [
         state.idle.pauseDelay = delay
     case .toggleFavourite, .favouriteAnswered:
         effects += state.favourites.reduce(action, shared: state.shared, at: now)
-    case .housingsChanged, .fullScreenChanged, .pointer, .hover, .menu, .dismiss, .virtualTitleChanged, .virtualVisibilityChanged:
+    case .housingsChanged, .fullScreenChanged, .pointer, .hover, .openWithKeyboard, .menu, .dismiss, .virtualTitleChanged, .virtualVisibilityChanged:
         effects += state.notches.reduce(action, shared: state.shared, at: now)
     case .tick:
         if let hideAt = state.hideAt, hideAt <= now {

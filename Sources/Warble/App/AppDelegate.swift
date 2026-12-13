@@ -15,7 +15,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         statusItem = StatusItem(
-            updater: environment.updater, setting: environment.menuBarIcon, settingsWindow: environment.settingsWindow
+            updater: environment.updater, setting: environment.menuBarIcon, settingsWindow: environment.settingsWindow,
+            canOpenNotch: { [environment] in environment.store.state.canOpenWithKeyboard },
+            openNotch: { [weak self] in self?.notch?.openWithKeyboard() }
         )
         let store = environment.store
         let runner = environment.runner

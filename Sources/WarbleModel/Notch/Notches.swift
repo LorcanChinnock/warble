@@ -38,6 +38,10 @@ public struct Notches: Feature {
             handle(inside ? .pointerEntered : .pointerLeft, on: display, shared, at: now)
         case .hover(let display, let event):
             handle(event, on: display, shared, at: now)
+        case .openWithKeyboard(let pointerDisplay):
+            guard let display = displayToOpen(pointerOn: pointerDisplay, shared) else { break }
+            dismiss(except: display, shared, at: now)
+            handle(.keyboardOpened, on: display, shared, at: now)
         case .menu(let display, let open):
             surfaces[display]?.showsMenu = open
             handle(open ? .menuOpened : .menuClosed, on: display, shared, at: now)
@@ -75,7 +79,7 @@ public struct Notches: Feature {
             self.watchesClicks = watchesClicks
             effects.append(.watchClicksOutside(watchesClicks))
         }
-        let takesEscape = open.contains(where: \.pointerInside) && !surfaces.values.contains(where: \.showsMenu)
+        let takesEscape = open.contains { $0.pointerInside || $0.hover.hasKeyboard } && !surfaces.values.contains(where: \.showsMenu)
         if takesEscape != self.takesEscape {
             self.takesEscape = takesEscape
             effects.append(.takeEscape(takesEscape))
@@ -110,6 +114,14 @@ public struct Notches: Feature {
     func answersPointer(_ surface: Surface, _ shared: SharedState) -> Bool {
         guard !surface.isFullScreen else { return false }
         return notchState(surface, shared) != .hidden
+    }
+
+    func displayToOpen(pointerOn display: String?, _ shared: SharedState) -> String? {
+        let showing = surfaces.filter { answersPointer($0.value, shared) }
+        if let display, showing[display] != nil {
+            return display
+        }
+        return showing.min { ($0.value.isVirtual ? 1 : 0, $0.key) < ($1.value.isVirtual ? 1 : 0, $1.key) }?.key
     }
 
     func isOpen(_ shared: SharedState) -> Bool {
