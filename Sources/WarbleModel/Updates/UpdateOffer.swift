@@ -39,6 +39,10 @@ public struct UpdateOffer: Equatable, Sendable {
         return ("\(version) (\(build))", "\(installedVersion) (\(installedBuild))")
     }
 
+    public var isDownloaded: Bool {
+        stage != .notDownloaded && !isInformationOnly
+    }
+
     public var message: UpdateOfferMessage {
         if isInformationOnly {
             return .installedOnly
