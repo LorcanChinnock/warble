@@ -12,6 +12,7 @@ public enum HoverEvent: Equatable, Sendable {
     case menuOpened
     case menuClosed
     case keepOpen(until: Date)
+    case keyboardOpened
 }
 
 public struct HoverIntent: Equatable, Sendable {
@@ -25,7 +26,8 @@ public struct HoverIntent: Equatable, Sendable {
     private var leftAt: Date?
     private var menuOpen = false
     private var keptOpenUntil: Date?
-    private var held: Bool { menuOpen }
+    public private(set) var hasKeyboard = false
+    private var held: Bool { menuOpen || hasKeyboard }
 
     public init() {}
 
@@ -43,8 +45,9 @@ public struct HoverIntent: Equatable, Sendable {
             enteredAt = nil
             leftAt = date
         case .dismiss:
-            guard !held else { return }
+            guard !menuOpen else { return }
             state = .resting
+            hasKeyboard = false
             enteredAt = nil
             leftAt = nil
         case .menuOpened:
@@ -57,6 +60,10 @@ public struct HoverIntent: Equatable, Sendable {
         case .keepOpen(let date):
             guard state == .expanded else { return }
             keptOpenUntil = date
+        case .keyboardOpened:
+            state = .expanded
+            hasKeyboard = true
+            keptOpenUntil = nil
         }
         deadline = nextDeadline()
     }

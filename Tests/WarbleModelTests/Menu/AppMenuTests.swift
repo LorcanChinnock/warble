@@ -6,20 +6,25 @@ private func update(pending: String? = nil, canCheck: Bool = true, phase: Update
     UpdateMenuItem(pendingVersion: pending, canCheck: canCheck, phase: phase, version: "0.2.0", fraction: fraction)
 }
 
-@Test func theMenuBarMenuPutsSettingsFirstAndHasNoAbout() {
-    #expect(AppMenu.items(update: .check(enabled: true)) == [.settings, .update(.check(enabled: true)), .separator, .quit])
+private let shared: [AppMenuItem] = [.settings, .update(.check(enabled: true)), .separator, .quit]
+
+@Test func theMenuBarMenuOpensTheNotchFirstAndHasNoAbout() {
+    #expect(AppMenu.items(update: .check(enabled: true), canOpenNotch: true) == [.openNotch(enabled: true), .separator] + shared)
 }
 
-@Test func theRightClickMenuPutsTheSongFirstThenTheMenuBarMenu() {
+@Test func openingTheNotchIsDimmedWhileNoNotchShows() {
+    #expect(AppMenu.items(update: .check(enabled: true), canOpenNotch: false).first == .openNotch(enabled: false))
+}
+
+@Test func theRightClickMenuPutsTheSongFirstThenSettings() {
     let update = UpdateMenuItem.check(enabled: true)
-    #expect(AppMenu.items(update: update, openApp: true, copySong: true) == [.openApp, .copySong, .separator] + AppMenu.items(update: update))
-    #expect(AppMenu.items(update: update, openApp: true, copySong: false) == [.openApp, .separator] + AppMenu.items(update: update))
-    #expect(AppMenu.items(update: update, openApp: false, copySong: true) == [.copySong, .separator] + AppMenu.items(update: update))
+    #expect(AppMenu.items(update: update, openApp: true, copySong: true) == [.openApp, .copySong, .separator] + shared)
+    #expect(AppMenu.items(update: update, openApp: true, copySong: false) == [.openApp, .separator] + shared)
+    #expect(AppMenu.items(update: update, openApp: false, copySong: true) == [.copySong, .separator] + shared)
 }
 
-@Test func theRightClickMenuWithNoSongIsTheMenuBarMenu() {
-    let update = UpdateMenuItem.waiting(version: "0.2.0")
-    #expect(AppMenu.items(update: update, openApp: false, copySong: false) == AppMenu.items(update: update))
+@Test func theRightClickMenuWithNoSongStartsWithSettings() {
+    #expect(AppMenu.items(update: .check(enabled: true), openApp: false, copySong: false) == shared)
 }
 
 @Test func withNothingUnderWayTheItemChecksForUpdates() {
