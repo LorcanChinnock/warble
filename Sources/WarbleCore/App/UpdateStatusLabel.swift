@@ -8,8 +8,8 @@ public extension UpdateStatus {
             return String(localized: "This build doesn't update itself.")
         case .checking:
             return String(localized: "Checking for updates…")
-        case .available(let version):
-            return String(localized: "Version \(version) is ready")
+        case .available(let version, let isDownloaded):
+            return isDownloaded ? String(localized: "Version \(version) is ready") : String(localized: "Version \(version) is available")
         case .failed(.unreachable):
             return String(localized: "Couldn't reach the update server. Check your connection.")
         case .failed(.install):

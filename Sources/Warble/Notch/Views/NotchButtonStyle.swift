@@ -10,8 +10,45 @@ struct NotchButtonStyle: PrimitiveButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         Button(action: configuration.trigger) { configuration.label }
             .buttonStyle(PressFeedback(nudge: pressNudge))
+            .modifier(TabFocus())
             .pressedByKeyboard(configuration.trigger)
     }
+}
+
+private struct TabFocus: ViewModifier {
+    @Environment(\.notchHasKeyboard) private var hasKeyboard
+    @FocusState private var isFocused: Bool
+
+    func body(content: Content) -> some View {
+        if hasKeyboard {
+            outlined(content)
+        } else {
+            content
+        }
+    }
+
+    private func outlined(_ content: Content) -> some View {
+        content
+            .focusable(false)
+            .overlay {
+                RoundedRectangle(cornerRadius: NotchFocus.radius, style: .continuous)
+                    .strokeBorder(.white, lineWidth: NotchFocus.width)
+                    .opacity(isFocused ? 1 : 0)
+                    .allowsHitTesting(false)
+            }
+            .focusable(interactions: .edit)
+            .focused($isFocused)
+            .focusEffectDisabled()
+    }
+}
+
+extension EnvironmentValues {
+    @Entry var notchHasKeyboard = false
+}
+
+enum NotchFocus {
+    static let radius: CGFloat = 8
+    static let width: CGFloat = 2
 }
 
 private struct PressFeedback: ButtonStyle {

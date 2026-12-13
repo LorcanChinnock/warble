@@ -49,7 +49,7 @@ These two settings apply only where Warble draws a notch of its own. Your MacBoo
 
 ## About
 
-About shows Warble's version and, under it, whether Warble is up to date and when it last checked. **Check for Updates…** beside it checks right away. When a new version is ready, the line says so and the button becomes **Update…**.
+About shows Warble's version and, under it, whether Warble is up to date and when it last checked. **Check for Updates…** beside it checks right away. When there's a new version, the line says so and the button becomes **Update…**.
 
 ![The About tab of Settings: Warble's icon, name and version, a green dot with Up to date and the time of the last check, Check for Updates…, the update switches, then links to the user guide, the source code, sponsoring Warble and the acknowledgements](../../../docs/media/settings-about.png "The About tab, with the version you have and the two update switches.")
 

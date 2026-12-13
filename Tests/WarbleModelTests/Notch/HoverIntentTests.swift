@@ -178,3 +178,26 @@ private func intent(_ events: (HoverEvent, TimeInterval)...) -> HoverIntent {
     #expect(resting.deadline == nil)
     #expect(resting.state == .resting)
 }
+
+@Test func aNotchOpenedFromTheKeyboardStaysOpenWhereverThePointerGoes() {
+    var hover = HoverIntent()
+    hover.handle(.keyboardOpened, at: entered)
+    #expect(hover.state == .expanded)
+    #expect(hover.hasKeyboard)
+    hover.handle(.pointerEntered, at: entered + 1)
+    hover.handle(.pointerLeft, at: entered + 2)
+    #expect(hover.deadline == nil)
+    hover.handle(.dismiss, at: entered + 3)
+    #expect(hover.state == .resting)
+    #expect(!hover.hasKeyboard)
+}
+
+@Test func anOpenNotchCanBeGivenTheKeyboard() {
+    var hover = HoverIntent()
+    hover.handle(.pointerEntered, at: entered)
+    hover.advance(to: entered + HoverIntent.expandDelay)
+    hover.handle(.keyboardOpened, at: entered + 1)
+    hover.handle(.pointerLeft, at: entered + 2)
+    hover.advance(to: entered + 10)
+    #expect(hover.state == .expanded)
+}

@@ -4,8 +4,8 @@ import Testing
 
 private let earlier = Date(timeIntervalSinceReferenceDate: 800_000_000)
 
-private func status(hasFeed: Bool = true, checking: Bool = false, pending: String? = nil, result: UpdateCheckResult? = nil, lastCheck: Date? = nil) -> UpdateStatus {
-    UpdateStatus(hasFeed: hasFeed, isChecking: checking, pendingVersion: pending, lastResult: result, lastCheck: lastCheck)
+private func status(hasFeed: Bool = true, checking: Bool = false, pending: String? = nil, downloaded: String? = nil, result: UpdateCheckResult? = nil, lastCheck: Date? = nil) -> UpdateStatus {
+    UpdateStatus(hasFeed: hasFeed, isChecking: checking, pendingVersion: pending, downloadedVersion: downloaded, lastResult: result, lastCheck: lastCheck)
 }
 
 @Test func aBuildWithNoFeedSaysItDoesntUpdateWhateverElseIsTrue() {
@@ -17,13 +17,19 @@ private func status(hasFeed: Bool = true, checking: Bool = false, pending: Strin
     #expect(status(checking: true, result: .failed(.unreachable)) == .checking)
 }
 
-@Test func anUpdateAScheduledCheckFoundIsReady() {
-    #expect(status(pending: "0.2.0", result: .upToDate, lastCheck: earlier) == .available(version: "0.2.0"))
+@Test func anUpdateAScheduledCheckFoundIsAvailable() {
+    #expect(status(pending: "0.2.0", result: .upToDate, lastCheck: earlier) == .available(version: "0.2.0", isDownloaded: false))
     #expect(status(pending: "0.2.0").availableVersion == "0.2.0")
 }
 
-@Test func anUpdateACheckInThisSessionFoundIsReady() {
-    #expect(status(result: .found(version: "0.2.0"), lastCheck: earlier) == .available(version: "0.2.0"))
+@Test func anUpdateACheckInThisSessionFoundIsAvailable() {
+    #expect(status(result: .found(version: "0.2.0"), lastCheck: earlier) == .available(version: "0.2.0", isDownloaded: false))
+}
+
+@Test func anUpdateIsDownloadedOnlyWhenThatVersionIs() {
+    #expect(status(pending: "0.2.0", downloaded: "0.2.0") == .available(version: "0.2.0", isDownloaded: true))
+    #expect(status(downloaded: "0.2.0", result: .found(version: "0.2.0")) == .available(version: "0.2.0", isDownloaded: true))
+    #expect(status(downloaded: "0.2.0", result: .found(version: "0.3.0")) == .available(version: "0.3.0", isDownloaded: false))
 }
 
 @Test func upToDateNeedsACheckInThisSessionThatFoundNothing() {
