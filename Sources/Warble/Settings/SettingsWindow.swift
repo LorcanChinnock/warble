@@ -13,15 +13,15 @@ final class SettingsWindow {
     weak var environment: AppEnvironment?
     static let width: CGFloat = 600
 
-    func show() {
+    func show(_ tab: SettingsTab? = nil) {
         guard let environment else { return }
         let window = window ?? makeWindow()
         let isNew = window.contentViewController == nil
         if isNew {
             window.contentViewController = makeTabs(environment)
         }
-        if let tabs = window.contentViewController as? NSTabViewController, isNew {
-            tabs.selectedTabViewItemIndex = lastTab.rawValue
+        if let tabs = window.contentViewController as? NSTabViewController, let tab = tab ?? (isNew ? lastTab : nil) {
+            tabs.selectedTabViewItemIndex = tab.rawValue
         }
         if isNew {
             window.center()

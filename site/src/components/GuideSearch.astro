@@ -4,8 +4,9 @@
 <div class="guide-search" role="search">
   <input type="search" placeholder="Search the guide" aria-label="Search the guide" aria-keyshortcuts="/" autocomplete="off" spellcheck="false" />
   <kbd class="hint" aria-hidden="true">/</kbd>
+  <p class="announcement" role="status"></p>
   <div class="panel">
-    <p class="status" aria-live="polite"></p>
+    <p class="status"></p>
     <ol class="results"></ol>
   </div>
 </div>
@@ -33,6 +34,7 @@
     padding: 6px; border-radius: 16px; background: var(--surface); box-shadow: var(--lift), var(--pop);
   }
   .panel:not(:has(.status:not(:empty), .results:not(:empty))), .guide-search:not(:focus-within) .panel { display: none; }
+  .announcement { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .status { margin: 8px 10px; font-size: 14px; font-weight: 600; color: var(--secondary); }
   .status:empty { display: none; }
   .results { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
@@ -63,9 +65,10 @@
   const box = document.querySelector<HTMLElement>('.guide-search');
   const input = box?.querySelector('input');
   const status = box?.querySelector<HTMLElement>('.status');
+  const announcement = box?.querySelector<HTMLElement>('.announcement');
   const list = box?.querySelector<HTMLOListElement>('.results');
 
-  if (box && input && status && list) {
+  if (box && input && status && announcement && list) {
     let pagefind: Promise<Pagefind> | undefined;
     const load = () => {
       const url = '/pagefind/pagefind.js';
@@ -94,11 +97,17 @@
       return li;
     };
 
+    const say = (message: string, isSeen = true) => {
+      status.textContent = isSeen ? message : '';
+      announcement.textContent = '';
+      requestAnimationFrame(() => { announcement.textContent = message; });
+    };
+
     const search = async () => {
       const query = input.value.trim();
       if (!query) {
         list.replaceChildren();
-        status.textContent = '';
+        say('');
         return;
       }
       let found;
@@ -106,7 +115,7 @@
         found = await (await load()).debouncedSearch(query);
       } catch {
         list.replaceChildren();
-        status.textContent = 'Search isn’t working. Reload the page to try again, or choose a page from the guide’s list.';
+        say('Search isn’t working. Reload the page to try again, or choose a page from the guide’s list.');
         return;
       }
       if (!found) return;
@@ -119,7 +128,11 @@
           .map((sub) => item(page.meta.title, page.content, sub)),
       );
       list.replaceChildren(...items);
-      status.textContent = items.length ? '' : `Nothing in the guide matches “${query}”.`;
+      if (items.length) {
+        say(`${items.length} ${items.length === 1 ? 'result' : 'results'} for “${query}”`, false);
+      } else {
+        say(`Nothing in the guide matches “${query}”.`);
+      }
     };
 
     box.querySelector('.panel')?.addEventListener('mousedown', (event) => event.preventDefault());
@@ -130,6 +143,17 @@
       if (target.closest('input, textarea, select, [contenteditable]')) return;
       event.preventDefault();
       input.focus();
+    });
+    box.addEventListener('keydown', (event) => {
+      const stops: HTMLElement[] = [input, ...list.querySelectorAll('a')];
+      const here = stops.indexOf(event.target as HTMLElement);
+      const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+      if (step) {
+        event.preventDefault();
+        stops[here + step]?.focus();
+      } else if (event.key === 'Escape' && here > 0) {
+        input.focus();
+      }
     });
     input.addEventListener('focus', load, { once: true });
     input.addEventListener('input', search);
