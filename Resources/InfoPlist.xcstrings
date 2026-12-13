@@ -2,61 +2,61 @@
   "sourceLanguage" : "en",
   "strings" : {
     "NSAppleEventsUsageDescription" : {
-      "comment" : "Asked the first time Warble scripts Music or Spotify.",
+      "comment" : "Asked the first time Warble scripts Music, Spotify or a browser. Each language names the Music app as macOS does.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Warble zeigt, was Music und Spotify abspielen, und lässt dich beides über die Notch steuern."
+            "value" : "Warble zeigt und steuert, was Musik und Spotify abspielen, und kann in deinem Browser zu dem Tab wechseln, der gerade etwas abspielt."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Warble shows what Music and Spotify are playing and lets you control them from the notch."
+            "value" : "Warble shows and controls what Music and Spotify are playing, and can switch to the tab that's playing in your browser."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Warble muestra lo que reproducen Música y Spotify y te deja controlarlos desde el notch."
+            "value" : "Warble muestra y controla lo que reproducen Música y Spotify, y puede cambiar a la pestaña que está sonando en tu navegador."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Warble affiche ce que Music et Spotify lisent et vous laisse les contrôler depuis le notch."
+            "value" : "Warble affiche et contrôle ce que lisent Musique et Spotify, et peut passer à l’onglet en cours de lecture dans votre navigateur."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Warble mostra cosa stanno riproducendo Music e Spotify e ti permette di controllarli dal notch."
+            "value" : "Warble mostra e controlla ciò che Musica e Spotify stanno riproducendo e può passare alla scheda in riproduzione nel tuo browser."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Warbleは、MusicとSpotifyで再生中の曲を表示し、ノッチから操作できるようにします。"
+            "value" : "Warbleは、ミュージックとSpotifyで再生中の曲を表示して操作し、ブラウザで再生中のタブに切り替えることもできます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Warble은 Music과 Spotify에서 재생 중인 곡을 표시하고 노치에서 제어할 수 있게 해 줍니다."
+            "value" : "Warble은 음악과 Spotify에서 재생 중인 곡을 표시하고 제어하며, 브라우저에서 재생 중인 탭으로 전환할 수 있습니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Warble mostra o que o Music e o Spotify estão tocando e permite controlá-los pelo notch."
+            "value" : "O Warble mostra e controla o que o app Música e o Spotify estão tocando e pode mudar para a aba que está tocando no seu navegador."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Warble 会显示“音乐”和 Spotify 正在播放的内容，并让你从刘海控制它们。"
+            "value" : "Warble 会显示并控制“音乐”和 Spotify 正在播放的内容，并可切换到浏览器中正在播放的标签页。"
           }
         }
       }
