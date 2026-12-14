@@ -107,7 +107,7 @@ struct GeneralTab: View {
                 AccentToggle(title: icon, detail: iconDetail, isOn: Bindable(menuBarIcon).isShown)
             }
             Section("Help") {
-                LinkRow(Text("User guide"), value: englishNotice ?? Text(verbatim: "warble.lorcanchinnock.com"), url: Site.guide)
+                LinkRow(Text("User guide"), value: englishNotice ?? Text(verbatim: "warble.lorcanwashere.com"), url: Site.guide)
                 LinkRow(Text("If nothing shows in the notch"), value: englishNotice, url: Site.whenNothingShows)
             }
         }
@@ -165,7 +165,7 @@ struct AboutTab: View {
                 .padding(.leading, -11)
             }
             .padding(.top, -10)
-            Text("Made by Lorcan Chinnock. Free and open source.")
+            Text("Made by Lorcan. Free and open source.")
                 .font(.system(size: 11))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)

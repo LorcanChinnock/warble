@@ -99,7 +99,7 @@ The settings and their `UserDefaults` keys don't change, only their labels and p
 | --- | --- | --- | --- |
 | Startup | Open at login | Warble opens each time you log in, so it's there after a restart. It's the same switch as System Settings › General › Login Items & Extensions. | Switch, from `LoginItem` |
 | Menu bar | Show menu bar icon | With it off, open Warble again from Finder or Spotlight, or right-click the notch, to get to Settings. The icon comes back while an update is waiting. | Switch, from `MenuBarIconSetting` |
-| Help | User guide | none | Link row showing `warble.lorcanchinnock.com` and an arrow, opening `/docs/` |
+| Help | User guide | none | Link row showing `warble.lorcanwashere.com` and an arrow, opening `/docs/` |
 | Help | If nothing shows in the notch | none | Link row, opening `/docs/when-nothing-shows/` |
 
 ### About tab
@@ -127,7 +127,7 @@ Then the groups:
 | Warble (left column) | User guide, Source code, Sponsor Warble | Link rows with ↗ |
 | Acknowledgements (right column) | mediaremote-adapter, Sparkle | Link rows showing "BSD 3-Clause" and "MIT" |
 
-Under them, centred, in 11 pt secondary text: "Made by Lorcan Chinnock. Free and open source."
+Under them, centred, in 11 pt secondary text: "Made by Lorcan. Free and open source."
 
 ## Update window
 

@@ -12,10 +12,10 @@ Warble needs macOS 15 or later, and runs on Apple silicon and Intel Macs.
 2. Paste this line and press <kbd>Return</kbd>:
 
 ```sh
-curl -fsSL https://warble.lorcanchinnock.com/install.sh | bash
+curl -fsSL https://warble.lorcanwashere.com/install.sh | bash
 ```
 
-It downloads the latest release, makes sure it's the exact file that was published, copies Warble into Applications and opens it. You can [read the script](https://warble.lorcanchinnock.com/install.sh) before you run it.
+It downloads the latest release, makes sure it's the exact file that was published, copies Warble into Applications and opens it. You can [read the script](https://warble.lorcanwashere.com/install.sh) before you run it.
 
 macOS only warns about apps you download in a browser, so Warble opens without asking you to approve it.
 

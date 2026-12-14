@@ -17,9 +17,9 @@
 </p>
 
 <p align="center">
-  <a href="https://warble.lorcanchinnock.com/#install"><b>Download</b></a> ·
-  <a href="https://warble.lorcanchinnock.com">Website</a> ·
-  <a href="https://warble.lorcanchinnock.com/docs/get-started/">User guide</a> ·
+  <a href="https://warble.lorcanwashere.com/#install"><b>Download</b></a> ·
+  <a href="https://warble.lorcanwashere.com">Website</a> ·
+  <a href="https://warble.lorcanwashere.com/docs/get-started/">User guide</a> ·
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
@@ -34,10 +34,10 @@ Warble shows what's playing in the notch at the top of your Mac's screen. Hover 
 Paste this into Terminal. It downloads the latest release, checks it against the release's published checksum, and copies Warble into Applications ([read the script](site/public/install.sh)):
 
 ```sh
-curl -fsSL https://warble.lorcanchinnock.com/install.sh | bash
+curl -fsSL https://warble.lorcanwashere.com/install.sh | bash
 ```
 
-It needs macOS 15 or later, on Apple silicon or Intel. To remove Warble, run `curl -fsSL https://warble.lorcanchinnock.com/uninstall.sh | bash`. The [user guide](https://warble.lorcanchinnock.com/docs/get-started/) covers the rest. Warble follows your Mac's language: English, German, Spanish, French, Italian, Japanese, Korean, Brazilian Portuguese or Simplified Chinese.
+It needs macOS 15 or later, on Apple silicon or Intel. To remove Warble, run `curl -fsSL https://warble.lorcanwashere.com/uninstall.sh | bash`. The [user guide](https://warble.lorcanwashere.com/docs/get-started/) covers the rest. Warble follows your Mac's language: English, German, Spanish, French, Italian, Japanese, Korean, Brazilian Portuguese or Simplified Chinese.
 
 ## Features
 
