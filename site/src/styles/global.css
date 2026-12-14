@@ -221,7 +221,6 @@ main:focus, .prose:focus { outline: none; }
 .site-footer .credit { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 34px 0 0; padding-top: 20px; border-top: 1px solid var(--hairline); font-size: 14px; font-weight: 600; color: var(--secondary); }
 
 .maker { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--fg); }
-.maker:hover .name { text-decoration: underline; }
 .lc {
   display: inline-block; padding: 3px 8px 4px;
   font: 700 13px/1 var(--font); letter-spacing: 0.02em;
