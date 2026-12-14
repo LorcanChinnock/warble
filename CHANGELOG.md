@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.0-beta.34](https://github.com/LorcanChinnock/warble/compare/v0.1.0-beta.33...v0.1.0-beta.34) (2026-12-14)
+
+
+### Bug Fixes
+
+* **about:** credit Lorcan without the surname ([#636](https://github.com/LorcanChinnock/warble/issues/636)) ([70bb5c5](https://github.com/LorcanChinnock/warble/commit/70bb5c5a6e69618ef4faaada925502e0d9bcf9ea))
+* **settings:** open the website at its new address ([#633](https://github.com/LorcanChinnock/warble/issues/633)) ([18f3784](https://github.com/LorcanChinnock/warble/commit/18f37849ac592a60ac4f0942f2f80372854b8e97)), closes [#631](https://github.com/LorcanChinnock/warble/issues/631)
+
 ## [0.1.0-beta.33](https://github.com/LorcanChinnock/warble/compare/v0.1.0-beta.32...v0.1.0-beta.33) (2026-12-13)
 
 
