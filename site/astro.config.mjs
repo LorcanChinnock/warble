@@ -57,7 +57,7 @@ function search() {
 
 export default defineConfig({
   redirects: { '/docs': '/docs/get-started/' },
-  site: 'https://warble.lorcanchinnock.com',
+  site: 'https://warble.lorcanwashere.com',
   trailingSlash: 'ignore',
   integrations: [redirects(), search()],
   markdown: {

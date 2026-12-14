@@ -63,7 +63,7 @@ const scenes = {
   settings: window('settings-notch.png', [1200, 1616], [0, 760, 1200, 856]),
   updates: window('update-offer.png', [1080, 858], [0, 0, 1080, 858]),
   'when-nothing-shows': screen(notch.note(), 1.5, 260),
-  'remove-warble': code(['<b>$</b> curl -fsSL \\', '  warble.lorcanchinnock.com/uninstall.sh \\', '  | bash']),
+  'remove-warble': code(['<b>$</b> curl -fsSL \\', '  warble.lorcanwashere.com/uninstall.sh \\', '  | bash']),
   changelog: window('update-offer.png', [1080, 858], [0, 192, 1080, 488]),
   privacy: list([['✕', 'No account'], ['✕', 'No analytics or cookies'], ['✓', "What's playing stays on your Mac"]]),
 };
