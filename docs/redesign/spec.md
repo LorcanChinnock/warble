@@ -127,7 +127,7 @@ Then the groups:
 | Warble (left column) | User guide, Source code, Sponsor Warble | Link rows with ↗ |
 | Acknowledgements (right column) | mediaremote-adapter, Sparkle | Link rows showing "BSD 3-Clause" and "MIT" |
 
-Under them, centred, in 11 pt secondary text: "Made by Lorcan Chinnock. Free and open source."
+Under them, centred, in 11 pt secondary text: "Made by Lorcan. Free and open source."
 
 ## Update window
 
