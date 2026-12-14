@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://warble.lorcanchinnock.com/sitemap.xml
+Sitemap: https://warble.lorcanwashere.com/sitemap.xml

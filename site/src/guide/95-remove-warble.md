@@ -11,13 +11,13 @@ Warble keeps very little on your Mac: its settings and a small cache from checki
 Paste this into Terminal and press Return. It quits Warble and moves it to the Trash, and leaves your settings and the permission you gave it to control other apps, such as Music, in place, so installing Warble again picks up where you left off:
 
 ```sh
-curl -fsSL https://warble.lorcanchinnock.com/uninstall.sh | bash
+curl -fsSL https://warble.lorcanwashere.com/uninstall.sh | bash
 ```
 
 To delete its settings, that permission and its cache as well, use this line instead:
 
 ```sh
-curl -fsSL https://warble.lorcanchinnock.com/uninstall.sh | bash -s -- --everything
+curl -fsSL https://warble.lorcanwashere.com/uninstall.sh | bash -s -- --everything
 ```
 
 If you turned on **Open at login**, also remove Warble in **System Settings › General › Login Items & Extensions**. A command can't do that for you.

@@ -1,6 +1,6 @@
 # Warble website
 
-The marketing site at [warble.lorcanchinnock.com](https://warble.lorcanchinnock.com): a static [Astro](https://astro.build) site served by Cloudflare Workers static assets. It ships no analytics, cookies or third-party requests.
+The marketing site at [warble.lorcanwashere.com](https://warble.lorcanwashere.com): a static [Astro](https://astro.build) site served by Cloudflare Workers static assets. It ships no analytics, cookies or third-party requests.
 
 ```sh
 cd site
@@ -27,4 +27,4 @@ Cloudflare builds and deploys the site itself: the `warble-site` Worker has its 
 
 Each push that builds the site shows a "Workers Builds: warble-site" check on its commit on GitHub, which links to the build log. A merged site change is live in a minute or two, so the guide and changelog describe `main`, which can be ahead of the version people can install. The version shown comes from `.release-please-manifest.json` in the commit being built, with its date from `CHANGELOG.md`, so the build after a release PR merges shows the new version straight away. For the few minutes the release workflow takes to publish, the site can name a version that `install.sh` doesn't download yet.
 
-`lorcanchinnock.com` must be a zone on the same Cloudflare account; the first deploy creates the `warble` custom domain and its DNS record. To deploy by hand: `npx wrangler login`, then `npm run deploy`, which deploys your working copy.
+`lorcanwashere.com` and `lorcanchinnock.com` must both be zones on the same Cloudflare account; a deploy creates the `warble` custom domain and DNS record on each. The old `warble.lorcanchinnock.com` stays in `wrangler.jsonc` because links in installed copies and old install commands use it. A Redirect Rule on the `lorcanchinnock.com` zone, set up in the Cloudflare dashboard, sends it to the same path on `warble.lorcanwashere.com` with a 301. To deploy by hand: `npx wrangler login`, then `npm run deploy`, which deploys your working copy.
