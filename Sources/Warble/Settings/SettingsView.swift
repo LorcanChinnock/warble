@@ -107,7 +107,7 @@ struct GeneralTab: View {
                 AccentToggle(title: icon, detail: iconDetail, isOn: Bindable(menuBarIcon).isShown)
             }
             Section("Help") {
-                LinkRow(Text("User guide"), value: englishNotice ?? Text(verbatim: "warble.lorcanchinnock.com"), url: Site.guide)
+                LinkRow(Text("User guide"), value: englishNotice ?? Text(verbatim: "warble.lorcanwashere.com"), url: Site.guide)
                 LinkRow(Text("If nothing shows in the notch"), value: englishNotice, url: Site.whenNothingShows)
             }
         }
