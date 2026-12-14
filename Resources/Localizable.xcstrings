@@ -3350,54 +3350,54 @@
         }
       }
     },
-    "Made by Lorcan Chinnock. Free and open source." : {
+    "Made by Lorcan. Free and open source." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Von Lorcan Chinnock. Kostenlos und quelloffen."
+            "value" : "Von Lorcan. Kostenlos und quelloffen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hecho por Lorcan Chinnock. Gratis y de código abierto."
+            "value" : "Hecho por Lorcan. Gratis y de código abierto."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Créé par Lorcan Chinnock. Gratuit et open source."
+            "value" : "Créé par Lorcan. Gratuit et open source."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Creato da Lorcan Chinnock. Gratuito e open source."
+            "value" : "Creato da Lorcan. Gratuito e open source."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "作者：Lorcan Chinnock。無料のオープンソースです。"
+            "value" : "作者：Lorcan。無料のオープンソースです。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lorcan Chinnock이 만들었습니다. 무료 오픈 소스입니다."
+            "value" : "Lorcan이 만들었습니다. 무료 오픈 소스입니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Feito por Lorcan Chinnock. Gratuito e de código aberto."
+            "value" : "Feito por Lorcan. Gratuito e de código aberto."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "由 Lorcan Chinnock 制作。免费且开源。"
+            "value" : "由 Lorcan 制作。免费且开源。"
           }
         }
       }
