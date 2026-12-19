@@ -12,6 +12,9 @@ if [ "${WARBLE_RELEASE:-}" = 1 ]; then
         echo "error: set WARBLE_SIGN_IDENTITY to the release signing identity; a release must not be signed ad hoc." >&2
         exit 1
     fi
+    case "$identity" in
+        "Developer ID Application: "*) args+=(OTHER_CODE_SIGN_FLAGS="--timestamp --options runtime") ;;
+    esac
 fi
 
 adapter_src=Vendor/mediaremote-adapter
