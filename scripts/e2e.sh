@@ -11,10 +11,10 @@ if [[ ! -d $app ]]; then
 fi
 app=${app:A}
 plist() { /usr/libexec/PlistBuddy -c "Print :$1" "$app/Contents/Info.plist" }
-name=$(plist CFBundleExecutable)
+executable=$(plist CFBundleExecutable)
 subsystem=$(plist CFBundleIdentifier)
-if [[ $name != WarbleDev && ${GITHUB_ACTIONS:-} != true ]]; then
-    print -u2 "error: $name is the app you use, so its tests only run on GitHub's throwaway runners."
+if [[ $executable != WarbleDev && ${GITHUB_ACTIONS:-} != true ]]; then
+    print -u2 "error: $executable is the app you use, so its tests only run on GitHub's throwaway runners."
     exit 1
 fi
 resources=$app/Contents/Resources
@@ -72,7 +72,7 @@ card() {
                 }
             }
             return found.join("\n")
-        }' "$name" 2>/dev/null
+        }' "$executable" 2>/dev/null
 }
 
 card_shows() {
@@ -98,11 +98,11 @@ press() {
                 }
             }
             throw new Error("no button showing " + argv[0])
-        }' "$1" "$name" >/dev/null
+        }' "$1" "$executable" >/dev/null
 }
 
 open_the_card() {
-    osascript -e "tell application \"System Events\" to tell process \"$name\"
+    osascript -e "tell application \"System Events\" to tell process \"$executable\"
         tell menu bar item 1 of menu bar (count of menu bars) to click
         delay 1
         click menu item \"Open the Notch\" of menu 1 of menu bar item 1 of menu bar (count of menu bars)
@@ -119,7 +119,7 @@ notch_expanded() {
 
 open_the_notch_shows_the_demos_song() {
     wait_for 30 player_has title "Paper Lanterns" || { print -u2 "the demo isn't playing Paper Lanterns: $(now_playing title)"; return 1 }
-    wait_for 30 eval 'app_log | grep -q "Playback shown"' || { print -u2 "$name never showed playback"; return 1 }
+    wait_for 30 eval 'app_log | grep -q "Playback shown"' || { print -u2 "$executable never showed playback"; return 1 }
     open_the_card || return 1
     wait_for 10 notch_expanded || { print -u2 "the notch didn't open"; return 1 }
     wait_for 10 card_shows "From Slow Weather" || { print -u2 "the card shows: $(card | cut -f3 | grep . | tr '\n' '|')"; return 1 }
@@ -147,18 +147,18 @@ next_skips_to_the_next_song() {
 logged_no_errors() {
     local entries errors
     entries=$(app_log)
-    [[ $entries == *"Playback shown"* ]] || { print -u2 "the log showed none of $name's messages"; return 1 }
+    [[ $entries == *"Playback shown"* ]] || { print -u2 "the log showed none of $executable's messages"; return 1 }
     errors=$(print -r -- "$entries" | awk '$3 == "E" || $3 == "F"')
     [[ -z $errors ]] || { print -r -- "$errors"; return 1 }
 }
 
 left_no_crash_report() {
-    [[ -z $(find "$reports" -name "$name*" -mmin -$(( (SECONDS - started_at) / 60 + 1 )) 2>/dev/null) ]]
+    [[ -z $(find "$reports" -name "$executable*" -mmin -$(( (SECONDS - started_at) / 60 + 1 )) 2>/dev/null) ]]
 }
 
 finish() {
     pkill -x WarbleDemo 2>/dev/null || true
-    pkill -x "$name" 2>/dev/null || true
+    pkill -x "$executable" 2>/dev/null || true
     make stop >/dev/null 2>&1 || true
 }
 trap finish EXIT
@@ -167,7 +167,7 @@ docs/demo/build.sh >/dev/null
 pkill -x WarbleDemo 2>/dev/null || true
 scripts/dev.sh prepare >/dev/null
 open "$app"
-wait_for 20 pgrep -x "$name" >/dev/null || { print -u2 "error: $name didn't start"; exit 1; }
+wait_for 20 pgrep -x "$executable" >/dev/null || { print -u2 "error: $executable didn't start"; exit 1; }
 [[ -f $resources/mediaremote-adapter.pl ]] || { print -u2 "error: the adapter isn't in $resources"; exit 1; }
 open "$demo" --args --track 1
 sleep 3
@@ -176,12 +176,12 @@ journey "Open the Notch shows the song the demo player is playing" open_the_notc
 journey "Pause pauses the player" pause_pauses_the_player
 journey "Play plays it again" play_plays_it_again
 journey "Next track skips to the next song" next_skips_to_the_next_song
-journey "$name logged no errors" logged_no_errors
-journey "$name left no crash report" left_no_crash_report
+journey "$executable logged no errors" logged_no_errors
+journey "$executable left no crash report" left_no_crash_report
 
 print "$passed passed, $failed failed"
 if (( failed > 0 )); then
-    print "$name's log:"
+    print "$executable's log:"
     app_log | tail -100
 fi
 (( failed == 0 ))
