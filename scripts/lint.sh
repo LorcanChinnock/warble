@@ -20,7 +20,7 @@ if [ -n "$hits" ]; then
 fi
 
 if command -v shellcheck > /dev/null; then
-    shellcheck site/public/install.sh site/public/uninstall.sh scripts/test-install.sh scripts/test-uninstall.sh
+    shellcheck site/public/install.sh site/public/uninstall.sh scripts/test-install.sh scripts/test-uninstall.sh scripts/live-check.sh
 fi
 
 hits=$(grep -rnE 'onTapGesture\(count: *[2-9]' Sources || true)
