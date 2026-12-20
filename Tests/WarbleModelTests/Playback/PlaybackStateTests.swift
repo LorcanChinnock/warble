@@ -11,35 +11,17 @@ private func track(elapsed: TimeInterval = 30, rate: Double, duration: TimeInter
     )
 }
 
-@Test func aPausedTrackStaysWhereItWasReported() {
-    let state = track(rate: 0)
-    #expect(!state.isPlaying)
-    #expect(state.elapsed(at: reported) == 30)
-    #expect(state.elapsed(at: reported + 90) == 30)
-}
-
-@Test func aPlayingTrackRunsOnInRealTime() {
-    let state = track(rate: 1)
-    #expect(state.isPlaying)
-    #expect(state.elapsed(at: reported) == 30)
-    #expect(state.elapsed(at: reported + 10) == 40)
-    #expect(state.elapsed(at: reported + 0.5) == 30.5)
-}
-
-@Test func doubleSpeedRunsOnTwiceAsFast() {
-    #expect(track(rate: 2).elapsed(at: reported + 10) == 50)
-}
-
-@Test func elapsedTimeStopsAtTheEndOfTheTrack() {
-    #expect(track(rate: 1).elapsed(at: reported + 600) == 240)
-}
-
-@Test func elapsedTimeNeverGoesBelowZero() {
-    #expect(track(rate: 1).elapsed(at: reported - 60) == 0)
-}
-
-@Test func aLiveStreamRunsOnWithoutEnd() {
-    #expect(track(rate: 1, duration: nil).elapsed(at: reported + 600) == 630)
+@Test(arguments: [
+    (0, 240, 0, 30), (0, 240, 90, 30),
+    (1, 240, 0, 30), (1, 240, 0.5, 30.5), (1, 240, 10, 40),
+    (2, 240, 10, 50),
+    (1, 240, 600, 240), (1, 240, -60, 0),
+    (1, nil, 600, 630),
+] as [(Double, TimeInterval?, TimeInterval, TimeInterval)])
+func elapsedTimeRunsOnAtTheRateWithinTheTrack(rate: Double, duration: TimeInterval?, after: TimeInterval, elapsed: TimeInterval) {
+    let state = track(rate: rate, duration: duration)
+    #expect(state.isPlaying == (rate != 0))
+    #expect(state.elapsed(at: reported + after) == elapsed)
 }
 
 @Test func aSeekMovesThePositionAndRunsOnFromThere() {
@@ -79,10 +61,9 @@ private func track(elapsed: TimeInterval = 30, rate: Double, duration: TimeInter
     #expect(state.playing(true, at: reported + 10) == state)
 }
 
-@Test func shuffleTurnsOnForSongsAndOffFromAny() {
-    #expect(ShuffleMode.off.next == .songs)
-    #expect(ShuffleMode.songs.next == .off)
-    #expect(ShuffleMode.albums.next == .off)
+@Test(arguments: [(.off, .songs), (.songs, .off), (.albums, .off)] as [(ShuffleMode, ShuffleMode)])
+func shuffleTurnsOnForSongsAndOffFromAny(mode: ShuffleMode, next: ShuffleMode) {
+    #expect(mode.next == next)
 }
 
 @Test func repeatGoesOffAllOneOff() {
@@ -91,11 +72,7 @@ private func track(elapsed: TimeInterval = 30, rate: Double, duration: TimeInter
     #expect(RepeatMode.one.next == .off)
 }
 
-@Test func positionsReadAsMinutesAndSeconds() {
-    #expect(PlaybackState.positionLabel(0) == "0:00")
-    #expect(PlaybackState.positionLabel(7.9) == "0:07")
-    #expect(PlaybackState.positionLabel(187) == "3:07")
-    #expect(PlaybackState.positionLabel(3599) == "59:59")
-    #expect(PlaybackState.positionLabel(3723) == "1:02:03")
-    #expect(PlaybackState.positionLabel(-5) == "0:00")
+@Test(arguments: [(0, "0:00"), (7.9, "0:07"), (187, "3:07"), (3599, "59:59"), (3723, "1:02:03"), (-5, "0:00")] as [(TimeInterval, String)])
+func positionsReadAsMinutesAndSeconds(seconds: TimeInterval, label: String) {
+    #expect(PlaybackState.positionLabel(seconds) == label)
 }
