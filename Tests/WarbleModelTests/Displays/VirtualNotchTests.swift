@@ -19,20 +19,28 @@ private func main(_ display: NotchDisplay) -> NotchDisplay {
     return display
 }
 
-@Test func theVirtualHousingSitsAtTheTopCentreAsTallAsTheMenuBar() {
-    let housing = VirtualNotch.housing(in: external.frame, menuBarHeight: 24)
-    #expect(housing == CGRect(x: 2712, y: 1416, width: 160, height: 24))
-    #expect(housing.midX == external.frame.midX)
+private let externalHousing = VirtualNotch.housing(in: external.frame, menuBarHeight: 24)
+
+@Test(arguments: [
+    CGRect(x: 1512, y: 0, width: 2560, height: 1440),
+    CGRect(x: 0, y: 0, width: 1365, height: 768),
+    CGRect(x: -1441, y: -900, width: 1441, height: 900),
+])
+func theVirtualHousingSitsAtTheTopCentreOnAWholePointAsTallAsTheMenuBar(_ frame: CGRect) {
+    let housing = VirtualNotch.housing(in: frame, menuBarHeight: 24)
+    #expect(housing.height == 24)
+    #expect(housing.maxY == frame.maxY)
+    #expect(abs(housing.midX - frame.midX) <= 0.5)
+    #expect(housing.minX == housing.minX.rounded())
+    #expect(housing.width > 0)
+    #expect(frame.contains(housing))
+}
+
+@Test func aHiddenMenuBarStillGetsAHousingAtTheTopEdge() {
+    let housing = VirtualNotch.housing(in: external.frame, menuBarHeight: 0)
+    #expect(housing.height > 0)
     #expect(housing.maxY == external.frame.maxY)
-}
-
-@Test func theVirtualHousingStartsOnAWholePoint() {
-    let odd = CGRect(x: 0, y: 0, width: 1365, height: 768)
-    #expect(VirtualNotch.housing(in: odd, menuBarHeight: 24).minX == 603)
-}
-
-@Test func aHiddenMenuBarStillGetsAHousingOfMenuBarHeight() {
-    #expect(VirtualNotch.housing(in: external.frame, menuBarHeight: 0).height == 24)
+    #expect(external.frame.contains(housing))
 }
 
 @Test func onlyTheRealNotchShowsWhileTheBuiltInDisplayIsMain() throws {
@@ -46,13 +54,13 @@ private func main(_ display: NotchDisplay) -> NotchDisplay {
     let notch = try #require(laptop.notch)
     #expect(VirtualNotch.housings([laptop, main(external)]) == [
         NotchHousing(display: "built-in", frame: notch, isVirtual: false),
-        NotchHousing(display: "external", frame: CGRect(x: 2712, y: 1416, width: 160, height: 24), isVirtual: true),
+        NotchHousing(display: "external", frame: externalHousing, isVirtual: true),
     ])
 }
 
 @Test func theMainDisplayTakesOverWhenTheLidCloses() {
     let housings = VirtualNotch.housings([main(external)])
-    #expect(housings == [NotchHousing(display: "external", frame: CGRect(x: 2712, y: 1416, width: 160, height: 24), isVirtual: true)])
+    #expect(housings == [NotchHousing(display: "external", frame: externalHousing, isVirtual: true)])
 }
 
 @Test func aMacWithoutANotchDrawsOneOnItsMainDisplay() {

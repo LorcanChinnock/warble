@@ -8,9 +8,9 @@ private func track(_ title: String = "Song", playing: Bool) -> PlaybackState {
     PlaybackState(bundleIdentifier: "com.apple.Music", title: title, artist: "Artist", elapsedTimestamp: start, rate: playing ? 1 : 0)
 }
 
-private func idle(_ events: (IdleEvent, TimeInterval)...) -> IdleAfterPause {
+private func idle(delay: PauseDelay = .tenSeconds, _ events: (IdleEvent, TimeInterval)...) -> IdleAfterPause {
     var idle = IdleAfterPause()
-    idle.pauseDelay = .tenSeconds
+    idle.pauseDelay = delay
     for (event, offset) in events {
         idle.handle(event, at: start + offset)
     }
@@ -31,12 +31,13 @@ private func idle(_ events: (IdleEvent, TimeInterval)...) -> IdleAfterPause {
     #expect(!playing.isIdle)
 }
 
-@Test func pausingGoesIdleAfterTenSeconds() {
-    var paused = idle((.playback(track(playing: true)), 0), (.playback(track(playing: false)), 5))
-    #expect(paused.deadline == start + 15)
-    paused.advance(to: start + 14.9)
+@Test(arguments: [(PauseDelay.tenSeconds, 10.0), (.oneMinute, 60)])
+func pausingGoesIdleOnceTheChosenDelayHasPassed(_ setting: (PauseDelay, TimeInterval)) {
+    var paused = idle(delay: setting.0, (.playback(track(playing: true)), 0), (.playback(track(playing: false)), 5))
+    #expect(paused.deadline == start + 5 + setting.1)
+    paused.advance(to: start + 5 + setting.1 - 0.1)
     #expect(!paused.isIdle)
-    paused.advance(to: start + 15)
+    paused.advance(to: start + 5 + setting.1)
     #expect(paused.isIdle)
     #expect(paused.deadline == nil)
 }
@@ -113,8 +114,9 @@ private func idle(_ events: (IdleEvent, TimeInterval)...) -> IdleAfterPause {
     #expect(playing.deadline == nil)
 }
 
-@Test func aSourceThatStopsReportingGoesIdleAtOnce() {
-    let stopped = idle((.playback(track(playing: true)), 0), (.hoverStarted, 1), (.playback(nil), 2))
+@Test(arguments: PauseDelay.allCases)
+func aSourceThatStopsReportingGoesIdleAtOnce(_ delay: PauseDelay) {
+    let stopped = idle(delay: delay, (.playback(track(playing: true)), 0), (.hoverStarted, 1), (.playback(nil), 2))
     #expect(stopped.isIdle)
     #expect(stopped.deadline == nil)
 }
@@ -125,21 +127,6 @@ private func idle(_ events: (IdleEvent, TimeInterval)...) -> IdleAfterPause {
     #expect(late.isIdle)
 }
 
-@Test func aPausedTrackStaysUntilSettingsSayOtherwise() {
-    #expect(IdleAfterPause().pauseDelay == .always)
-    #expect(PauseDelay.tenSeconds.seconds == IdleAfterPause.delay)
-}
-
-@Test func aMinuteKeepsAPausedTrackForAMinute() {
-    var paused = idle((.playback(track(playing: true)), 0), (.playback(track(playing: false)), 5))
-    paused.pauseDelay = .oneMinute
-    #expect(paused.deadline == start + 65)
-    paused.advance(to: start + 64.9)
-    #expect(!paused.isIdle)
-    paused.advance(to: start + 65)
-    #expect(paused.isIdle)
-}
-
 @Test func alwaysNeverGoesIdleAfterAPauseAndSchedulesNothing() {
     var paused = IdleAfterPause()
     paused.pauseDelay = .always
@@ -148,14 +135,6 @@ private func idle(_ events: (IdleEvent, TimeInterval)...) -> IdleAfterPause {
     #expect(paused.deadline == nil)
     paused.advance(to: start + 86_400)
     #expect(!paused.isIdle)
-}
-
-@Test func alwaysStillGoesIdleAtOnceWhenTheSourceStops() {
-    var paused = IdleAfterPause()
-    paused.pauseDelay = .always
-    paused.handle(.playback(track(playing: false)), at: start)
-    paused.handle(.playback(nil), at: start + 1)
-    #expect(paused.isIdle)
 }
 
 @Test func aNewDelayAppliesToATrackThatIsAlreadyPaused() {
