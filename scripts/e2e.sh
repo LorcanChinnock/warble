@@ -50,7 +50,11 @@ card() {
             const found = []
             for (const window of process.windows()) {
                 for (const element of window.entireContents()) {
-                    try { found.push(element.role() + "\t" + element.description()) } catch (error) {}
+                    let line = ""
+                    try { line = element.role() } catch (error) {}
+                    try { line += "\t" + (element.attributes.byName("AXIdentifier").value() || "") } catch (error) { line += "\t" }
+                    try { line += "\t" + (element.value() || "") } catch (error) { line += "\t" }
+                    found.push(line)
                 }
             }
             return found.join("\n")
@@ -58,11 +62,11 @@ card() {
 }
 
 card_shows() {
-    card | grep -qF -- "$1"
+    card | cut -f3 | grep -qxF -- "$1"
 }
 
 has_button() {
-    card | grep -qxF -- "AXButton"$'\t'"$1"
+    card | cut -f1,2 | grep -qxF -- "AXButton"$'\t'"$1"
 }
 
 press() {
@@ -72,14 +76,14 @@ press() {
             for (const window of process.windows()) {
                 for (const element of window.entireContents()) {
                     try {
-                        if (element.role() === "AXButton" && element.description() === argv[0]) {
+                        if (element.role() === "AXButton" && element.attributes.byName("AXIdentifier").value() === argv[0]) {
                             element.actions.byName("AXPress").perform()
                             return "pressed"
                         }
                     } catch (error) {}
                 }
             }
-            throw new Error("no button named " + argv[0])
+            throw new Error("no button showing " + argv[0])
         }' "$1" >/dev/null
 }
 
@@ -99,34 +103,31 @@ notch_expanded() {
     warbledev_log | grep -oE 'Notch (resting|expanded|hidden|empty)' | tail -1 | grep -qx 'Notch expanded'
 }
 
-shows_the_song_the_demo_plays() {
+open_the_notch_shows_the_demos_song() {
     wait_for 30 player_has title "Paper Lanterns" || { print -u2 "the demo isn't playing Paper Lanterns: $(now_playing title)"; return 1 }
-    wait_for 30 eval 'warbledev_log | grep -q "Playback shown"' || return 1
-    wait_for 10 card_shows "Now playing: Paper Lanterns by Juniper Hale"
-}
-
-open_the_notch_shows_the_controls() {
+    wait_for 30 eval 'warbledev_log | grep -q "Playback shown"' || { print -u2 "WarbleDev never showed playback"; return 1 }
     open_the_card || return 1
-    wait_for 10 notch_expanded || return 1
-    wait_for 10 has_button "Pause"
+    wait_for 10 notch_expanded || { print -u2 "the notch didn't open"; return 1 }
+    wait_for 10 card_shows "From Slow Weather" || { print -u2 "the card shows: $(card | cut -f3 | grep . | tr '\n' '|')"; return 1 }
+    has_button pause.fill
 }
 
 pause_pauses_the_player() {
-    press "Pause" || return 1
+    press pause.fill || return 1
     wait_for 10 player_has playing false || { print -u2 "the demo is still playing"; return 1 }
-    wait_for 10 has_button "Play"
+    wait_for 10 has_button play.fill
 }
 
 play_plays_it_again() {
-    press "Play" || return 1
+    press play.fill || return 1
     wait_for 10 player_has playing true || { print -u2 "the demo is still paused"; return 1 }
-    wait_for 10 has_button "Pause"
+    wait_for 10 has_button pause.fill
 }
 
 next_skips_to_the_next_song() {
-    press "Next track" || return 1
+    press forward.fill || return 1
     wait_for 10 player_has title "Low Tide Radio" || { print -u2 "the demo is on $(now_playing title)"; return 1 }
-    wait_for 10 card_shows "Now playing: Low Tide Radio by The Quiet Engines"
+    wait_for 10 card_shows "From Harbour Lights"
 }
 
 logged_no_errors() {
@@ -155,8 +156,7 @@ wait_for 20 pgrep -x WarbleDev >/dev/null || { print -u2 "error: WarbleDev didn'
 open "$demo" --args --track 1
 sleep 3
 
-journey "WarbleDev shows the song the demo player is playing" shows_the_song_the_demo_plays
-journey "Open the Notch shows the controls" open_the_notch_shows_the_controls
+journey "Open the Notch shows the song the demo player is playing" open_the_notch_shows_the_demos_song
 journey "Pause pauses the player" pause_pauses_the_player
 journey "Play plays it again" play_plays_it_again
 journey "Next track skips to the next song" next_skips_to_the_next_song
