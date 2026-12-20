@@ -12,19 +12,6 @@ private func intent(_ events: (HoverEvent, TimeInterval)...) -> HoverIntent {
     return intent
 }
 
-@Test func theNotchStartsRestingWithNothingDue() {
-    let intent = HoverIntent()
-    #expect(intent.state == .resting)
-    #expect(intent.deadline == nil)
-}
-
-@Test func aPointerCrossingTheNotchToAMenuBarItemNeverOpensIt() {
-    var crossing = intent((.pointerEntered, 0), (.pointerLeft, 0.05))
-    #expect(crossing.deadline == nil)
-    crossing.advance(to: entered + 5)
-    #expect(crossing.state == .resting)
-}
-
 @Test func stayingOnTheNotchExpandsAfter80Milliseconds() {
     var hovering = intent((.pointerEntered, 0))
     #expect(hovering.deadline == entered + 0.08)
@@ -36,7 +23,8 @@ private func intent(_ events: (HoverEvent, TimeInterval)...) -> HoverIntent {
 }
 
 @Test func aPointerThatLeavesJustBeforeTheDelayNeverOpensTheNotch() {
-    var crossing = intent((.pointerEntered, 0), (.pointerLeft, 0.05))
+    var crossing = intent((.pointerEntered, 0), (.pointerLeft, HoverIntent.expandDelay - 0.001))
+    #expect(crossing.state == .resting)
     #expect(crossing.deadline == nil)
     crossing.advance(to: entered + 5)
     #expect(crossing.state == .resting)
@@ -128,12 +116,9 @@ private func intent(_ events: (HoverEvent, TimeInterval)...) -> HoverIntent {
 @Test func aRightClickMenuOnARestingNotchKeepsItResting() {
     var resting = intent((.pointerEntered, 0), (.menuOpened, 0.05))
     #expect(resting.deadline == nil)
-    resting.advance(to: entered + 10)
+    resting.advance(to: entered + 2.9)
     #expect(resting.state == .resting)
-}
-
-@Test func aRestingNotchStaysRestingAfterItsMenuCloses() {
-    var resting = intent((.pointerEntered, 0), (.menuOpened, 0.05), (.menuClosed, 3))
+    resting.handle(.menuClosed, at: entered + 3)
     #expect(resting.deadline == nil)
     resting.advance(to: entered + 10)
     #expect(resting.state == .resting)
@@ -146,15 +131,10 @@ private func intent(_ events: (HoverEvent, TimeInterval)...) -> HoverIntent {
     #expect(back.state == .expanded)
 }
 
-@Test func withNothingPlayingTheNotchIsHiddenWhateverTheHover() {
-    #expect(NotchState(HoverIntent().state, isPlaying: false) == .hidden)
-    #expect(NotchState(intent((.pointerEntered, 0), (.pointerEntered, 0.2)).state, isPlaying: false) == .hidden)
-}
-
-@Test func playbackStoppingUnderAnOpenNotchClosesIt() {
-    let open = intent((.pointerEntered, 0), (.pointerEntered, 0.2))
-    #expect(NotchState(open.state, isPlaying: true) == .expanded)
-    #expect(NotchState(open.state, isPlaying: false) == .hidden)
+@Test(arguments: HoverState.allCases)
+func withNothingPlayingTheNotchIsHiddenWhateverTheHover(hover: HoverState) {
+    #expect(NotchState(hover, isPlaying: false) == .hidden)
+    #expect(NotchState(hover, isPlaying: true).rawValue == hover.rawValue)
 }
 
 @Test func aCardWithSomethingToReadStaysOpenAfterTheMenuClosesUntilItsTime() {

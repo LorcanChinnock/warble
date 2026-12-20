@@ -43,13 +43,12 @@ private func status(hasFeed: Bool = true, checking: Bool = false, pending: Strin
     #expect(status(result: .failed(.install), lastCheck: earlier) == .failed(.install))
 }
 
-@Test func onlyAFailureAfterTheDownloadIsAnInstallFailure() {
-    for code in [nil, 4, 1000, 1002, 2001] {
-        #expect(UpdateFailure(sparkleCode: code) == .unreachable)
-    }
-    for code in [2000, 3000, 3001, 3002, 4000, 4005] {
-        #expect(UpdateFailure(sparkleCode: code) == .install)
-    }
+@Test(arguments: [
+    (nil, .unreachable), (4, .unreachable), (1000, .unreachable), (1002, .unreachable), (2001, .unreachable),
+    (2000, .install), (3000, .install), (3001, .install), (3002, .install), (4000, .install), (4005, .install),
+] as [(Int?, UpdateFailure)])
+func onlyAFailureAfterTheDownloadIsAnInstallFailure(code: Int?, failure: UpdateFailure) {
+    #expect(UpdateFailure(sparkleCode: code) == failure)
 }
 
 @Test func aBuildThatHasNeverCheckedSaysNotChecked() {

@@ -19,10 +19,6 @@ private func priority(_ reports: (String, Bool?, TimeInterval)..., pinned: Strin
     return priority
 }
 
-@Test func nothingIsFollowedWithNoSources() {
-    #expect(SourcePriority().followed == nil)
-}
-
 @Test func theOnlySourceIsFollowedPlayingOrPaused() {
     #expect(priority((music, true, 0)).followed == music)
     #expect(priority((music, true, 0), (music, false, 5)).followed == music)

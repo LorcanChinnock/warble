@@ -25,7 +25,6 @@ private struct Run {
 
 @Test func aVirtualNotchIsThereOnlyWhenPlayingAtFirst() {
     var run = Run([external])
-    #expect(run.state.notches.virtualVisibility == .whenPlaying)
     #expect(run.state.notchState("external") == .hidden)
     run.send(.playbackReported(song))
     #expect(run.state.notchState("external") == .resting)
@@ -74,19 +73,12 @@ private struct Run {
     #expect(run.state.notchState("external") == .resting)
 }
 
-@Test func aRealNotchIgnoresTheChoice() {
-    for visibility in VirtualNotchVisibility.allCases {
-        var run = Run([builtIn], visibility)
-        #expect(run.state.notchState("built-in") == .empty)
-        run.send(.playbackReported(song))
-        #expect(run.state.notchState("built-in") == .resting)
-    }
-}
-
-@Test func anEmptyNotchIsTheHousingAndTakesHoverThere() {
-    let notch = external.frame
-    #expect(NotchLayout.frame(.empty, notch: notch) == notch)
-    #expect(NotchLayout.hoverArea(.empty, notch: notch) == notch)
+@Test(arguments: VirtualNotchVisibility.allCases)
+func aRealNotchIgnoresTheChoice(visibility: VirtualNotchVisibility) {
+    var run = Run([builtIn], visibility)
+    #expect(run.state.notchState("built-in") == .empty)
+    run.send(.playbackReported(song))
+    #expect(run.state.notchState("built-in") == .resting)
 }
 
 @Test func fullScreenHidesAnEmptyNotch() {

@@ -7,53 +7,58 @@ import Testing
 
 private let notch = CGRect(x: 856, y: 1205.5, width: 208, height: 37.5)
 
-@Test func nothingIsDrawnWhenHidden() {
+@Test func hiddenDrawsNothingAndEmptyDrawsJustTheHousing() {
     #expect(NotchLayout.frame(.hidden, notch: notch) == nil)
+    #expect(NotchLayout.frame(.empty, notch: notch) == notch)
 }
 
 @Test func restingWidensTheNotchEquallyOnBothSides() throws {
     let frame = try #require(NotchLayout.frame(.resting, notch: notch))
-    #expect(frame == CGRect(x: 818.5, y: 1205.5, width: 283, height: 37.5))
-    #expect(frame.midX == notch.midX)
+    #expect(frame.width > notch.width)
+    #expect(notch.minX - frame.minX == frame.maxX - notch.maxX)
     #expect(frame.minY == notch.minY)
     #expect(frame.maxY == notch.maxY)
 }
 
 @Test func expandedIsCentredOnTheNotchAndReachesFurtherDown() throws {
     let frame = try #require(NotchLayout.frame(.expanded, notch: notch))
-    #expect(frame == CGRect(x: 786, y: 1045.5, width: 348, height: 197.5))
     #expect(frame.midX == notch.midX)
     #expect(frame.maxY == notch.maxY)
+    #expect(frame.minY < notch.minY)
+    #expect(frame.contains(notch))
 }
 
 @Test func expandedWidensWithTheNotch() throws {
     let wide = CGRect(x: 840, y: 1205.5, width: 240, height: 37.5)
+    let narrow = try #require(NotchLayout.frame(.expanded, notch: notch))
     let expanded = try #require(NotchLayout.frame(.expanded, notch: wide))
-    #expect(expanded.width == 380)
+    #expect(expanded.width > narrow.width)
     #expect(expanded.midX == wide.midX)
+    #expect(expanded.contains(wide))
 }
 
-@Test func expandedContainsResting() throws {
+@Test(arguments: CardSize.allCases)
+func onlyTheHousingCountsAsOnTheNotchWhileResting(cardSize: CardSize) {
+    for state in NotchState.allCases {
+        let area = NotchLayout.hoverArea(state, notch: notch, cardSize: cardSize)
+        switch state {
+        case .hidden: #expect(area == nil)
+        case .empty, .resting: #expect(area == notch)
+        case .note, .recall, .expanded: #expect(area == NotchLayout.frame(state, notch: notch, cardSize: cardSize))
+        }
+    }
+}
+
+@Test(arguments: [NotchState.note, .recall])
+func theNoteAndThePlayAgainCardHangUnderTheHousingAsWideAsTheWings(state: NotchState) throws {
+    let card = try #require(NotchLayout.frame(state, notch: notch))
     let resting = try #require(NotchLayout.frame(.resting, notch: notch))
-    let expanded = try #require(NotchLayout.frame(.expanded, notch: notch))
-    #expect(expanded.contains(resting))
-}
-
-@Test func onlyTheHousingCountsAsOnTheNotchWhileResting() throws {
-    #expect(NotchLayout.hoverArea(.hidden, notch: notch) == nil)
-    #expect(NotchLayout.hoverArea(.resting, notch: notch) == notch)
-    #expect(NotchLayout.hoverArea(.expanded, notch: notch) == NotchLayout.frame(.expanded, notch: notch))
-}
-
-@Test func hoverStatesMapToTheShapesTheyDraw() {
-    #expect(NotchState(.resting) == .resting)
-    #expect(NotchState(.expanded) == .expanded)
-}
-
-@Test func aNotchOnlyDrawsWithSomethingPlaying() {
-    #expect(NotchState(.resting, isPlaying: true) == .resting)
-    #expect(NotchState(.expanded, isPlaying: true) == .expanded)
-    #expect(NotchState(.resting, isPlaying: false) == .hidden)
+    let expanded = try #require(NotchLayout.frame(.expanded, notch: notch, cardSize: .small))
+    #expect(card.maxY == notch.maxY)
+    #expect(card.minY < notch.minY)
+    #expect(card.minX == resting.minX)
+    #expect(card.maxX == resting.maxX)
+    #expect(card.height < expanded.height)
 }
 
 @Test(arguments: fifteenInchAir)
@@ -69,9 +74,9 @@ func eachWingHoldsItsContentWithTheSameMarginAllRound(_ scale: MeasuredScale) th
     let notch = try #require(MenuBar.notch(safeAreaTop: scale.safeAreaTop, leftArea: scale.leftArea, rightArea: scale.rightArea))
     let wing = NotchLayout.wing(notch: notch)
     let inset = NotchLayout.inset(notch: notch)
-    let content = wing - 2 * inset
-    #expect(content + 2 * inset == notch.height)
-    #expect(content > 0)
+    #expect(inset > 0)
+    #expect(wing - 2 * inset == notch.height - 2 * inset)
+    #expect(wing - 2 * inset > 0)
     let resting = try #require(NotchLayout.frame(.resting, notch: notch))
     #expect(notch.minX - resting.minX == wing)
     #expect(resting.maxX - notch.maxX == wing)
@@ -128,11 +133,6 @@ func theWindowCoversWholePointsAndStaysCentredOnTheHousing(_ scale: MeasuredScal
     }
 }
 
-@Test func theHoverAreaFollowsTheCardSize() {
-    #expect(NotchLayout.hoverArea(.expanded, notch: notch, cardSize: .large) == NotchLayout.frame(.expanded, notch: notch, cardSize: .large))
-    #expect(NotchLayout.hoverArea(.resting, notch: notch, cardSize: .large) == notch)
-}
-
 @Test func aPillIsRoundAndHasNoFlare() {
     let pill = CGRect(x: 600, y: 740, width: 126, height: 30)
     #expect(NotchLayout.cornerRadius(notch: pill, shape: .pill) == 15)
@@ -158,8 +158,9 @@ private let previewNotch = CGRect(x: 0, y: 0, width: 160, height: 24)
 
 @Test func thePreviewScaleFitsTheLargeCardAndItsMarginIntoTheStrip() throws {
     let scale = NotchLayout.previewScale(fitting: 150, notch: previewNotch, margin: 10)
+    let heights = try CardSize.allCases.map { try #require(NotchLayout.frame(.expanded, notch: previewNotch, cardSize: $0)).height }
     let large = try #require(NotchLayout.frame(.expanded, notch: previewNotch, cardSize: .large))
-    #expect(abs(large.height - 220.8) < 0.0001)
+    #expect(large.height == heights.max())
     #expect(abs(large.height * scale + 10 - 150) < 0.0001)
 }
 

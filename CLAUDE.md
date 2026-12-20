@@ -31,6 +31,7 @@ make test-linux                   # WarbleModel tests in Docker on Linux, as CI 
 make coverage                     # line coverage per file for WarbleModel and WarbleCore, lowest first (not a gate)
 make test-install                 # site/public/install.sh against a fake release (test-uninstall: uninstall.sh)
 make perf                         # PerfTests alone: the timed paths with budgets in docs/performance.md
+make e2e                          # scripts/e2e.sh: run WarbleDev with docs/demo and check it shows, pauses, plays and skips the song (macOS, needs Accessibility)
 make lint                         # scripts/lint.sh: bans patterns that caused bugs (see below); on macOS also scripts/strings.sh --check
 make strings                      # sync Resources/Localizable.xcstrings with the strings the build extracted
 make build                        # Debug build of the app, as Xcode's Build does
@@ -65,6 +66,14 @@ Three code targets in `Warble.xcodeproj`, plus `WarbleModelTests` and `WarbleCor
 - `Sources/Warble`: AppKit and SwiftUI that need a real session. `WarbleApp` is an empty `Settings` scene with an `AppDelegate` adaptor, and `StatusItem` is the menu bar icon and its AppKit menu; `Updater` wraps Sparkle. It draws the store's state, turns AppKit events into actions and carries out the effects that need AppKit, and decides nothing else.
 
 **If logic can be tested without a window, it goes in WarbleModel with a test, or in WarbleCore if it needs an Apple framework.** Tests are top-level `@Test func` with sentence-style names: `Tests/WarbleModelTests` (run on Linux) and `Tests/WarbleCoreTests` (macOS). The app target has no tests.
+
+A test earns its place by catching a bug a listener would see:
+- Assert behaviour and edge cases, never a constant, a default, an enum list or a design table read back from the code. A test that changes with every intended tweak catches nothing.
+- For layout, assert invariants (on screen, no overlap, mirrored, a margin from the edge) instead of exact numbers built from private insets.
+- Put the cases of one rule in one `@Test(arguments:)` table, not one `@Test` per case.
+- A test must be able to fail: no `||` that hides the check, no silent `return` when an OS feature is missing (use `.enabled(if:)` or an `.enabled { … }` probe), and no comparison that ignores the property in the test's name.
+- Test a piece of logic in one place. If two types need the same test, the logic belongs in one shared type.
+- Unit tests stay the main suite. `make e2e` covers only what they can't: that the real app, a real player and the adapter work together.
 
 Concurrency: UI and model types are `@MainActor`. Heavy work runs in `Task.detached`.
 

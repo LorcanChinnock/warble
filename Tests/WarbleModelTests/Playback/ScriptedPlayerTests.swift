@@ -36,17 +36,9 @@ private func state(_ player: ScriptedPlayer, title: String = "Song", playing: Bo
     #expect(state.elapsed(at: reported + 60) == 30)
 }
 
-@Test func aStoppedPlayerShowsNothing() {
-    #expect(PlaybackState(player: .music, report: [.text("stopped")], at: reported) == nil)
-}
-
-@Test func aReportWithoutATitleShowsNothing() {
-    #expect(PlaybackState(player: .music, report: report(title: ""), at: reported) == nil)
-}
-
-@Test func aReportOfAnotherShapeShowsNothing() {
-    #expect(PlaybackState(player: .music, report: [.text("playing"), .text("Song")], at: reported) == nil)
-    #expect(PlaybackState(player: .music, report: [], at: reported) == nil)
+@Test(arguments: [[.text("stopped")], report(title: ""), [.text("playing"), .text("Song")], []] as [[ScriptValue]])
+func aStoppedPlayerOrAReportWithoutATitleOrOfAnotherShapeShowsNothing(report: [ScriptValue]) {
+    #expect(PlaybackState(player: .music, report: report, at: reported) == nil)
 }
 
 @Test func aRadioStreamHasNoDuration() throws {
@@ -56,9 +48,11 @@ private func state(_ player: ScriptedPlayer, title: String = "Song", playing: Bo
     #expect(spotify.duration == nil)
 }
 
-@Test func aMissingOrEmptyArtistIsNil() throws {
-    #expect(PlaybackState(player: .music, report: report(artist: .missing), at: reported)?.artist == nil)
-    #expect(PlaybackState(player: .music, report: report(artist: .text("")), at: reported)?.artist == nil)
+@Test(arguments: [.missing, .text("")] as [ScriptValue])
+func aMissingOrEmptyArtistIsNil(artist: ScriptValue) throws {
+    let state = try #require(PlaybackState(player: .music, report: report(artist: artist), at: reported))
+    #expect(state.title == "Song")
+    #expect(state.artist == nil)
 }
 
 @Test func onlyAReportWithAURLHasArtworkToFetch() {
@@ -95,26 +89,25 @@ private func state(_ player: ScriptedPlayer, title: String = "Song", playing: Bo
     }
 }
 
-@Test func commandsUseEachPlayersOwnTerms() {
-    #expect(ScriptedPlayer.music.script(for: .previousTrack).contains("\n        previous track\n"))
-    #expect(ScriptedPlayer.music.script(for: .seek(to: 61.5)).contains("set player position to 61.5\n"))
-    #expect(ScriptedPlayer.music.script(for: .seek(to: -3)).contains("set player position to 0.0\n"))
-    #expect(ScriptedPlayer.music.script(for: .setRepeat(.all)).contains("set song repeat to all\n"))
-    #expect(ScriptedPlayer.music.script(for: .setShuffle(.albums)).contains("set shuffle mode to albums\n        set shuffle enabled to true\n"))
-    #expect(ScriptedPlayer.spotify.script(for: .setShuffle(.albums)).contains("set shuffling to true\n"))
-    #expect(ScriptedPlayer.spotify.script(for: .setRepeat(.all)).contains("set repeating to true\n"))
-    #expect(ScriptedPlayer.spotify.script(for: .setRepeat(.one)).contains("set repeating to false\n"))
-    #expect(ScriptedPlayer.spotify.script(for: .setRepeat(.off)).contains("set repeating to false\n"))
+@Test(arguments: [
+    (.music, .previousTrack, "\n        previous track\n"),
+    (.music, .seek(to: 61.5), "set player position to 61.5\n"),
+    (.music, .seek(to: -3), "set player position to 0.0\n"),
+    (.music, .setRepeat(.all), "set song repeat to all\n"),
+    (.music, .setShuffle(.albums), "set shuffle mode to albums\n        set shuffle enabled to true\n"),
+    (.spotify, .setShuffle(.albums), "set shuffling to true\n"),
+    (.spotify, .setRepeat(.all), "set repeating to true\n"),
+    (.spotify, .setRepeat(.one), "set repeating to false\n"),
+    (.spotify, .setRepeat(.off), "set repeating to false\n"),
+] as [(ScriptedPlayer, PlaybackCommand, String)])
+func commandsUseEachPlayersOwnTerms(player: ScriptedPlayer, command: PlaybackCommand, fragment: String) {
+    #expect(player.script(for: command).contains(fragment))
 }
 
 @Test func onlyMusicNeedsAScriptForArtwork() {
     #expect(ScriptedPlayer.music.artworkScript?.contains("raw data of artwork 1 of current track") == true)
     #expect(ScriptedPlayer.music.artworkScript?.contains("if (count of artworks of current track) is 0 then return missing value\n") == true)
     #expect(ScriptedPlayer.spotify.artworkScript == nil)
-}
-
-@Test func nothingIsShownUntilAPlayerReports() {
-    #expect(ScriptedNowPlaying().current == nil)
 }
 
 @Test func aPlayingPlayerComesBeforeAPausedOne() {
@@ -143,10 +136,4 @@ private func state(_ player: ScriptedPlayer, title: String = "Song", playing: Bo
     #expect(players.state(of: .spotify) == nil)
     players.update(.music, nil)
     #expect(players.current == nil)
-}
-
-@Test func spotifysRepeatButtonTurnsRepeatOnThenOff() {
-    let on = RepeatMode.off.next
-    #expect(ScriptedPlayer.spotify.script(for: .setRepeat(on)).contains("set repeating to true\n"))
-    #expect(ScriptedPlayer.spotify.script(for: .setRepeat(on.next)).contains("set repeating to false\n"))
 }
