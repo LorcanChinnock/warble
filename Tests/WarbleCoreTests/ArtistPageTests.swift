@@ -2,11 +2,14 @@ import Foundation
 import Testing
 @testable import WarbleCore
 
-@Test func onlyASpotifyTrackHasATrackID() {
-    #expect(ArtistPage.spotifyTrackID("spotify:track:4cOdK2wGLETKBW3PvgPWqT") == "4cOdK2wGLETKBW3PvgPWqT")
-    #expect(ArtistPage.spotifyTrackID("spotify:episode:4cOdK2wGLETKBW3PvgPWqT") == nil)
-    #expect(ArtistPage.spotifyTrackID("spotify:ad:4cOdK2wGLETKBW3PvgPWqT") == nil)
-    #expect(ArtistPage.spotifyTrackID("") == nil)
+@Test(arguments: [
+    ("spotify:track:4cOdK2wGLETKBW3PvgPWqT", "4cOdK2wGLETKBW3PvgPWqT"),
+    ("spotify:episode:4cOdK2wGLETKBW3PvgPWqT", nil),
+    ("spotify:ad:4cOdK2wGLETKBW3PvgPWqT", nil),
+    ("", nil),
+] as [(String, String?)])
+func onlyASpotifyTrackHasATrackID(uri: String, trackID: String?) {
+    #expect(ArtistPage.spotifyTrackID(uri) == trackID)
 }
 
 @Test func theFirstArtistOnASpotifyTrackPageOpensInSpotify() {
@@ -19,26 +22,26 @@ import Testing
     #expect(ArtistPage.spotifyArtist(inTrackPage: "<html></html>") == nil)
 }
 
-@Test func aYouTubeVideoIsLookedUpByItsID() {
+@Test(arguments: [
+    "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42s",
+    "https://music.youtube.com/watch?v=dQw4w9WgXcQ&list=RD",
+    "https://youtu.be/dQw4w9WgXcQ",
+])
+func aYouTubeVideoIsLookedUpByItsID(tab: String) throws {
     let expected = URL(string: "https://www.youtube.com/oembed?format=json&url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DdQw4w9WgXcQ")
-    for tab in [
-        "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42s",
-        "https://music.youtube.com/watch?v=dQw4w9WgXcQ&list=RD",
-        "https://youtu.be/dQw4w9WgXcQ",
-    ] {
-        #expect(ArtistPage.oEmbedURL(for: URL(string: tab)!) == expected, "\(tab)")
-    }
+    let url = try #require(URL(string: tab))
+    #expect(ArtistPage.oEmbedURL(for: url) == expected)
 }
 
-@Test func pagesThatAreNotYouTubeVideosAreNotLookedUp() {
-    for tab in [
-        "https://www.youtube.com/",
-        "https://www.youtube.com/@RickAstleyYT",
-        "https://soundcloud.com/artist/song",
-        "https://www.youtube.com/watch?v=a%26b",
-    ] {
-        #expect(ArtistPage.oEmbedURL(for: URL(string: tab)!) == nil, "\(tab)")
-    }
+@Test(arguments: [
+    "https://www.youtube.com/",
+    "https://www.youtube.com/@RickAstleyYT",
+    "https://soundcloud.com/artist/song",
+    "https://www.youtube.com/watch?v=a%26b",
+])
+func pagesThatAreNotYouTubeVideosAreNotLookedUp(tab: String) throws {
+    let url = try #require(URL(string: tab))
+    #expect(ArtistPage.oEmbedURL(for: url) == nil)
 }
 
 @Test func theChannelIsTheOEmbedAuthorOnYouTube() {

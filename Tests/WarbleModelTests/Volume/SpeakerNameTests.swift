@@ -1,15 +1,12 @@
 import Testing
 @testable import WarbleModel
 
-@Test func aSpeakerNameShortensFromItsEndOneCharacterAtATime() {
-    #expect(SpeakerName.shortenings(of: "Café") == ["Café", "Caf…", "Ca…", "C…"])
-}
-
-@Test func aShortenedSpeakerNameHasNoSpaceBeforeItsEllipsis() {
-    #expect(SpeakerName.shortenings(of: "A B") == ["A B", "A…"])
-}
-
-@Test func aNameTooShortToShortenStaysAsItIs() {
-    #expect(SpeakerName.shortenings(of: "A") == ["A"])
-    #expect(SpeakerName.shortenings(of: "") == [""])
+@Test(arguments: [
+    ("Café", ["Café", "Caf…", "Ca…", "C…"]),
+    ("A B", ["A B", "A…"]),
+    ("A", ["A"]),
+    ("", [""]),
+])
+func aSpeakerNameShortensFromItsEndWithNoSpaceBeforeItsEllipsis(name: String, shortenings: [String]) {
+    #expect(SpeakerName.shortenings(of: name) == shortenings)
 }

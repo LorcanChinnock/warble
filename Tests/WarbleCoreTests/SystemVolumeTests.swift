@@ -14,7 +14,7 @@ private final class FakeHardware: AudioHardware {
     var uint32s: [Key: UInt32] = [:]
     var settable: Set<Key> = []
     var handlers: [Key: [Int: @MainActor () -> Void]] = [:]
-    var failsToListen = false
+    var refusesToListen: Set<Key> = []
     private var nextID = 0
 
     var listenerCount: Int { handlers.values.reduce(0) { $0 + $1.count } }
@@ -29,8 +29,8 @@ private final class FakeHardware: AudioHardware {
     func set(_ object: AudioObjectID, _ property: AudioProperty, uint32: UInt32) { uint32s[Key(object: object, property: property)] = uint32 }
 
     func listen(to object: AudioObjectID, _ property: AudioProperty, _ handler: @escaping @MainActor () -> Void) -> (() -> Void)? {
-        guard !failsToListen else { return nil }
         let key = Key(object: object, property: property)
+        guard !refusesToListen.contains(key) else { return nil }
         nextID += 1
         let id = nextID
         handlers[key, default: [:]][id] = handler
@@ -232,12 +232,16 @@ func settingSilenceMutes(requested: Double) {
 }
 
 @MainActor
-@Test func listenersThatCannotBeAddedAreSkipped() {
+@Test func aListenerThatCannotBeAddedDoesntStopTheOthers() {
     let hardware = FakeHardware()
     hardware.addOutput(10)
-    hardware.failsToListen = true
+    hardware.refusesToListen = [.init(object: system, property: .defaultOutput), .init(object: 10, property: .mute)]
     let volume = SystemVolume(hardware: hardware)
-    volume.startListening {}
+    var changes = 0
+    volume.startListening { changes += 1 }
+    #expect(hardware.listenerCount == 1)
+    hardware.fire(10, .volume)
+    #expect(changes == 1)
     volume.stopListening()
     #expect(hardware.listenerCount == 0)
 }

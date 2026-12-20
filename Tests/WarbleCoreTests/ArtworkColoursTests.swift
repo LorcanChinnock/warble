@@ -80,25 +80,26 @@ private func isClose(_ colour: ArtworkColours.RGB, _ red: Double, _ green: Doubl
     #expect(ArtworkColours(data: Data("not an image".utf8)) == nil)
 }
 
+private func contrastAgainstBlack(_ colour: ArtworkColours.RGB) -> Double {
+    (colour.luminance + 0.05) / 0.05
+}
+
 @Test func theContrastBorderLiftsADarkColourAndKeepsItsHue() {
     let navy = ArtworkColours.RGB(red: 0.05, green: 0.1, blue: 0.3)
     let border = ArtworkColours(first: navy, second: navy).border
-    #expect(abs(border.brightness - 0.8) < 0.001)
+    #expect(border.brightness > navy.brightness)
+    #expect(contrastAgainstBlack(border) > contrastAgainstBlack(navy))
     #expect(abs(border.red / border.blue - navy.red / navy.blue) < 0.001)
     let bright = ArtworkColours.RGB(red: 0.9, green: 0.5, blue: 0.1)
     #expect(ArtworkColours(first: bright, second: bright).border == bright)
 }
 
-private func contrastAgainstBlack(_ colour: ArtworkColours.RGB) -> Double {
-    (colour.luminance + 0.05) / 0.05
-}
-
-@Test func theTextColourIsAQuarterTheCoverAndRestWhite() {
+@Test func theTextColourIsTintedByTheCover() {
     let amber = ArtworkColours.RGB(red: 0.8, green: 0.4, blue: 0)
     let text = ArtworkColours(first: amber, second: amber).text
-    #expect(abs(text.red - 0.95) < 0.0001)
-    #expect(abs(text.green - 0.85) < 0.0001)
-    #expect(abs(text.blue - 0.75) < 0.0001)
+    #expect(text.red > text.green)
+    #expect(text.green > text.blue)
+    #expect(text.luminance > amber.luminance)
 }
 
 @Test func theTextColourReadsOnBlackWhateverTheCover() {

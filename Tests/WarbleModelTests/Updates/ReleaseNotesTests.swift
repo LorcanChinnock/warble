@@ -49,10 +49,13 @@ private let embedded = """
     #expect(notes.versions[1].groups[1].items == ["Bump Sparkle"])
 }
 
-@Test func releaseNotesKeepOnlyVersionsNewerThanTheInstalledOne() {
-    let notes = ReleaseNotes(embedded, format: .markdown)
-    #expect(notes.since("0.1.0-beta.23").versions.map(\.version) == ["0.2.0"])
-    #expect(notes.since("v0.1.0-beta.22").versions.map(\.version) == ["0.2.0", "0.1.0-beta.23"])
+@Test(arguments: [
+    ("0.1.0-beta.23", ["0.2.0"]),
+    ("v0.1.0-beta.22", ["0.2.0", "0.1.0-beta.23"]),
+    ("0.1.0-beta.3", ["0.2.0", "0.1.0-beta.23", "0.1.0-beta.22"]),
+])
+func releaseNotesKeepOnlyVersionsNewerThanTheInstalledOne(installed: String, shown: [String]) {
+    #expect(ReleaseNotes(embedded, format: .markdown).since(installed).versions.map(\.version) == shown)
 }
 
 @Test func releaseNotesReadAWrittenSummaryAsItsOwnGroup() {
@@ -77,11 +80,6 @@ private let embedded = """
     ])
 }
 
-@Test func releaseNotesKeepEveryVersionWhenTheInstalledOneIsOlderThanAll() {
-    let notes = ReleaseNotes(embedded, format: .markdown)
-    #expect(notes.since("0.1.0-beta.3").versions.count == 3)
-}
-
 @Test func releaseNotesWithoutHeadingsAreOneUntitledGroup() {
     let notes = ReleaseNotes("Some words first.\n- one\n-\n• two", format: .plainText)
     #expect(notes.versions == [ReleaseNotes.Version(version: nil, groups: [ReleaseNotes.Group(kind: .untitled, items: ["One", "Two"])])])
@@ -98,14 +96,19 @@ private let embedded = """
     #expect(notes.versions.first?.groups.first?.items == ["Hides emails & names", "Shows &lt;tags&gt;"])
 }
 
-@Test func releaseNotesFormatFromSparkleAndFromAFile() {
-    #expect(ReleaseNotes.format(sparkle: "markdown") == .markdown)
-    #expect(ReleaseNotes.format(sparkle: "plain-text") == .plainText)
-    #expect(ReleaseNotes.format(sparkle: nil) == .html)
-    #expect(ReleaseNotes.format(mimeType: "text/markdown", pathExtension: nil) == .markdown)
-    #expect(ReleaseNotes.format(mimeType: nil, pathExtension: "md") == .markdown)
-    #expect(ReleaseNotes.format(mimeType: "text/plain", pathExtension: "html") == .plainText)
-    #expect(ReleaseNotes.format(mimeType: "text/html", pathExtension: "html") == .html)
+@Test(arguments: [("markdown", .markdown), ("plain-text", .plainText), (nil, .html)] as [(String?, ReleaseNotes.Format)])
+func releaseNotesFormatFromSparkle(sparkle: String?, format: ReleaseNotes.Format) {
+    #expect(ReleaseNotes.format(sparkle: sparkle) == format)
+}
+
+@Test(arguments: [
+    ("text/markdown", nil, .markdown),
+    (nil, "md", .markdown),
+    ("text/plain", "html", .plainText),
+    ("text/html", "html", .html),
+] as [(String?, String?, ReleaseNotes.Format)])
+func releaseNotesFormatFromAFilePrefersItsType(mimeType: String?, pathExtension: String?, format: ReleaseNotes.Format) {
+    #expect(ReleaseNotes.format(mimeType: mimeType, pathExtension: pathExtension) == format)
 }
 
 @Test func releaseNotesCountTheLinesTheWindowLists() {
