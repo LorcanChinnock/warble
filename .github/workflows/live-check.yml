@@ -13,6 +13,7 @@ on:
     paths:
       - .github/workflows/live-check.yml
       - scripts/live-check.sh
+      - scripts/e2e.sh
 
 permissions:
   contents: read
@@ -30,6 +31,9 @@ jobs:
         run: scripts/live-check.sh /Applications
         env:
           EXPECTED_VERSION: ${{ inputs.version }}
-      - name: Open the installed app
-        timeout-minutes: 2
-        run: scripts/smoke-test.sh /Applications/Warble.app
+      - name: Use the installed app
+        timeout-minutes: 8
+        run: |
+          scripts/ci-allow-ui-automation.sh
+          defaults write dev.lorcan.Warble SUHasLaunchedBefore -bool true
+          make e2e APP=/Applications/Warble.app
