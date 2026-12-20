@@ -144,26 +144,24 @@ extension PlaybackState {
 
 public struct ScriptedNowPlaying: Equatable, Sendable {
     private var states: [ScriptedPlayer: PlaybackState] = [:]
-    private var order: [ScriptedPlayer] = []
+    private var priority = SourcePriority()
 
     public init() {}
 
     public var current: PlaybackState? {
-        let players = order.reversed()
-        let shown = players.first { states[$0]?.isPlaying == true } ?? players.first
-        return shown.flatMap { states[$0] }
+        priority.followed.flatMap(ScriptedPlayer.init(rawValue:)).flatMap { states[$0] }
     }
 
     public func state(of player: ScriptedPlayer) -> PlaybackState? {
         states[player]
     }
 
-    public mutating func update(_ player: ScriptedPlayer, _ state: PlaybackState?) {
-        guard states[player] != state else { return }
-        order.removeAll { $0 == player }
+    public mutating func update(_ player: ScriptedPlayer, _ state: PlaybackState?, at date: Date) {
         states[player] = state
-        if state != nil {
-            order.append(player)
+        if let state {
+            priority.update(player.bundleIdentifier, isPlaying: state.isPlaying, at: date)
+        } else {
+            priority.remove(player.bundleIdentifier)
         }
     }
 }

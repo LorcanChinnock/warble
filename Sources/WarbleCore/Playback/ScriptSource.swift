@@ -98,7 +98,7 @@ public final class ScriptSource: NowPlayingSource {
     }
 
     private func update(_ player: ScriptedPlayer, _ state: PlaybackState?) {
-        players.update(player, state)
+        players.update(player, state, at: .now)
         if state == nil {
             artwork[player] = nil
         }
