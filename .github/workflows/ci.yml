@@ -57,7 +57,7 @@ jobs:
       - name: Test
         run: swift test
 
-  macos:
+  checks:
     needs: changes
     if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.app == 'true') }}
     runs-on: macos-26
@@ -209,3 +209,25 @@ jobs:
             done
             echo "The adapter in $zip works."
           done
+
+  macos:
+    needs: [checks, adapter, adapter-macos-15]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the macOS jobs
+        env:
+          CHECKS: ${{ needs.checks.result }}
+          ADAPTER: ${{ needs.adapter.result }}
+          ADAPTER_MACOS_15: ${{ needs.adapter-macos-15.result }}
+        run: |
+          failed=0
+          for job in "checks=$CHECKS" "adapter=$ADAPTER" "adapter-macos-15=$ADAPTER_MACOS_15"; do
+            echo "$job"
+            case "${job#*=}" in
+              success|skipped) ;;
+              *) echo "::error::${job%%=*} ended as ${job#*=}, not success. Re-run it if it was abandoned or cancelled while queued."; failed=1 ;;
+            esac
+          done
+          exit "$failed"
