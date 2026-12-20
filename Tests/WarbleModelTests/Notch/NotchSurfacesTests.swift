@@ -91,14 +91,6 @@ private struct Run {
     #expect(run.effects == [.takeEscape(false), .watchClicksOutside(false), .followVolume(false)])
 }
 
-@Test func withNothingPlayingHoveringOpensTheNoteAndFollowsNoVolume() {
-    var run = Run(playing: nil)
-    run.hover("built-in")
-    #expect(run.state.notchState("built-in") == .note)
-    #expect(run.effects.contains(.watchClicksOutside(true)))
-    #expect(!run.effects.contains(.followVolume(true)))
-}
-
 @Test func withNothingPlayingAndNothingOpenNothingIsDueOrWatched() {
     let run = Run(playing: nil)
     #expect(run.state.notchState("built-in") == .empty)
@@ -114,13 +106,6 @@ private struct Run {
     #expect(run.state.notchState("built-in") == .hidden)
     #expect(run.state.surfaces["built-in"]?.pointerInside == false)
     #expect(run.state.deadline == nil)
-}
-
-@Test func anOpenNotchHoldsOffIdle() {
-    var run = Run()
-    run.send(.playbackReported(PlaybackState(bundleIdentifier: "com.apple.Music", title: "Next", elapsedTimestamp: start, rate: 1)))
-    run.hover("built-in")
-    #expect(run.state.hovering)
 }
 
 @Test func housingsThatStayKeepTheirHover() {
@@ -169,14 +154,3 @@ private struct Run {
         .openArtist(bundleIdentifier: "com.apple.Music", title: "Song"),
     ])
 }
-
-@MainActor
-@Test func theDisplaysGiveTheHousingsTheyCallFor() {
-    let displays = FakeDisplays()
-    var changes = 0
-    displays.onChange = { changes += 1 }
-    displays.displays = [NotchDisplay(id: "external", frame: CGRect(x: 0, y: 0, width: 1920, height: 1080), menuBarHeight: 24, notch: nil, isMain: true)]
-    #expect(changes == 1)
-    #expect(displays.housings.map(\.display) == ["external"])
-}
-

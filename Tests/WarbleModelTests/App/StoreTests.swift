@@ -4,6 +4,7 @@ import Testing
 
 private let start = Date(timeIntervalSinceReferenceDate: 800_000_000)
 private let paused = PlaybackState(bundleIdentifier: "com.apple.Music", title: "Song", elapsedTimestamp: start, rate: 0)
+private let playing = PlaybackState(bundleIdentifier: "com.apple.Music", title: "Song", elapsedTimestamp: start, rate: 1)
 
 @MainActor
 private func store() -> (Store, FakeClock, FakeScheduler) {
@@ -20,6 +21,7 @@ private func store() -> (Store, FakeClock, FakeScheduler) {
     store.dispatch(.dismiss(except: nil))
     #expect(scheduler.armed == 0)
     #expect(scheduler.deadline == nil)
+    #expect(!store.state.showsPlayback)
 }
 
 @MainActor
@@ -38,21 +40,26 @@ private func store() -> (Store, FakeClock, FakeScheduler) {
 @MainActor
 @Test func theStoreCancelsItsTimerWhenNothingIsDue() {
     let (store, clock, scheduler) = store()
-    store.dispatch(.housingsChanged([NotchHousing(display: "built-in", frame: .zero, isVirtual: false)]))
     store.dispatch(.playbackReported(paused))
-    store.dispatch(.pointer(display: "built-in", inside: true))
-    clock.now = start + HoverIntent.expandDelay
-    scheduler.run()
+    #expect(scheduler.deadline != nil)
+    clock.now = start + 2
+    store.dispatch(.playbackReported(playing))
     #expect(scheduler.deadline == nil)
+    #expect(store.state.showsPlayback)
 }
 
 @MainActor
 @Test func everyActionReportsTheStateBeforeAndAfter() {
     let (store, _, _) = store()
     var changes: [(AppState, AppState)] = []
+    var performed: [AppEffect] = []
     store.onChange = { old, new, _ in changes.append((old, new)) }
+    store.perform = { performed.append($0) }
     store.dispatch(.playbackReported(paused))
     #expect(changes.count == 1)
     #expect(changes[0].0.playback == nil)
     #expect(changes[0].1.playback == paused)
+    store.dispatch(.openApp)
+    #expect(changes.count == 2)
+    #expect(performed == [.openApp(bundleIdentifier: "com.apple.Music", title: "Song")])
 }

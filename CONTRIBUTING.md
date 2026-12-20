@@ -36,6 +36,7 @@ Only one WarbleDev runs at a time. Xcode's Run and `make run` both go through `s
 | `make test-linux` | Run the `WarbleModel` tests on Linux in Docker, as CI does |
 | `make coverage` | Print line coverage per file for `WarbleModel` and `WarbleCore` ([docs/coverage.md](docs/coverage.md)) |
 | `make perf` | Time the paths with a performance budget ([docs/performance.md](docs/performance.md)) |
+| `make e2e` | Run WarbleDev with the demo player and check that it shows, pauses, plays and skips the song (`scripts/e2e.sh`). Needs Accessibility for your terminal |
 | `make lint` | Check for code patterns that have caused bugs (`scripts/lint.sh`) and, on a Mac, that the string catalog is up to date |
 | `make strings` | Add new strings to `Resources/Localizable.xcstrings` and drop unused ones |
 | `make bundle` | Archive a universal Release `build/WarbleDev.app`, as Product › Archive does, and keep the archive with its dSYMs |

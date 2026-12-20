@@ -19,22 +19,28 @@ private let speakers = AudioOutput(id: 1, name: "MacBook Air Speakers", transpor
     #expect(AudioOutput.choices([airPods, display, speakers]).map(\.id) == [1, 6, 5])
 }
 
-@Test func transportCodesAreReadFromCoreAudiosFourCharacterCodes() {
-    #expect(AudioOutput.Transport(code: 0x626C_746E) == .builtIn)
-    #expect(AudioOutput.Transport(code: 0x626C_7565) == .bluetooth)
-    #expect(AudioOutput.Transport(code: 0x7573_6220) == .usb)
-    #expect(AudioOutput.Transport(code: 0x6169_7270) == .airPlay)
-    #expect(AudioOutput.Transport(code: 0) == .other)
+@Test(arguments: [
+    (UInt32(0x626C_746E), AudioOutput.Transport.builtIn),
+    (0x626C_7565, .bluetooth),
+    (0x7573_6220, .usb),
+    (0x6169_7270, .airPlay),
+    (0, .other),
+])
+func transportCodesAreReadFromCoreAudiosFourCharacterCodes(code: UInt32, transport: AudioOutput.Transport) {
+    #expect(AudioOutput.Transport(code: code) == transport)
 }
 
-@Test func eachOutputHasTheSymbolControlCentreShows() {
-    #expect(speakers.symbol == "laptopcomputer")
-    #expect(AudioOutput(id: 1, name: "iMac Speakers", transport: .builtIn).symbol == "desktopcomputer")
-    #expect(AudioOutput(id: 1, name: "External Headphones", transport: .builtIn, isHeadphoneJack: true).symbol == "headphones")
-    #expect(AudioOutput(id: 1, name: "Lorcan's AirPods Pro", transport: .bluetooth).symbol == "airpods.pro")
-    #expect(AudioOutput(id: 1, name: "AirPods Max", transport: .bluetooth).symbol == "airpods.max")
-    #expect(AudioOutput(id: 1, name: "AirPods", transport: .bluetooth).symbol == "airpods")
-    #expect(AudioOutput(id: 1, name: "WH-1000XM5", transport: .bluetooth).symbol == "headphones")
-    #expect(AudioOutput(id: 1, name: "LG HDR 4K", transport: .hdmi).symbol == "display")
-    #expect(AudioOutput(id: 1, name: "Scarlett 2i2", transport: .usb).symbol == "hifispeaker")
+@Test(arguments: [
+    (speakers, "laptopcomputer"),
+    (AudioOutput(id: 1, name: "iMac Speakers", transport: .builtIn), "desktopcomputer"),
+    (AudioOutput(id: 1, name: "External Headphones", transport: .builtIn, isHeadphoneJack: true), "headphones"),
+    (AudioOutput(id: 1, name: "Lorcan's AirPods Pro", transport: .bluetooth), "airpods.pro"),
+    (AudioOutput(id: 1, name: "AirPods Max", transport: .bluetooth), "airpods.max"),
+    (AudioOutput(id: 1, name: "AirPods", transport: .bluetooth), "airpods"),
+    (AudioOutput(id: 1, name: "WH-1000XM5", transport: .bluetooth), "headphones"),
+    (AudioOutput(id: 1, name: "LG HDR 4K", transport: .hdmi), "display"),
+    (AudioOutput(id: 1, name: "Scarlett 2i2", transport: .usb), "hifispeaker"),
+])
+func eachOutputHasTheSymbolControlCentreShows(output: AudioOutput, symbol: String) {
+    #expect(output.symbol == symbol)
 }

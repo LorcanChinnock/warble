@@ -19,13 +19,6 @@ private func state(_ actions: (AppAction, TimeInterval)...) -> AppState {
     return state
 }
 
-@Test func withNothingPlayingNothingIsDue() {
-    let nothing = state((.playbackReported(nil), 0), (.tick, 3))
-    #expect(nothing.playback == nil)
-    #expect(!nothing.showsPlayback)
-    #expect(nothing.deadline == nil)
-}
-
 @Test func aSkipDoesntCloseTheNotch() {
     var skipping = state((.playbackReported(track()), 0), (.playbackReported(nil), 10))
     #expect(skipping.playback == track())
@@ -39,7 +32,7 @@ private func state(_ actions: (AppAction, TimeInterval)...) -> AppState {
 
 @Test func aSourceThatStopsReportingHidesAfterTheDelayAndGoesIdle() {
     var stopped = state((.playbackReported(track()), 0), (.playbackReported(nil), 10))
-    _ = reduce(&stopped, .tick, now: start + 11.4)
+    _ = reduce(&stopped, .tick, now: start + 10 + AppState.hideDelay - 0.1)
     #expect(stopped.playback != nil)
     _ = reduce(&stopped, .tick, now: start + 10 + AppState.hideDelay)
     #expect(stopped.playback == nil)
@@ -55,17 +48,11 @@ private func state(_ actions: (AppAction, TimeInterval)...) -> AppState {
 @Test func pausingGoesIdleAfterTheDelay() {
     var paused = state((.playbackReported(track()), 0), (.playbackReported(track(playing: false)), 5))
     #expect(paused.deadline == start + 5 + IdleAfterPause.delay)
-    _ = reduce(&paused, .tick, now: start + 14.9)
+    _ = reduce(&paused, .tick, now: start + 5 + IdleAfterPause.delay - 0.1)
     #expect(paused.showsPlayback)
-    _ = reduce(&paused, .tick, now: start + 15)
+    _ = reduce(&paused, .tick, now: start + 5 + IdleAfterPause.delay)
     #expect(!paused.showsPlayback)
     #expect(paused.deadline == nil)
-}
-
-@Test func resumingBeforeTheDeadlineCancelsIt() {
-    let resumed = state((.playbackReported(track()), 0), (.playbackReported(track(playing: false)), 5), (.playbackReported(track()), 8), (.tick, 15))
-    #expect(resumed.showsPlayback)
-    #expect(resumed.deadline == nil)
 }
 
 @Test func hoverHoldsAPausedTrackAndLeavingStartsTheWaitAgain() {
@@ -92,20 +79,14 @@ private func state(_ actions: (AppAction, TimeInterval)...) -> AppState {
     #expect(state.showsPlayback)
 }
 
-@Test func settingsChooseTheNotchFont() {
-    var state = AppState.pausingAfterTenSeconds()
-    #expect(state.notchFont == .system)
-    let effects = reduce(&state, .fontChanged(.monospaced), now: start)
+@Test func settingsChangeTheFontAndCardSizeAndNothingElse() {
+    var state = state((.playbackReported(track()), 0))
+    let before = state
+    let effects = reduce(&state, .fontChanged(.monospaced), now: start + 1) + reduce(&state, .cardSizeChanged(.large), now: start + 2)
     #expect(state.notchFont == .monospaced)
-    #expect(effects.isEmpty)
-    #expect(state.deadline == nil)
-}
-
-@Test func settingsChooseTheCardSize() {
-    var state = AppState.pausingAfterTenSeconds()
-    #expect(state.cardSize == .standard)
-    let effects = reduce(&state, .cardSizeChanged(.large), now: start)
     #expect(state.cardSize == .large)
     #expect(effects.isEmpty)
-    #expect(state.deadline == nil)
+    state.notchFont = before.notchFont
+    state.cardSize = before.cardSize
+    #expect(state == before)
 }

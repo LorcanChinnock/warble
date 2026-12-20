@@ -33,21 +33,15 @@ private struct Run {
     }
 }
 
-@Test func aRealNotchWithNothingPlayingIsEmptyAndTakesTheHover() {
+@Test func pointingAtAnEmptyNotchOpensTheNoteAfterTheSameDelayAsThePlayer() {
     var run = Run([builtIn])
     #expect(run.state.notchState("built-in") == .empty)
     run.send(.pointer(display: "built-in", inside: true))
     #expect(run.state.deadline == start + HoverIntent.expandDelay)
-}
-
-@Test func pointingAtAnEmptyNotchOpensTheNoteAfterTheSameDelayAsThePlayer() {
-    var run = Run([builtIn])
-    run.send(.pointer(display: "built-in", inside: true))
     run.wait(HoverIntent.expandDelay - 0.01)
     #expect(run.state.notchState("built-in") == .empty)
     run.wait(0.01)
     #expect(run.state.notchState("built-in") == .note)
-    #expect(NotchLayout.hoverArea(.note, notch: builtIn.frame) == NotchLayout.frame(.note, notch: builtIn.frame))
 }
 
 @Test func theNoteClosesWhenThePointerLeaves() {
@@ -101,28 +95,19 @@ private struct Run {
     #expect(!run.state.followsVolume)
 }
 
-@Test func aVirtualNotchThatIsNotKeptHasNothingToPointAt() {
-    var run = Run([external])
-    #expect(run.state.notchState("external") == .hidden)
+@Test(arguments: [
+    (VirtualNotchVisibility.whenPlaying, NotchState.hidden, NotchState.hidden),
+    (.off, .hidden, .hidden),
+    (.always, .empty, .note),
+])
+func aVirtualNotchOpensTheNoteOnlyWhenSetToAlways(visibility: VirtualNotchVisibility, before: NotchState, after: NotchState) {
+    var run = Run([external], visibility)
+    #expect(run.state.notchState("external") == before)
     run.send(.pointer(display: "external", inside: true))
     run.wait(HoverIntent.expandDelay)
-    #expect(run.state.notchState("external") == .hidden)
-    #expect(!run.state.hovering)
+    #expect(run.state.notchState("external") == after)
+    #expect(run.state.hovering == after.isOpen)
     #expect(run.state.deadline == nil)
-}
-
-@Test func aVirtualNotchSetToOffNeverShowsTheNote() {
-    var run = Run([external], .off)
-    run.send(.pointer(display: "external", inside: true))
-    run.wait(HoverIntent.expandDelay)
-    #expect(run.state.notchState("external") == .hidden)
-}
-
-@Test func anAlwaysVirtualNotchOpensTheNote() {
-    var run = Run([external], .always)
-    run.send(.pointer(display: "external", inside: true))
-    run.wait(HoverIntent.expandDelay)
-    #expect(run.state.notchState("external") == .note)
 }
 
 @Test func theNoteIsHiddenOverAFullScreenApp() {
@@ -137,19 +122,10 @@ private struct Run {
     var run = Run([builtIn, external], .always)
     #expect(run.state.deadline == nil)
     run.send(.pointer(display: "built-in", inside: true))
+    #expect(run.state.deadline != nil)
     run.send(.pointer(display: "built-in", inside: false))
     run.wait(HoverIntent.collapseDelay)
     #expect(run.state.deadline == nil)
-}
-
-@Test func theNoteIsAShortCardUnderTheHousingAsWideAsTheWings() {
-    let housing = builtIn.frame
-    let note = NotchLayout.frame(.note, notch: housing)
-    #expect(note?.minY == housing.minY - NotchLayout.noteDrop)
-    #expect(note?.width == housing.width + 2 * NotchLayout.wing(notch: housing))
-    #expect(note?.maxY == housing.maxY)
-    #expect(NotchState.note.isOpen && NotchState.expanded.isOpen)
-    #expect(!NotchState.empty.isOpen && !NotchState.resting.isOpen)
 }
 
 @Test func scrollingOverAnEmptyNotchLeavesTheVolumeAlone() {

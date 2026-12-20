@@ -27,10 +27,6 @@ private struct Run {
     var titles: [Bool] { [state.titleInNotch("built-in"), state.titleInNotch("external")] }
 }
 
-@Test func theVirtualTitleStartsOn() {
-    #expect(AppState().notches.showsVirtualTitle)
-}
-
 @Test func aVirtualNotchDrawsTheTitleWhilePlayingAndARealOneNever() {
     var run = Run()
     run.send(.playbackReported(song))

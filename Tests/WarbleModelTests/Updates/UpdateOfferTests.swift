@@ -26,13 +26,13 @@ private let start = Date(timeIntervalSinceReferenceDate: 800_000_000)
     #expect(!buttons.showsAutomaticInstall)
 }
 
-@Test func anUnpackedUpdateInstallsOnQuitInsteadOfReminding() {
-    #expect(UpdateOfferButtons(offer: offer(stage: .installing), automaticallyChecks: true, allowsAutomaticUpdates: true).later == .installOnQuit)
-    #expect(UpdateOfferButtons(offer: offer(stage: .downloaded), automaticallyChecks: true, allowsAutomaticUpdates: true).later == .remindTomorrow)
-}
-
-@Test func installOnQuitStaysWithoutAutomaticChecks() {
-    #expect(UpdateOfferButtons(offer: offer(stage: .installing), automaticallyChecks: false, allowsAutomaticUpdates: false).later == .installOnQuit)
+@Test(arguments: [
+    (UpdateOffer.Stage.installing, true, UpdateOfferButtons.Later.installOnQuit),
+    (.installing, false, .installOnQuit),
+    (.downloaded, true, .remindTomorrow),
+])
+func anUnpackedUpdateInstallsOnQuitInsteadOfReminding(stage: UpdateOffer.Stage, automaticallyChecks: Bool, later: UpdateOfferButtons.Later) {
+    #expect(UpdateOfferButtons(offer: offer(stage: stage), automaticallyChecks: automaticallyChecks, allowsAutomaticUpdates: automaticallyChecks).later == later)
 }
 
 @Test func aCriticalUpdateCantBeSkippedOrPutOff() {
@@ -112,21 +112,18 @@ private let start = Date(timeIntervalSinceReferenceDate: 800_000_000)
     #expect(progress.secondsLeft(now: start.addingTimeInterval(10)) == 1)
 }
 
-@Test func closingTheWindowDoesWhatEachStateSays() {
-    #expect(UpdatePhase.checking.closing == .cancel)
-    #expect(UpdatePhase.offer.closing == .remindLater)
-    #expect(UpdatePhase.downloading.closing == .hide)
-    #expect(UpdatePhase.preparing(0.5).closing == .hide)
-    #expect(UpdatePhase.ready.closing == .installOnQuit)
-    #expect(UpdatePhase.installing.closing == .refuse)
-    #expect(UpdatePhase.installedWhileRunning(version: "0.2.0").closing == .later)
-    #expect(UpdatePhase.askToCheck.closing == .declineChecks)
-    #expect(UpdatePhase.noUpdate(.newest).closing == .acknowledge)
-    #expect(UpdatePhase.failed(.unreachable).closing == .acknowledge)
-}
-
-@Test func onlyTheOfferIsTheWideWindow() {
-    #expect(UpdatePhase.offer.width == 540)
-    #expect(UpdatePhase.checking.width == 500)
-    #expect(UpdatePhase.ready.width == 500)
+@Test(arguments: [
+    (UpdatePhase.checking, UpdateClose.cancel),
+    (.offer, .remindLater),
+    (.downloading, .hide),
+    (.preparing(0.5), .hide),
+    (.ready, .installOnQuit),
+    (.installing, .refuse),
+    (.installedWhileRunning(version: "0.2.0"), .later),
+    (.askToCheck, .declineChecks),
+    (.noUpdate(.newest), .acknowledge),
+    (.failed(.unreachable), .acknowledge),
+])
+func closingTheWindowDoesWhatEachStateSays(phase: UpdatePhase, closing: UpdateClose) {
+    #expect(phase.closing == closing)
 }

@@ -2,18 +2,15 @@ import Foundation
 import Testing
 @testable import WarbleModel
 
-@Test func anOpaqueColourIsSixCapitalDigits() {
-    #expect(HexColor.string(red: 30 / 255, green: 144 / 255, blue: 1) == "#1E90FF")
-    #expect(HexColor.string(red: 0, green: 0, blue: 0) == "#000000")
-}
-
-@Test func aTranslucentColourAddsItsAlpha() {
-    #expect(HexColor.string(red: 1, green: 0, blue: 0, alpha: 0.5) == "#FF000080")
-    #expect(HexColor.string(red: 1, green: 0, blue: 0, alpha: 0) == "#FF000000")
-}
-
-@Test func outOfRangeComponentsAreClamped() {
-    #expect(HexColor.string(red: 1.2, green: -0.1, blue: 0.5, alpha: 1.5) == "#FF0080")
+@Test(arguments: [
+    (30.0 / 255, 144.0 / 255, 1.0, 1.0, "#1E90FF"),
+    (0, 0, 0, 1, "#000000"),
+    (1, 0, 0, 0.5, "#FF000080"),
+    (1, 0, 0, 0, "#FF000000"),
+    (1.2, -0.1, 0.5, 1.5, "#FF0080"),
+])
+func aColourIsWrittenAsCapitalHexWithItsAlphaOnlyWhenTranslucent(_ colour: (Double, Double, Double, Double, String)) {
+    #expect(HexColor.string(red: colour.0, green: colour.1, blue: colour.2, alpha: colour.3) == colour.4)
 }
 
 @Test(arguments: ["#1E90FF", "1e90ff", " #1E90FF ", "#1E90FFFF"])

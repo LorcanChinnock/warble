@@ -21,23 +21,12 @@ import Testing
     #expect(VolumeScroll.volume(after: -1000, from: 0.1, precise: true, inverted: false) == 0)
 }
 
-@Test func passingATenthTicks() {
-    #expect(VolumeScroll.crossesTick(from: 0.29, to: 0.31))
-    #expect(VolumeScroll.crossesTick(from: 0.31, to: 0.29))
-    #expect(VolumeScroll.crossesTick(from: 0.29, to: 0.3))
-    #expect(VolumeScroll.crossesTick(from: 0.99, to: 1))
-    #expect(VolumeScroll.crossesTick(from: 0.05, to: 0.25))
-}
-
-@Test func movingWithinATenthDoesntTick() {
-    #expect(!VolumeScroll.crossesTick(from: 0.31, to: 0.39))
-    #expect(!VolumeScroll.crossesTick(from: 0.5, to: 0.5))
-    #expect(!VolumeScroll.crossesTick(from: 1, to: 1))
-    #expect(!VolumeScroll.crossesTick(from: 0, to: 0))
-}
-
-@Test func aTenthReadBackSlightlyLowStillCountsAsThatTenth() {
-    #expect(!VolumeScroll.crossesTick(from: 0.29999, to: 0.32))
+@Test(arguments: [
+    (0.29, 0.31, true), (0.31, 0.29, true), (0.29, 0.3, true), (0.99, 1, true), (0.05, 0.25, true),
+    (0.31, 0.39, false), (0.5, 0.5, false), (1, 1, false), (0, 0, false), (0.29999, 0.32, false),
+])
+func theVolumeTicksOnlyWhenItPassesATenth(from: Double, to: Double, ticks: Bool) {
+    #expect(VolumeScroll.crossesTick(from: from, to: to) == ticks)
 }
 
 @Test func aScrollWithinHalfASecondCarriesOnFromTheVolumeItSet() {

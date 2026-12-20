@@ -4,7 +4,7 @@ TEST_ACTION ?= test
 XCODEBUILD := scripts/xcodebuild.sh
 DESTINATION := -destination 'platform=macOS,arch=$(shell uname -m)'
 
-.PHONY: build build-tests test test-install test-uninstall coverage test-linux perf lint strings bundle run stop dist icon clean
+.PHONY: build build-tests test e2e test-install test-uninstall coverage test-linux perf lint strings bundle run stop dist icon clean
 
 build:
 	$(XCODEBUILD) -scheme Warble -configuration Debug $(DESTINATION) -quiet build $(ARGS)
@@ -14,6 +14,9 @@ build-tests:
 
 test:
 	$(XCODEBUILD) -scheme Warble $(DESTINATION) $(TEST_ACTION) $(if $(ONLY),-only-testing:'$(ONLY)') $(ARGS)
+
+e2e:
+	scripts/e2e.sh
 
 test-install:
 	scripts/test-install.sh

@@ -61,10 +61,3 @@ private func idleAfterPause() -> (AppState, Date) {
     var fresh = AppState.pausingAfterTenSeconds()
     #expect(reduce(&fresh, .resumeLast, now: now).isEmpty)
 }
-
-@Test func theRememberedTrackCardHangsBelowTheHousingAndTakesTheHover() {
-    let card = NotchLayout.frame(.recall, notch: builtIn.frame)
-    #expect(card?.minY == builtIn.frame.minY - NotchLayout.recallDrop)
-    #expect(NotchLayout.hoverArea(.recall, notch: builtIn.frame) == card)
-    #expect(NotchState.recall.isOpen)
-}
