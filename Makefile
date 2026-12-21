@@ -56,7 +56,8 @@ stop:
 dist: export WARBLE_RELEASE = 1
 dist: bundle
 	ditto -c -k --keepParent build/Warble.app build/Warble.zip
-	@echo "Wrote build/Warble.zip"
+	ditto -c -k --norsrc --noextattr --keepParent build/Warble.xcarchive/dSYMs build/Warble-dSYMs.zip
+	@echo "Wrote build/Warble.zip and build/Warble-dSYMs.zip"
 	scripts/dmg.sh build/Warble.app
 
 notarize:
