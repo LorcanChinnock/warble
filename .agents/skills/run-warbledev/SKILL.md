@@ -5,7 +5,7 @@ description: Run, debug and stop WarbleDev through Xcode, keeping exactly one co
 
 # Run WarbleDev
 
-WarbleDev is the dev build of Warble. Run it from Xcode, through the `mcp__plugin_xcode-integration_xcode__*` tools, so you get Xcode's incremental Debug build, its console with every `Logger` line, and lldb. Only one copy may run at a time, and you stop it when you're done, every time.
+WarbleDev is the dev build of Warble. Run it from Xcode, through Xcode's MCP tools (Claude Code's Xcode plugin, or `xcrun mcpbridge` for other agents), so you get Xcode's incremental Debug build, its console with every `Logger` line, and lldb. Only one copy may run at a time, and you stop it when you're done, every time.
 
 ## The one-copy rule
 

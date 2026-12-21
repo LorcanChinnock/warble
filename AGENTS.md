@@ -1,6 +1,6 @@
-# CLAUDE.md
+# AGENTS.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Instructions for any coding agent working in this repository (Claude Code, Codex, Cursor, Copilot and others). Skills, in the open Agent Skills format, live in `.agents/skills/`; Claude Code reads this file directly, and finds the skills through `.claude/skills`, which links there.
 
 Warble is a macOS 15+ app that shows what's playing in the notch and controls it. It's an Xcode project, `Warble.xcodeproj` (Swift 6 language mode, strict concurrency), whose only Swift dependency is the Sparkle package; it also bundles mediaremote-adapter, a git submodule a build phase builds with CMake. `Package.swift` holds only WarbleModel and its tests, for the Linux build. Its repository layout, tooling and release pipeline come from Shot (`LorcanChinnock/shot`); when you need a pattern this repo doesn't have yet, look there first.
 
@@ -51,7 +51,7 @@ make test ONLY='WarbleModelTests/notchSitsBetweenTheMenuBarAreas()'   # one test
 
 ## Running and testing locally
 
-Run WarbleDev through Xcode, with the `run-warbledev` skill (`.claude/skills/run-warbledev/SKILL.md`): it uses the Xcode tools to build, run, read the console, debug and stop. A real installed version is `/Applications/Warble.app`, usually from the curl installer on the website. Never install over, rename or delete `Warble.app`; it is the copy the user relies on.
+Run WarbleDev through Xcode, with the `run-warbledev` skill (`.agents/skills/run-warbledev/SKILL.md`): it uses the Xcode tools to build, run, read the console, debug and stop. A real installed version is `/Applications/Warble.app`, usually from the curl installer on the website. Never install over, rename or delete `Warble.app`; it is the copy the user relies on.
 
 - **Only one WarbleDev runs at a time.** The Warble scheme's Run pre-action and `make run` both call `scripts/dev.sh prepare`, which quits every other WarbleDev (another worktree's, an earlier run, one Xcode is debugging) and the installed Warble, and notes that the release was running. Never start WarbleDev any other way, such as `open` on a built app.
 - **Always stop it when finished:** `StopProject`, then `scripts/dev.sh stop` (or `make stop`), which quits anything left and reopens the installed Warble if a run quit it. `scripts/dev.sh status` shows what's running.
@@ -81,7 +81,7 @@ The store, in short: `AppState` holds what the app decides, `AppAction` is every
 
 ### Feature notes
 
-Claude Code loads only this file, so read a feature's note before you change that feature. Each holds the feature's detail: what it decides, which types do it, and the edge cases behind it. Code has no comments, so a note's Decisions section is where the reason for a non-obvious line lives. When you change a feature, update its note in the same PR. To add a feature, see CONTRIBUTING.md › Adding a feature.
+Agents load only this file, so read a feature's note before you change that feature. Each holds the feature's detail: what it decides, which types do it, and the edge cases behind it. Code has no comments, so a note's Decisions section is where the reason for a non-obvious line lives. When you change a feature, update its note in the same PR. To add a feature, see CONTRIBUTING.md › Adding a feature.
 
 | Note | Read it before |
 | --- | --- |

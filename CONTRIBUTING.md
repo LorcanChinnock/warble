@@ -116,7 +116,7 @@ Everything the app decides goes through one store. `AppState` holds it, `AppActi
 
 Anything on the hover, expand or play/pause path that lives in WarbleModel or WarbleCore adds a budget to `Tests/WarbleCoreTests/PerfTests.swift` and `docs/performance.md`, and its PR gets the `performance` label so CI runs the budgets. Changes on those paths in the app target, which `PerfTests` can't reach, are checked with the `Expand` and `Play/pause` signposts instead ([performance note](docs/architecture/performance.md)).
 
-Each feature has a note in [docs/architecture](docs/architecture), listed in CLAUDE.md. Read the one for the feature you change, and update it in the same pull request.
+Each feature has a note in [docs/architecture](docs/architecture), listed in AGENTS.md. Read the one for the feature you change, and update it in the same pull request.
 
 Nothing may sit between a hover or a click and the panel: dispatch is synchronous, with no `Task` hop, Combine or async/await on that path. A command's guess shows at once; the command itself goes to the player afterwards as an effect.
 

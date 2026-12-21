@@ -1,6 +1,6 @@
 # Idle
 
-Read this before changing when the notch goes back to Idle, which draws an empty notch or nothing: `NotchState.empty`, the housing's own shape with the wings slid back behind it, for a real notch and a virtual one that Settings keeps always, and `NotchState.hidden` for a virtual notch that it doesn't. Back to the [architecture index](../../CLAUDE.md#architecture).
+Read this before changing when the notch goes back to Idle, which draws an empty notch or nothing: `NotchState.empty`, the housing's own shape with the wings slid back behind it, for a real notch and a virtual one that Settings keeps always, and `NotchState.hidden` for a virtual notch that it doesn't. Back to the [architecture index](../../AGENTS.md#architecture).
 
 An empty notch takes a hover, which opens the note ([The notch](notch.md#the-nothing-playing-note)), or the last track that played when there is one ([The remembered track](notch.md#the-remembered-track)); a song that starts turns the note into the player. A hidden one takes none.
 
