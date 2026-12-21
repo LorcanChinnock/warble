@@ -126,7 +126,8 @@ Buttons are pills. Screens have the rounded corners of a Mac's. A clip's inner c
 - Do play only made-up songs, with covers drawn for the site (`studio/albums`). Never use a real artist's name or artwork.
 - Do move only what the visitor moved. The player opens itself once, then waits for them.
 - Do give everything that moves a still version for reduced motion.
-- Do keep buttons at least 44px on a phone, with a focus ring that shows in light and dark.
+- Do keep buttons and links at least 44px on any touch screen, tablets included, with a focus ring that shows in light and dark.
+- Do keep "Free" on the first screen at every size. On a phone held sideways, Safari's bars leave about 300px, so the hero's words shrink and "Free. macOS 15 or later" stays beside the button.
 - Don't fill a screen with flat colour or leave one empty.
 - Don't tell people what to do with the page ("Point at the notch"). Show it working.
 - Don't add pause buttons, a download button, confetti, shaking, or anything that drifts.
