@@ -34,7 +34,7 @@ Warble is in beta: it works, and it's still being built.
 
 ## Install
 
-[Download Warble](https://github.com/LorcanChinnock/warble/releases/latest/download/Warble.zip), unzip it and drag Warble into Applications.
+[Download Warble](https://github.com/LorcanChinnock/warble/releases/latest/download/Warble.dmg), open **Warble.dmg** and drag Warble into Applications.
 
 Or paste this into Terminal. It downloads the same release, checks it against the release's published checksum, and copies Warble into Applications ([read the script](site/public/install.sh)):
 

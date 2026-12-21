@@ -8,8 +8,8 @@ Warble is in beta. You can use it every day, but it's still being built, so thin
 
 ## Install Warble
 
-1. [Download Warble](https://github.com/LorcanChinnock/warble/releases/latest/download/Warble.zip).
-2. Open the zip in your Downloads folder if your browser didn't, and drag Warble into Applications.
+1. [Download Warble](https://github.com/LorcanChinnock/warble/releases/latest/download/Warble.dmg).
+2. Open **Warble.dmg** and drag Warble into Applications.
 3. Open Warble from Applications. macOS asks once whether to open an app you downloaded from the internet. Click **Open**.
 
 ### Or use Terminal
