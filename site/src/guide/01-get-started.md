@@ -8,16 +8,19 @@ Warble is in beta. You can use it every day, but it's still being built, so thin
 
 ## Install Warble
 
-1. Open Terminal: press <kbd>⌘</kbd> <kbd>Space</kbd>, type Terminal and press <kbd>Return</kbd>.
-2. Paste this line and press <kbd>Return</kbd>:
+1. [Download Warble](https://github.com/LorcanChinnock/warble/releases/latest/download/Warble.zip).
+2. Open the zip in your Downloads folder if your browser didn't, and drag Warble into Applications.
+3. Open Warble from Applications. macOS asks once whether to open an app you downloaded from the internet. Click **Open**.
+
+### Or use Terminal
+
+Press <kbd>⌘</kbd> <kbd>Space</kbd>, type Terminal and press <kbd>Return</kbd>. Then paste this line and press <kbd>Return</kbd>:
 
 ```sh
 curl -fsSL https://warble.lorcanwashere.com/install.sh | bash
 ```
 
-It downloads the latest release, makes sure it's the exact file that was published, copies Warble into Applications and opens it. You can [read the script](https://warble.lorcanwashere.com/install.sh) before you run it.
-
-macOS only warns about apps you download in a browser, so Warble opens without asking you to approve it.
+It downloads the same release, makes sure it's the exact file that was published, copies Warble into Applications and opens it. You can [read the script](https://warble.lorcanwashere.com/install.sh) before you run it.
 
 ## Open it for the first time
 

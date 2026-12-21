@@ -130,5 +130,5 @@ Buttons are pills. Screens have the rounded corners of a Mac's. A clip's inner c
 - Do keep "Free" on the first screen at every size. On a phone held sideways, Safari's bars leave about 300px, so the hero's words shrink and "Free. macOS 15 or later" stays beside the button.
 - Don't fill a screen with flat colour or leave one empty.
 - Don't tell people what to do with the page ("Point at the notch"). Show it working.
-- Don't add pause buttons, a download button, confetti, shaking, or anything that drifts.
+- Don't add pause buttons, confetti, shaking, or anything that drifts.
 - Don't make up a claim, a review or a number.

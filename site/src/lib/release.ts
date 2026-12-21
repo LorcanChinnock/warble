@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
+export const download = 'https://github.com/LorcanChinnock/warble/releases/latest/download/Warble.zip';
+
 export interface Release {
   version: string;
   date?: string;

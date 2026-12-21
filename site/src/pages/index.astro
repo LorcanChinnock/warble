@@ -5,7 +5,7 @@ import Hero from '../components/Hero.astro';
 import SendToMac from '../components/SendToMac.astro';
 import type { Clip as ClipName } from '../data/clips';
 import Base from '../layouts/Base.astro';
-import { latestRelease } from '../lib/release';
+import { download, latestRelease } from '../lib/release';
 
 const release = latestRelease();
 const install = 'curl -fsSL https://warble.lorcanwashere.com/install.sh | bash';
@@ -26,7 +26,7 @@ const software = {
   applicationCategory: 'MultimediaApplication',
   operatingSystem: 'macOS 15 or later',
   softwareVersion: release.version,
-  downloadUrl: 'https://github.com/LorcanChinnock/warble/releases/latest',
+  downloadUrl: download,
   license: 'https://github.com/LorcanChinnock/warble/blob/main/LICENSE',
   isAccessibleForFree: true,
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
@@ -66,15 +66,6 @@ const software = {
         <summary>Is Warble really free?</summary>
         <p>Yes. It's open source under the <span class="keep">GPL-3.0</span> license, with no ads. Warble can update itself once you say yes, and a dot on its menu bar icon shows when there's a new version. If you like it, you can <a href="/sponsor">sponsor it</a>, which keeps it free.</p>
       </details>
-      <details name="faq" id="gatekeeper">
-        <summary>Why does macOS warn me when I open it?</summary>
-        <p>Apple hasn't notarized Warble. Notarizing is Apple's check of an app that's shared outside the App Store, and without it macOS warns about a copy you downloaded in a browser. The install command doesn't get that warning, because macOS only asks about files a browser downloads. Instead, the script makes sure the download is the exact file published with the release. If you downloaded the zip, allow it once:</p>
-        <ol>
-          <li>Open Warble from Applications. macOS says it can't check Warble. Click <b>Done</b>.</li>
-          <li>Open <b>System Settings</b>, choose <b>Privacy &amp; Security</b> and scroll down to <b>Security</b>.</li>
-          <li>Click <b>Open Anyway</b> next to the message about Warble, then confirm.</li>
-        </ol>
-      </details>
       <details name="faq">
         <summary>Which players does it work with?</summary>
         <p>Apple Music, Spotify, podcast apps, and video in Safari, Chrome or any other browser. For Apple Music, a heart beside the title saves the song to your Favourites.</p>
@@ -94,14 +85,17 @@ const software = {
     <div>
       <h2 id="install-title">Install Warble</h2>
       <div class="mouse">
-        <p>Press <span class="keep"><kbd>⌘</kbd> <kbd>Space</kbd>,</span> type Terminal and press <span class="keep"><kbd>Return</kbd>.</span> Then paste this line and press <span class="keep"><kbd>Return</kbd>.</span></p>
+        <a class="cta" href={download}>Download Warble</a>
+        <p>Unzip it, drag Warble to Applications and open it.</p>
+        <h3>Or use Terminal</h3>
+        <p>This line downloads the same release, makes sure it's the exact file that was published, copies Warble into Applications and opens it. You can <a href="/install.sh">read the script</a> first.</p>
         <Copy command={install} />
       </div>
       <div class="touch">
-        <p>Warble installs on a Mac with one line in Terminal. Send yourself this page and carry on there.</p>
+        <p>Warble is a Mac app. Send yourself this page and download it there.</p>
         <SendToMac />
       </div>
-      <p class="small">It downloads the latest release, makes sure it's the exact file that was published, copies Warble into Applications and opens it. You can <a href="/install.sh">read the script</a> first. Warble is a beta, so expect changes between versions.</p>
+      <p class="small">Free, for macOS 15 or later on Apple silicon or Intel. Warble is a beta, so expect changes between versions.</p>
     </div>
   </section>
 </Base>
@@ -147,6 +141,8 @@ const software = {
   .install > div { min-width: 0; max-width: 700px; }
   .install :focus-visible { outline-color: #fff; }
   .install p { margin: 18px 0 22px; font-size: 19px; }
+  .install h3 { margin: 44px 0 0; font-size: 21px; }
+  .install .mouse > .cta { margin-top: 30px; }
   .install .small { max-width: 62ch; margin: 20px 0 0; font-size: 16px; line-height: 1.5; }
   .install :global(.cta) { color: var(--on-yellow); background: #fff; }
   .install :global(.cta:hover) { background: var(--yellow); }

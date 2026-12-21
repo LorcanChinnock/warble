@@ -1,6 +1,7 @@
 ---
 import Laptop from './Laptop.astro';
 import SendToMac from './SendToMac.astro';
+import { download } from '../lib/release';
 ---
 
 <section class="hero">
@@ -9,7 +10,7 @@ import SendToMac from './SendToMac.astro';
     <h1>Change the song. Not the window.</h1>
     <p>Warble puts play, pause and skip in your Mac's notch, so you never go looking for the player.</p>
     <div class="go">
-      <a class="cta mouse" href="#install">Get Warble, free</a>
+      <a class="cta mouse" href={download}>Download Warble, free</a>
       <SendToMac />
       <span><span class="touch">Free. </span>macOS 15 or later</span>
     </div>

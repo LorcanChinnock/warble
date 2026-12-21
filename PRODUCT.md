@@ -23,7 +23,7 @@ One job: what's playing, in the notch. When nothing plays, it draws nothing and 
 ## Capabilities and Constraints
 
 - Play, pause, skip, jump through a song, volume and speakers, from a hover or a click. Works with Apple Music, Spotify, podcast apps and video in a browser.
-- macOS 15 or later, Apple silicon and Intel. In beta. Not notarized, so the Terminal command is the only supported install and there is no download button.
+- macOS 15 or later, Apple silicon and Intel. In beta. The main install is a download button, with the Terminal command as the second option.
 - The site has no analytics, cookies or third-party requests, and hosts its own fonts.
 - Existing addresses, the guide's text and search, the sitemap and social cards stay.
 
