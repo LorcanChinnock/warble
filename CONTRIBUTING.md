@@ -40,7 +40,7 @@ Only one WarbleDev runs at a time. Xcode's Run and `make run` both go through `s
 | `make lint` | Check for code patterns that have caused bugs (`scripts/lint.sh`) and, on a Mac, that the string catalog is up to date |
 | `make strings` | Add new strings to `Resources/Localizable.xcstrings` and drop unused ones |
 | `make bundle` | Archive a universal Release `build/WarbleDev.app`, as Product › Archive does, and keep the archive with its dSYMs |
-| `make dist` | Build a universal (Apple Silicon and Intel) `build/Warble.zip`, as the release workflow does |
+| `make dist` | Build a universal (Apple Silicon and Intel) `build/Warble.zip` and `build/Warble.dmg`, as the release workflow does |
 | `make icon` | Regenerate the app icon in `Resources/Assets.xcassets` from `scripts/make-icon.swift`. Its bars come from `Sources/WarbleModel/Design/IconBars.swift`, which the menu bar icon draws too |
 | `make clean` | Remove build output |
 
@@ -188,7 +188,7 @@ gh variable set RELEASE_APP_CLIENT_ID                          # paste the app's
 gh secret set RELEASE_APP_PRIVATE_KEY < warble-release.private-key.pem
 ```
 
-Each release also attaches `Warble.zip`, the same file under a name that never changes for the website's download button, plus `SHA256SUMS` and a build provenance attestation. To check a direct download, run `shasum -a 256 -c SHA256SUMS` and `gh attestation verify Warble-vX.Y.Z.zip -R LorcanChinnock/warble`.
+Each release also attaches `Warble.dmg`, the disk image the website's download button gets, and `Warble.zip`, the versioned zip under a name that never changes for older links, plus `SHA256SUMS` and a build provenance attestation. To check a direct download, run `shasum -a 256 -c SHA256SUMS` and `gh attestation verify Warble-vX.Y.Z.zip -R LorcanChinnock/warble`.
 
 The certificate and the API key come from an Apple Developer Program membership, and Shot and Warble share them. Create the Developer ID Application certificate in Xcode (Settings › Apple Accounts › Manage Certificates), then export it from Keychain Access as `developer-id.p12`. Create the API key in App Store Connect under Users and Access › Integrations, with the Developer role. Apple lets you download the `.p8` once, so back it up.
 

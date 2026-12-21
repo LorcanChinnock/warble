@@ -149,10 +149,19 @@ jobs:
           rm "$RUNNER_TEMP/key.pem" "$RUNNER_TEMP/cert.p12"
           security set-key-partition-list -S apple-tool:,apple: -k "$keychain_password" "$keychain" > /dev/null
           security list-keychains -d user -s "$keychain" login.keychain-db
-      - name: Build Warble.zip
+      - name: Build Warble.zip and Warble.dmg
         run: make dist
         env:
           WARBLE_SIGN_IDENTITY: Warble CI
+      - name: Open Warble.dmg
+        run: |
+          codesign --verify --strict build/Warble.dmg
+          volume="$RUNNER_TEMP/Warble"
+          hdiutil attach -nobrowse -readonly -mountpoint "$volume" build/Warble.dmg
+          codesign --verify --deep --strict "$volume/Warble.app"
+          [ "$(readlink "$volume/Applications")" = /Applications ]
+          [ -f "$volume/.background.tiff" ]
+          hdiutil detach "$volume"
       - name: Test the adapter
         run: |
           for zip in build/WarbleDev.zip build/Warble.zip; do
