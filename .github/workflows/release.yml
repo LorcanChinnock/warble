@@ -185,6 +185,9 @@ jobs:
           scripts/ci-allow-ui-automation.sh
           defaults write dev.lorcan.Warble SUHasLaunchedBefore -bool true
           make e2e APP=build/finished/Warble.app
+      - name: Update the previous release to this one
+        timeout-minutes: 5
+        run: scripts/update-check.sh build/release
 
   publish:
     needs: [release-please, build, use-app]
