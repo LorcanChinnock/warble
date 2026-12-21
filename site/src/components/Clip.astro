@@ -1,0 +1,42 @@
+---
+import type { Clip } from '../data/clips';
+
+interface Props {
+  name: Clip;
+  title: string;
+}
+const { name, title } = Astro.props;
+const stills = import.meta.glob<string>('../footage/*-still.webp', { query: '?url', import: 'default', eager: true });
+---
+
+<div class="clip" data-clip={name} data-name={title} data-pagefind-ignore>
+  <div class="glass">
+    <div class="scene">
+      <video muted loop playsinline preload="none" aria-hidden="true"></video>
+      <noscript><img src={stills[`../footage/${name}-still.webp`]} alt="" loading="lazy" /></noscript>
+    </div>
+  </div>
+  <button type="button">Play the clip: {title}</button>
+</div>
+
+<style>
+  .clip {
+    --radius: 30px; --edge: 10px;
+    position: relative; padding: var(--edge); border-radius: var(--radius); background: #000;
+    box-shadow: 0 0 0 1.5px light-dark(#b9bec8, #34383f), 0 24px 50px light-dark(#1b254024, transparent);
+  }
+  .glass { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: calc(var(--radius) - var(--edge)); }
+  .scene { position: absolute; inset: 0; background-position: center; background-size: cover; transform-origin: 50% 0; will-change: transform; }
+  .scene :is(video, img) { position: absolute; top: 0; left: 50%; width: var(--reel, 100%); max-width: none; translate: -50% calc(-100% * 24 / 1104); }
+  button { position: absolute; inset: 0; width: 100%; border: 0; border-radius: inherit; color: transparent; background: none; font-size: 1px; cursor: pointer; }
+  button:focus-visible { outline: 4px solid var(--yellow); outline-offset: -8px; border-radius: inherit; }
+  @media (scripting: none) { button { display: none; } }
+  @media (max-width: 600px) {
+    .clip { --edge: 8px; --radius: 26px; }
+    .scene video { translate: -50% calc(-100% * 24 / 864); }
+  }
+</style>
+
+<script>
+  import '../scripts/clips';
+</script>

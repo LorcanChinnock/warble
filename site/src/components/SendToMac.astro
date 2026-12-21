@@ -1,0 +1,16 @@
+---
+const subject = encodeURIComponent('Warble for Mac');
+const body = encodeURIComponent(Astro.site!.origin);
+---
+
+<a class="cta touch" href={`mailto:?subject=${subject}&body=${body}`} data-send>Send to my Mac</a>
+
+<script>
+  for (const link of document.querySelectorAll('[data-send]')) {
+    link.addEventListener('click', (event) => {
+      if (!('share' in navigator)) return;
+      event.preventDefault();
+      navigator.share({ title: 'Warble for Mac', url: location.origin }).catch(() => {});
+    });
+  }
+</script>

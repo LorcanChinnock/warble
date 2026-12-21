@@ -1,0 +1,40 @@
+---
+const path = Astro.url.pathname;
+const links = [
+  { label: 'Guide', href: '/docs/get-started/', section: '/docs' },
+  { label: "What's new", href: '/changelog/', section: '/changelog' },
+  { label: 'Compare', href: '/notch-apps/', section: '/notch-apps', wide: true },
+];
+---
+
+<header class="site-header">
+  <a class="brand" href="/"><img src="/icon-64.png" width="30" height="30" alt="" />Warble</a>
+  <nav aria-label="Main">
+    {links.map(({ label, href, section, wide }) => <a href={href} class:list={{ wide }} aria-current={path.startsWith(section) ? 'page' : undefined}>{label}</a>)}
+  </nav>
+  <a class="cta" href="/#install">Get Warble</a>
+</header>
+
+<style>
+  .site-header {
+    position: fixed; z-index: 20; inset: 0 0 auto; display: flex; align-items: center; gap: 46px;
+    padding: 14px var(--gutter) 26px; font-size: 16px; background: linear-gradient(var(--bg) 72px, transparent); pointer-events: none;
+  }
+  .site-header > * { pointer-events: auto; }
+  a:not(.cta) { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+  .brand { gap: 10px; font-size: 19px; font-weight: 600; }
+  nav { display: flex; gap: 28px; }
+  nav a { justify-content: center; min-width: 44px; }
+  nav a:hover { text-decoration: underline; }
+  nav [aria-current='page'] { font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; }
+  .cta { min-height: 44px; margin-left: auto; padding: 0 20px; font-size: 16px; }
+  @media (max-width: 1100px) {
+    .site-header { gap: 34px; }
+  }
+  @media (max-width: 600px) {
+    .site-header { gap: 0; padding: 10px 16px 24px; }
+    nav { gap: 14px; margin-left: auto; }
+    nav a { min-width: 48px; }
+    nav .wide, .cta { display: none; }
+  }
+</style>

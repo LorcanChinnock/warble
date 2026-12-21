@@ -1,0 +1,84 @@
+diff --git a/Sources/Warble/Notch/NotchPanel.swift b/Sources/Warble/Notch/NotchPanel.swift
+index 58f2a56..d82ca8f 100644
+--- a/Sources/Warble/Notch/NotchPanel.swift
++++ b/Sources/Warble/Notch/NotchPanel.swift
+@@ -16,6 +16,24 @@ final class NotchPanel: NSPanel {
+     private var reveal: DispatchWorkItem?
+     private var hoverArea = CGRect.zero
+     private var trackingArea: NSTrackingArea?
++    private static let studio = max(1, UserDefaults.standard.double(forKey: "studioScale"))
++    private var sharpen: Timer?
++
++    private func enlarged(_ rect: CGRect) -> CGRect {
++        let width = rect.width * Self.studio, height = rect.height * Self.studio
++        return CGRect(x: rect.midX - width / 2, y: rect.maxY - height, width: width, height: height)
++    }
++
++    private func refine(_ layer: CALayer?) {
++        guard let layer else { return }
++        let wanted = 2 * Self.studio * 1.2
++        let kind = String(describing: type(of: layer))
++        if layer.contentsScale != wanted, kind.contains("Drawing") || kind.contains("TextLayer") {
++            layer.contentsScale = wanted
++            layer.setNeedsDisplay()
++        }
++        layer.sublayers?.forEach(refine)
++    }
+ 
+     @MainActor
+     init(model: NotchModel) {
+@@ -27,7 +45,7 @@ final class NotchPanel: NSPanel {
+         isReleasedWhenClosed = false
+         collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenAuxiliary]
+         ignoresMouseEvents = false
+-        contentView = NSView(hosting: NotchView(model: model))
++        contentView = NSView(hosting: StudioScale { NotchView(model: model) })
+         for name in [NSWindow.didMoveNotification, NSWindow.didChangeScreenNotification] {
+             NotificationCenter.default.addObserver(forName: name, object: self, queue: .main) { [weak self] _ in
+                 MainActor.assumeIsolated { self?.onDisplaced?() }
+@@ -40,7 +58,18 @@ final class NotchPanel: NSPanel {
+             isShown = true
+             hideFromVoiceOverBriefly()
+         }
+-        setFrame(NotchLayout.window(for: frame, flare: flare), display: false)
++        let small = NotchLayout.window(for: frame, flare: flare)
++        setFrame(enlarged(small), display: false)
++        if UserDefaults.standard.object(forKey: "studioScale") != nil, let content = contentView {
++            _ = content
++            if sharpen == nil {
++                let timer = Timer(timeInterval: 1.0 / 120, repeats: true) { [weak self] _ in
++                    MainActor.assumeIsolated { self?.refine(self?.contentView?.layer) }
++                }
++                RunLoop.main.add(timer, forMode: .common)
++                sharpen = timer
++            }
++        }
+         contentView?.layoutSubtreeIfNeeded()
+         displayIfNeeded()
+         orderFrontRegardless()
+@@ -107,7 +136,7 @@ final class NotchPanel: NSPanel {
+     }
+ 
+     func track(_ area: CGRect) {
+-        hoverArea = area
++        hoverArea = enlarged(area)
+         retrack()
+     }
+ 
+@@ -189,3 +218,16 @@ private extension NotchKey {
+         }
+     }
+ }
++
++private struct StudioScale<Content: View>: View {
++    @ViewBuilder let content: Content
++    private let scale = max(1, UserDefaults.standard.double(forKey: "studioScale"))
++
++    var body: some View {
++        GeometryReader { space in
++            content
++                .frame(width: space.size.width / scale, height: space.size.height / scale)
++                .scaleEffect(scale, anchor: .topLeading)
++        }
++    }
++}

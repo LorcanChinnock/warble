@@ -1,0 +1,124 @@
+move 0 14 200
+wait 1100
+move 51 174 240
+wait 200
+mark 4.arrive
+click
+wait 4600
+move 0 174 180
+wait 180
+mark 4.pause
+click
+wait 1200
+mark 4.pausedLeave
+move 0 420 260
+wait 800
+mark 4.pausedRest
+wait 500
+mark 4.pausedReach
+move 0 14 240
+wait 800
+mark 4.pausedHeld
+wait 300
+move 0 174 180
+wait 180
+mark 4.play
+click
+wait 1300
+move -51 174 180
+wait 180
+mark 4.previous
+click
+wait 4200
+mark 4.leave
+move 0 420 260
+wait 800
+mark 4.rest
+wait 2600
+mark 4.reach
+move 0 14 240
+wait 800
+mark 4.held
+wait 3600
+move 51 174 240
+wait 200
+mark 5.arrive
+click
+wait 4600
+move 0 174 180
+wait 180
+mark 5.pause
+click
+wait 1200
+mark 5.pausedLeave
+move 0 420 260
+wait 800
+mark 5.pausedRest
+wait 500
+mark 5.pausedReach
+move 0 14 240
+wait 800
+mark 5.pausedHeld
+wait 300
+move 0 174 180
+wait 180
+mark 5.play
+click
+wait 1300
+move -51 174 180
+wait 180
+mark 5.previous
+click
+wait 4200
+mark 5.leave
+move 0 420 260
+wait 800
+mark 5.rest
+wait 2600
+mark 5.reach
+move 0 14 240
+wait 800
+mark 5.held
+wait 3600
+move 51 174 240
+wait 200
+mark 6.arrive
+click
+wait 4600
+move 0 174 180
+wait 180
+mark 6.pause
+click
+wait 1200
+mark 6.pausedLeave
+move 0 420 260
+wait 800
+mark 6.pausedRest
+wait 500
+mark 6.pausedReach
+move 0 14 240
+wait 800
+mark 6.pausedHeld
+wait 300
+move 0 174 180
+wait 180
+mark 6.play
+click
+wait 1300
+move -51 174 180
+wait 180
+mark 6.previous
+click
+wait 4200
+mark 6.leave
+move 0 420 260
+wait 800
+mark 6.rest
+wait 2600
+mark 6.reach
+move 0 14 240
+wait 800
+mark 6.held
+wait 3600
+mark end
+wait 200

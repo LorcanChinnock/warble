@@ -7,10 +7,10 @@ interface Props {
 const { command } = Astro.props;
 ---
 
-<div class="copy card">
+<div class="command">
   <code>{commandWords(command).map(({ space, flag, pieces }) => <Fragment>{space}{flag ? <span class="flag">{pieces}</span> : pieces.map((piece, index) => <Fragment>{index > 0 && <wbr />}{piece}</Fragment>)}</Fragment>)}</code>
-  <button type="button" class="button small quiet" data-copy={command}>Copy</button>
-  <span class="status" aria-live="polite"></span>
+  <button type="button" data-copy={command}>Copy</button>
+  <span class="status" role="status"></span>
 </div>
 
 <script>

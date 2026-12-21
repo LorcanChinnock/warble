@@ -13,8 +13,8 @@ const { page, previous, next } = Astro.props;
 const links = pages.map((p) => ({ href: `/docs/${p.slug}/`, title: p.title, current: p === page, group: p.group }));
 ---
 
-<Prose title={page.title} description={page.summary} image={`/og/${page.slug}.png`} imageAlt={`Warble user guide: ${page.title}`} headings={page.headings} pages={links} guide>
-  <GuideSearch slot="header" />
+<Prose title={page.title} description={page.summary} image={`/og/${page.slug}.png`} imageAlt={`Warble user guide: ${page.title}`} headings={page.headings} pages={links}>
+  <GuideSearch slot="search" />
   <aside class="try" slot="rail" aria-labelledby="try-title">
     <span class="try-notch" aria-hidden="true"></span>
     <p id="try-title" class="try-title">Try it now</p>

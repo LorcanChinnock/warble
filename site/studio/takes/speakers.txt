@@ -1,0 +1,23 @@
+move 210 250 10
+wait 1500
+mark start
+wait 500
+move 20 16 900
+mark inside
+wait 900
+move 169 210 800
+wait 600
+mark list
+click
+wait 1500
+mark pick
+move 200 262 600
+wait 700
+click
+move 166 206 220
+wait 2000
+move 190 258 800
+mark left
+wait 1500
+mark end
+wait 200
