@@ -32,7 +32,7 @@ One job: what's playing, in the notch. When nothing plays, it draws nothing and 
 - The name, the icon and its yellow (#F6C744).
 - Mood: "black, quiet, gone when not needed".
 - British English, second person, plain words, dry and honest.
-- The footer sign-off: the LC_ mark, "Made by Lorcan" without a surname, and "Not affiliated with Apple".
+- The footer sign-off: the Lorcan was here stamp, read out as "Made by Lorcan" without a surname, and "Not affiliated with Apple".
 - Must never be mistaken for Shot's site, which is one chat on yellow.
 
 ## Evidence on Hand
