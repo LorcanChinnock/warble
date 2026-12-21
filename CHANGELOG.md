@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.1.0-beta.35](https://github.com/LorcanChinnock/warble/compare/v0.1.0-beta.34...v0.1.0-beta.35) (2026-12-21)
+
+
+### Features
+
+* **release:** notarize releases with Apple ([#643](https://github.com/LorcanChinnock/warble/issues/643)) ([585aba8](https://github.com/LorcanChinnock/warble/commit/585aba81d32d8d3fa316a3aaf327509e9e6453c9))
+
+
+### Bug Fixes
+
+* **player:** follow the player that started last in the AppleScript fallback ([#654](https://github.com/LorcanChinnock/warble/issues/654)) ([b79cc29](https://github.com/LorcanChinnock/warble/commit/b79cc298de26857983e7a06ea3033c44f8099916))
+* **player:** keep the time above the playback bar under the pointer after a drag ([#669](https://github.com/LorcanChinnock/warble/issues/669)) ([47c6995](https://github.com/LorcanChinnock/warble/commit/47c69951cc4826e4b8bceaf5b444e816e1c6ace7))
+
 ## [0.1.0-beta.34](https://github.com/LorcanChinnock/warble/compare/v0.1.0-beta.33...v0.1.0-beta.34) (2026-12-14)
 
 
