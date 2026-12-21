@@ -57,10 +57,13 @@ dist: export WARBLE_RELEASE = 1
 dist: bundle
 	ditto -c -k --keepParent build/Warble.app build/Warble.zip
 	@echo "Wrote build/Warble.zip"
+	scripts/dmg.sh build/Warble.app
 
 notarize:
 	scripts/notarize.sh build/Warble.app
 	ditto -c -k --keepParent build/Warble.app build/Warble.zip
+	scripts/dmg.sh build/Warble.app
+	scripts/notarize.sh build/Warble.dmg
 
 icon:
 	mkdir -p build

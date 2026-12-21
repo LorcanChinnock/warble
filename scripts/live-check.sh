@@ -60,7 +60,23 @@ checksum="$(awk -v zip="${feed_zip##*/}" '$2 == zip { print $1 }' "$work/SHA256S
 
 fetch "$repository/releases/latest/download/$name.zip" -o "$work/download.zip" || fail "the website's download button links to a file that isn't there"
 [ "$(shasum -a 256 "$work/download.zip" | cut -d ' ' -f 1)" = "$checksum" ] || fail "the website's download isn't the $name $version release"
-echo "ok  the website's download button gets $name $version"
+echo "ok  the old download link gets $name $version"
+
+fetch "$repository/releases/latest/download/$name.dmg" -o "$work/$name.dmg" || fail "the website's download button links to a disk image that isn't there"
+dmg_checksum="$(awk -v dmg="$name.dmg" '$2 == dmg { print $1 }' "$work/SHA256SUMS")"
+[ -n "$dmg_checksum" ] && [ "$(shasum -a 256 "$work/$name.dmg" | cut -d ' ' -f 1)" = "$dmg_checksum" ] || fail "the disk image doesn't match its published checksum"
+xcrun stapler validate -q "$work/$name.dmg" || fail "the disk image has no notarization ticket, so it would warn when opened"
+spctl --assess --type open --context context:primary-signature "$work/$name.dmg" 2> /dev/null || fail "macOS wouldn't open the disk image without a warning"
+volume="$work/volume"
+hdiutil attach -quiet -nobrowse -readonly -mountpoint "$volume" "$work/$name.dmg" || fail "the disk image doesn't open"
+[ "$(readlink "$volume/Applications")" = /Applications ] || { hdiutil detach -quiet "$volume"; fail "the disk image has no Applications folder to drag to"; }
+mkdir "$work/dragged"
+ditto "$volume/$name.app" "$work/dragged/$name.app"
+hdiutil detach -quiet "$volume"
+[ "$(plist CFBundleShortVersionString "$work/dragged/$name.app/Contents/Info.plist")" = "$version" ] || fail "the disk image holds a different version"
+codesign --verify --deep --strict "$work/dragged/$name.app" || fail "the app in the disk image has a broken signature"
+xcrun stapler validate -q "$work/dragged/$name.app" || fail "the app in the disk image has no notarization ticket"
+echo "ok  the website's download button gets $name $version, ready to drag to Applications"
 
 cat > "$work/verify.swift" <<'SWIFT'
 import CryptoKit
