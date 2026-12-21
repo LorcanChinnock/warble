@@ -241,8 +241,43 @@ jobs:
             echo "The adapter in $zip works."
           done
 
+  other-macs:
+    needs: adapter
+    if: ${{ !cancelled() && needs.adapter.result == 'success' && (startsWith(github.head_ref, 'release-please--') || contains(github.event.pull_request.labels.*.name, 'all-macs')) }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, xcode-27, macos-15-intel]
+    # macOS: runs the app the adapter job built on the other Macs Warble supports
+    runs-on: ${{ matrix.runner }}
+    continue-on-error: ${{ matrix.runner == 'macos-15-intel' }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: apps
+          path: build
+      - name: Play, pause and skip a song
+        timeout-minutes: 8
+        run: |
+          ditto -x -k build/WarbleDev.zip build/finished
+          scripts/ci-allow-ui-automation.sh
+          defaults write dev.lorcan.Warble.dev SUHasLaunchedBefore -bool true
+          make e2e APP=build/finished/WarbleDev.app
+      - name: Keep the crash reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: crash-reports-${{ matrix.runner }}
+          path: ~/Library/Logs/DiagnosticReports/WarbleDev*
+          if-no-files-found: ignore
+          retention-days: 7
+
   macos:
-    needs: [checks, adapter, adapter-macos-15]
+    needs: [checks, adapter, adapter-macos-15, other-macs]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -252,9 +287,10 @@ jobs:
           CHECKS: ${{ needs.checks.result }}
           ADAPTER: ${{ needs.adapter.result }}
           ADAPTER_MACOS_15: ${{ needs.adapter-macos-15.result }}
+          OTHER_MACS: ${{ needs.other-macs.result }}
         run: |
           failed=0
-          for job in "checks=$CHECKS" "adapter=$ADAPTER" "adapter-macos-15=$ADAPTER_MACOS_15"; do
+          for job in "checks=$CHECKS" "adapter=$ADAPTER" "adapter-macos-15=$ADAPTER_MACOS_15" "other-macs=$OTHER_MACS"; do
             echo "$job"
             case "${job#*=}" in
               success|skipped) ;;
