@@ -166,7 +166,7 @@ Releases are automated with [release-please](https://github.com/googleapis/relea
    - If the gate fails, fix it in a normal pull request first. release-please only updates the release pull request for changes that appear in the changelog, so after a `test:`, `ci:` or `docs:` fix, run `gh pr update-branch <number>` on the release pull request to run the gate again.
 3. The merge tags the release (`v0.1.0-beta.1`, say) and creates a draft GitHub release. The release workflow runs the tests again on the tagged commit, since a commit merged after the gate passed may have changed it. It then builds `Warble-<tag>.zip`, signs it for Sparkle, attaches it with `appcast.xml`, the update feed, and only then publishes the release, so the latest release always has a feed. Installed copies read the feed from the latest release. Last, the workflow rebuilds the website. `site/public/install.sh`, the command on the download page, reads the latest release's `SHA256SUMS` and zip, so it needs no change per release. `site/public/uninstall.sh` removes what Warble keeps on a Mac, so add any new folder Warble writes to it and to the Remove Warble guide.
 
-To force a particular version, add a `Release-As: X.Y.Z` line to the body of a commit on `main`.
+To force a particular version, add a `Release-As: X.Y.Z` line to the body of a commit on `main`. Use it too when a `ci:` change alters what a release attaches, such as a new download file, since nothing else would publish it.
 
 ### Release secrets
 
