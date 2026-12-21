@@ -1,4 +1,6 @@
 ---
+import Stamp from './Stamp.astro';
+
 const repo = 'https://github.com/LorcanChinnock/warble';
 const links: [string, string][] = [
   ['Guide', '/docs/get-started/'],
@@ -13,7 +15,7 @@ const links: [string, string][] = [
 ---
 
 <footer>
-  <p class="maker"><a href="https://lorcanwashere.com"><b aria-hidden="true">LC<i>_</i></b> Made by Lorcan</a></p>
+  <p class="maker"><a href="https://lorcanwashere.com"><Stamp /></a></p>
   <nav aria-label="Footer">{links.map(([label, href]) => <a href={href}>{label}</a>)}</nav>
   <p class="legal">Free and open source under the <a href={`${repo}/blob/main/LICENSE`}><span class="keep">GPL-3.0</span> license</a>. Not affiliated with Apple.</p>
 </footer>
@@ -24,9 +26,8 @@ const links: [string, string][] = [
   a { text-decoration: none; }
   a:hover { text-decoration: underline; }
   nav a, .maker a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; }
-  .maker a { gap: 10px; color: var(--ink); }
-  .maker b { font-size: 24px; letter-spacing: -0.05em; }
-  .maker i { color: light-dark(#a87508, var(--yellow)); font-style: normal; }
+  .maker a { color: var(--ink); }
+  .maker :global(.prints) { fill: light-dark(#a87508, var(--yellow)); }
   .legal { text-align: right; }
   .legal a { text-decoration: underline; text-decoration-thickness: 1px; }
   @media (max-width: 1180px) {
