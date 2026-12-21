@@ -37,7 +37,7 @@ Only one WarbleDev runs at a time. Xcode's Run and `make run` both go through `s
 | `make coverage` | Print line coverage per file for `WarbleModel` and `WarbleCore` ([docs/coverage.md](docs/coverage.md)) |
 | `make perf` | Time the paths with a performance budget ([docs/performance.md](docs/performance.md)) |
 | `make e2e` | Run WarbleDev with the demo player and check that it shows, pauses, plays and skips the song (`scripts/e2e.sh`). Needs Accessibility for your terminal |
-| `make lint` | Check for code patterns that have caused bugs (`scripts/lint.sh`) and, on a Mac, that the string catalog is up to date |
+| `make lint` | Check for code patterns that have caused bugs and for code comments (`scripts/lint.sh`) and, on a Mac, that the string catalog is up to date |
 | `make strings` | Add new strings to `Resources/Localizable.xcstrings` and drop unused ones |
 | `make bundle` | Archive a universal Release `build/WarbleDev.app`, as Product › Archive does, and keep the archive with its dSYMs |
 | `make dist` | Build a universal (Apple Silicon and Intel) `build/Warble.zip`, `build/Warble.dmg` and `build/Warble-dSYMs.zip` (the debug symbols that turn a crash report's addresses into function names), as the release workflow does |
@@ -146,6 +146,7 @@ Warble logs to the unified log under its bundle identifier. File paths are redac
 
 - Keep each pull request focused on one change, and match the style of the surrounding code.
 - Every pull request links an issue: put `Closes #N` in its description, or `Part of #N` when it doesn't finish the issue.
+- Don't write code comments: `make lint` runs `scripts/comments.py --check`. Name things so the code explains itself, and put the why in the feature's note in `docs/architecture/`. Tool directives such as `# shellcheck` and a `# macOS: <reason>` above each macOS `runs-on` are allowed.
 - Run `make lint` and `make test`, then run the app and try your change. CI runs the same checks on macOS, and the `WarbleModel` tests on Linux too, but running them first saves a round trip.
 - If your change could slow the notch opening, play/pause, a track change, or wake Warble while nothing is playing, run `make perf`, and label the pull request `performance` so CI runs the budgets too. [docs/performance.md](docs/performance.md) has the budgets and what each one measures.
 - Use a [Conventional Commits](https://www.conventionalcommits.org) title for the pull request, such as `fix(notch): …` or `feat(player): …`. Pull requests are squash-merged, so the title becomes the commit on `main`, and release notes are generated from it.

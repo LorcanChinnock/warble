@@ -20,6 +20,7 @@ permissions:
 
 jobs:
   live:
+    # macOS: installs the released app and runs it, which needs macOS
     runs-on: macos-26
     timeout-minutes: 15
     steps:
