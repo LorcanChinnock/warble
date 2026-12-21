@@ -64,7 +64,7 @@ jobs:
   checks:
     needs: changes
     if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.app == 'true') }}
-    # macOS: builds the app and runs WarbleCore's tests, which need AppKit and Apple's audio frameworks
+    # macOS: builds the app and runs WarbleCore's tests, which need AppKit and Apple's audio frameworks, and the install script tests, which need ditto, xattr and sw_vers
     runs-on: macos-26
     timeout-minutes: 20
     steps:
