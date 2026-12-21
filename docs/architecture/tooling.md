@@ -26,6 +26,7 @@ Code in Warble has no comments, so the reasons behind lines that aren't obvious 
 
 ### CI (`.github/workflows/ci.yml`, `warm-cache.yml`)
 
+- **The previous release is updated to the new one before publishing.** `use-app` runs `scripts/update-check.sh`, which installs the previous release and updates it with Sparkle's command-line tool, so a broken update never reaches anyone. (`release.yml`, `scripts/update-check.sh`)
 - **actionlint checks the workflow files.** `release.yml` only runs on a push to `main`, so a mistake in it showed up after merging. `linux` installs a pinned actionlint, checked against its published checksum. Lint also runs it on a Mac when installed. (`ci.yml`, `linux`, `scripts/lint.sh`)
 - **Two required checks.** `linux` lints and runs WarbleModel's tests on Linux, which keeps it portable. `macos` passes only when `checks`, `adapter` and `adapter-macos-15` do, so an Apple-side break can't reach main. `checks` builds the app and runs every macOS test. Both are required by name in main's ruleset, and `linux` is one job because each job's Linux minutes round up. (`ci.yml`, `linux`, `macos`, `checks`)
 - **Release gate.** Performance budgets run only on release-please's PR and on PRs labelled `performance`, to keep ordinary PRs short. Adding the label doesn't start a run; the next push does. They run alone so other tests in parallel don't skew timings. (`ci.yml`, perf step)
