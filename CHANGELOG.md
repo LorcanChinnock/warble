@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.0-beta.36](https://github.com/LorcanChinnock/warble/compare/v0.1.0-beta.35...v0.1.0-beta.36) (2026-12-21)
+
+
+### Continuous Integration
+
+* release beta.36 so Warble.dmg is published ([#692](https://github.com/LorcanChinnock/warble/issues/692)) ([d01ceec](https://github.com/LorcanChinnock/warble/commit/d01ceec2777308b24f0a1ec2b4dc78414fef1a4b))
+
 ## [0.1.0-beta.35](https://github.com/LorcanChinnock/warble/compare/v0.1.0-beta.34...v0.1.0-beta.35) (2026-12-21)
 
 
