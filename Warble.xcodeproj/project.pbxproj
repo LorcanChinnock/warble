@@ -43,7 +43,7 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		275F6871220BE3FE7D9F319F /* Exceptions for "Resources" folder in "Warble" target */ = {isa = PBXFileSystemSynchronizedBuildFileExceptionSet; membershipExceptions = (Info.plist, Warble.entitlements, ); target = 0E5C59994BDE47819764A575 /* Warble */; };
+		275F6871220BE3FE7D9F319F /* Exceptions for "Resources" folder in "Warble" target */ = {isa = PBXFileSystemSynchronizedBuildFileExceptionSet; membershipExceptions = (Info.plist, ); target = 0E5C59994BDE47819764A575 /* Warble */; };
 		3E8848E615F7C47D1A8620F3 /* Exceptions for "WarbleModelTests" folder in "WarbleModelTests" target */ = {isa = PBXFileSystemSynchronizedBuildFileExceptionSet; membershipExceptions = (Playback/Fixtures, ); target = F0A433711001A48ADB6EE96E /* WarbleModelTests */; };
 		7D9DFB0CD697213C1E282BE4 /* Exceptions for "Resources" folder in "WarbleCore" target */ = {isa = PBXFileSystemSynchronizedBuildFileExceptionSet; membershipExceptions = (Localizable.xcstrings, ); target = 8800E85FA8A08B11CE4C7450 /* WarbleCore */; };
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */

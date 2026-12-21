@@ -77,7 +77,7 @@ The submodule is pinned to a tagged commit. Dependabot checks it weekly, but it 
    /usr/bin/perl "$r/mediaremote-adapter.pl" "$r/MediaRemoteAdapter.framework" "$r/MediaRemoteAdapterTestClient" test; echo $?
    ```
    If the release notes change the `stream` output, play something in Safari, record a few lines with `stream --micros` in place of `test`, and update the fixtures in `Tests/WarbleModelTests/Playback/Fixtures`, which `make test` replays. Swap each `artworkData` value for a short stand-in, as the existing files do.
-5. Open a pull request titled `build(deps): bump mediaremote-adapter to v0.7.8`. CI's `adapter` job runs the same check on macOS 15 and 26. On macOS 26 it also plays `docs/demo`'s made-up song and fails if Warble doesn't show it. To run that yourself, quit Warble, then run `docs/demo/build.sh` and `SMOKE_TEST_PLAYER=docs/demo/build/WarbleDemo.app scripts/smoke-test.sh build/WarbleDev.app`.
+5. Open a pull request titled `build(deps): bump mediaremote-adapter to v0.7.8`. CI's `adapter` job runs the same check on macOS 15 and 26. On macOS 26 it also plays `docs/demo`'s made-up song and fails if Warble doesn't show it. To run that yourself, quit Warble, then run `docs/demo/build.sh` and `SMOKE_TEST_PLAYER=docs/demo/build/WarbleDemo.app scripts/smoke.sh build/WarbleDev.app`.
 
 ## Project layout
 
@@ -88,8 +88,8 @@ Sources/Warble/         The app: the composition root (App/), the notch, Setting
 Tests/WarbleModelTests/ WarbleModel's Swift Testing suite, in the same folders, with the ports' fakes in App/Fakes.swift
 Tests/WarbleCoreTests/  WarbleCore's Swift Testing suite
 Tests/*.xctestplan      The test plans the Warble scheme runs: Warble (the default) and Perf (the budgets)
-Resources/              Info.plist, the entitlements, the asset catalog with the app icon, and the string catalogs
-Config/                 The build settings (.xcconfig files) for every target
+Resources/              Info.plist, the asset catalog with the app icon, and the string catalogs
+Config/                 The build settings (.xcconfig files) for every target, and the entitlements
 Warble.xcodeproj        The project: the Warble, WarbleCore, WarbleModel and test targets, and their shared schemes
 Package.swift           WarbleModel and its tests alone, for the Linux build
 scripts/                Building, bundling, install, signing certificate, icon, lint, and the install and uninstall tests
