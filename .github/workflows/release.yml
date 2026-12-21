@@ -39,7 +39,7 @@ jobs:
     needs: release-please
     if: needs.release-please.outputs.release_created == 'true'
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 240
     environment: release
     permissions:
       contents: write
@@ -57,8 +57,8 @@ jobs:
         run: scripts/ci-test.sh test -onlyUsePackageVersionsFromResolvedFile
       - name: Import the signing certificate
         env:
-          CERT_P12: ${{ secrets.WARBLE_SIGNING_CERT_P12 }}
-          CERT_PASSWORD: ${{ secrets.WARBLE_SIGNING_CERT_PASSWORD }}
+          CERT_P12: ${{ secrets.DEVELOPER_ID_CERT_P12 }}
+          CERT_PASSWORD: ${{ secrets.DEVELOPER_ID_CERT_PASSWORD }}
         run: |
           keychain="$RUNNER_TEMP/signing.keychain-db"
           keychain_password="$(openssl rand -hex 16)"
@@ -70,10 +70,21 @@ jobs:
           rm "$RUNNER_TEMP/cert.p12"
           security set-key-partition-list -S apple-tool:,apple: -k "$keychain_password" "$keychain" > /dev/null
           security list-keychains -d user -s "$keychain" login.keychain-db
+          identity="$(security find-identity -v -p codesigning "$keychain" | sed -n 's/.*"\(Developer ID Application: .*\)"/\1/p' | head -n 1)"
+          [ -n "$identity" ] || { echo "error: the certificate isn't a valid Developer ID Application certificate" >&2; exit 1; }
+          echo "WARBLE_SIGN_IDENTITY=$identity" >> "$GITHUB_ENV"
       - name: Build Warble.zip
         run: make dist
+      - name: Notarize Warble.zip
         env:
-          WARBLE_SIGN_IDENTITY: Warble Release
+          NOTARY_API_KEY: ${{ secrets.NOTARY_API_KEY }}
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          NOTARY_ISSUER_ID: ${{ secrets.NOTARY_ISSUER_ID }}
+          NOTARY_KEY_PATH: ${{ runner.temp }}/notary-key.p8
+        run: |
+          trap 'rm -f "$NOTARY_KEY_PATH"' EXIT
+          (umask 077 && printf '%s\n' "$NOTARY_API_KEY" > "$NOTARY_KEY_PATH")
+          make notarize
       - name: Test the adapter
         run: |
           r="$PWD/build/Warble.app/Contents/Resources"
