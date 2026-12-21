@@ -46,6 +46,8 @@ jobs:
     container: swift:6.3
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Install Python
+        run: command -v python3 > /dev/null || (apt-get update && apt-get install -y --no-install-recommends python3)
       - name: Lint
         run: scripts/lint.sh
       - name: Restore the build
@@ -60,6 +62,7 @@ jobs:
   checks:
     needs: changes
     if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.app == 'true') }}
+    # macOS: builds the app and runs WarbleCore's tests, which need AppKit and Apple's audio frameworks
     runs-on: macos-26
     timeout-minutes: 20
     steps:
@@ -110,6 +113,7 @@ jobs:
   adapter:
     needs: changes
     if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.app == 'true') }}
+    # macOS: builds and signs the app, and the adapter needs MediaRemote, which only macOS has
     runs-on: macos-26
     timeout-minutes: 30
     steps:
@@ -190,6 +194,7 @@ jobs:
 
   adapter-macos-15:
     needs: adapter
+    # macOS: runs the adapter test on macOS 15, the oldest macOS Warble supports
     runs-on: macos-15
     timeout-minutes: 10
     steps:

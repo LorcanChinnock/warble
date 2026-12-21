@@ -101,7 +101,9 @@ Agents load only this file, so read a feature's note before you change that feat
 - Use `NSView(hosting:)`, never `NSHostingView(rootView:)`/`NSHostingController`; a plain hosting view crashes when content changes under a visible window. `Design/HostingView.swift`, which defines the helper, is exempt.
 - Don't use `onTapGesture(count: 2)` next to a single tap; every single click waits out the double-click interval. Use one `onTapGesture` and read `NSApp.currentEvent?.clickCount`.
 - WarbleModel and its tests import only Foundation, Synchronization and Testing, plus CoreGraphics inside `#if canImport(CoreGraphics)`.
-- No comments in code, scripts, workflows, config or the site; the why goes in the feature's note. `scripts/comments.sh check` fails a file over its count in `scripts/comments-baseline.txt`, which only goes down. Use the `delete-comment` skill.
+- No comments in code, scripts, workflows, config or the site; the why goes in the feature's note. `scripts/comments.py --check` fails a file over its count in `scripts/comments-baseline.txt`, which only goes down. Tool directives (shebangs, `# shellcheck`, `# macOS:`, `x-release-please`) are exempt. Use the `delete-comment` skill.
+- Put a `# macOS: <reason>` comment above each macOS `runs-on` in `.github/workflows/`, saying why the job can't run on Linux, since macOS jobs queue.
+- Don't use `NSFont.monospacedSystemFont`; on macOS 27 it crashes text drawing once the font has been released and is made again (shot#1639).
 
 ## CI
 

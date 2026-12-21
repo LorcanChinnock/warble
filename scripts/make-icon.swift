@@ -9,23 +9,32 @@ func render(size: Int) -> Data {
     let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: size, pixelsHigh: size, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
     NSGraphicsContext.saveGraphicsState()
     NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
-    let s = CGFloat(size) / 1024
+    let canvasSide: CGFloat = 1024
+    let iconGridMargin: CGFloat = 100
+    let bodySide = canvasSide - iconGridMargin * 2
+    let bodyCornerRadius: CGFloat = 185
+    let shadowOffset = CGSize(width: 0, height: -12)
+    let shadowBlur: CGFloat = 28
+    let shadowAlpha: CGFloat = 0.3
+    let notchWidth: CGFloat = 420
+    let notchHeight: CGFloat = 190
+    let notchCornerRadius: CGFloat = 90
+    let s = CGFloat(size) / canvasSide
     let ctx = NSGraphicsContext.current!.cgContext
     ctx.scaleBy(x: s, y: s)
 
-    let body = CGRect(x: 100, y: 100, width: 824, height: 824)
-    let radius: CGFloat = 185
-    let tile = NSBezierPath(roundedRect: body, xRadius: radius, yRadius: radius)
+    let body = CGRect(x: iconGridMargin, y: iconGridMargin, width: bodySide, height: bodySide)
+    let tile = NSBezierPath(roundedRect: body, xRadius: bodyCornerRadius, yRadius: bodyCornerRadius)
     ctx.saveGState()
-    ctx.setShadow(offset: CGSize(width: 0, height: -12), blur: 28, color: NSColor.black.withAlphaComponent(0.3).cgColor)
+    ctx.setShadow(offset: shadowOffset, blur: shadowBlur, color: NSColor.black.withAlphaComponent(shadowAlpha).cgColor)
     yellow.setFill()
     tile.fill()
     ctx.restoreGState()
     NSGradient(starting: yellowLight, ending: yellow)!.draw(in: tile, angle: -90)
 
     let notch = NSBezierPath()
-    let notchRect = CGRect(x: body.midX - 210, y: body.maxY - 190, width: 420, height: 190)
-    let corner: CGFloat = 90
+    let notchRect = CGRect(x: body.midX - notchWidth / 2, y: body.maxY - notchHeight, width: notchWidth, height: notchHeight)
+    let corner = notchCornerRadius
     notch.move(to: CGPoint(x: notchRect.minX, y: notchRect.maxY))
     notch.line(to: CGPoint(x: notchRect.minX, y: notchRect.minY + corner))
     notch.appendArc(withCenter: CGPoint(x: notchRect.minX + corner, y: notchRect.minY + corner), radius: corner, startAngle: 180, endAngle: 270)

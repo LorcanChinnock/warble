@@ -15,6 +15,7 @@ concurrency:
 jobs:
   voiceover:
     if: github.event_name == 'workflow_dispatch' || startsWith(github.head_ref, 'release-please--') || contains(github.event.pull_request.labels.*.name, 'accessibility')
+    # macOS: drives the real VoiceOver, which only macOS has
     runs-on: macos-26
     timeout-minutes: 25
     steps:

@@ -8,6 +8,7 @@ Read this before changing `site/` or the user guide. Back to the [architecture i
 
 Code in Warble has no comments, so the reasons behind lines that aren't obvious live here. Each entry names where it applies. Keep an entry in step when you change that code, and delete it when the code goes.
 
+- **The site is static.** It has no Worker script, only assets. (`site/wrangler.jsonc`)
 - **Install and uninstall run from one call.** Both scripts do their work from a single function call at the end, so a download cut off halfway can't run a partial script. (`site/public/install.sh`, `site/public/uninstall.sh`)
 - **Why install.sh exists.** It's the second install option, for people who'd rather use Terminal. Releases are notarized, so the downloaded zip opens without a warning too; the script no longer exists to avoid one. The zip is checked against the `SHA256SUMS` published with the release before anything is copied. The `xattr` clean-up is normally a no-op and covers a zip saved by a browser. (`site/public/install.sh`)
 - **Install folder and swap.** Without write access to `/Applications`, it uses the user's own `~/Applications` rather than asking for sudo. The new app is swapped in, not merged, so no file from the old version stays inside the new app and breaks its signature. macOS keeps Warble's permissions because they follow the signing certificate, not the folder. `pgrep -f` matches the full path so a WarbleDev build or a copy elsewhere is left running. (`site/public/install.sh`)
