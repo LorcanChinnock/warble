@@ -36,7 +36,7 @@ make lint                         # scripts/lint.sh: bans patterns that caused b
 make strings                      # sync Resources/Localizable.xcstrings with the strings the build extracted
 make build                        # Debug build of the app, as Xcode's Build does
 make bundle                       # archive a universal Release build/WarbleDev.app only
-make dist                         # the only build of Warble.app with the Sparkle feed (release.yml runs it)
+make dist                         # the only build of Warble.app with the Sparkle feed, plus Warble-dSYMs.zip, the crash symbols (release.yml runs it)
 make run                          # without Xcode: Debug build, quit other copies, launch (APP_ARGS=… for the app)
 make stop                         # quit WarbleDev and reopen the installed Warble if a run quit it
 cd site && npm run dev            # the website (see site/README.md)
