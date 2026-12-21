@@ -157,7 +157,7 @@ jobs:
     needs: [release-please, build]
     # macOS: runs the finished Warble.app, which needs macOS
     runs-on: macos-26
-    timeout-minutes: 15
+    timeout-minutes: 25
     permissions:
       contents: read
     env:
@@ -185,6 +185,9 @@ jobs:
           scripts/ci-allow-ui-automation.sh
           defaults write dev.lorcan.Warble SUHasLaunchedBefore -bool true
           make e2e APP=build/finished/Warble.app
+      - name: Update the previous release to this one
+        timeout-minutes: 10
+        run: scripts/update-check.sh build/release
 
   publish:
     needs: [release-please, build, use-app]
