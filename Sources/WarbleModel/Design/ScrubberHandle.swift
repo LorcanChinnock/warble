@@ -31,6 +31,10 @@ public struct ScrubberHandle: Equatable, Sendable {
         time(atX: x, width: width, duration: duration).map(PlaybackState.positionLabel)
     }
 
+    public static func pointerX(afterReleaseAt location: CGPoint, in size: CGSize) -> CGFloat? {
+        CGRect(origin: .zero, size: size).contains(location) ? location.x : nil
+    }
+
     public init(fraction: Double, width: CGFloat, grown: Double) {
         let half = Self.barHeight / 2
         let grown = CGFloat(min(max(grown, 0), 1))

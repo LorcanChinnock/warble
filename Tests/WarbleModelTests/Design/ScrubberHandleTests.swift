@@ -80,3 +80,15 @@ func theLabelOverTheBarReadsLikeTheElapsedTime(_ point: (Double, Double, String)
     #expect(ScrubberHandle.time(atX: 100, width: 200, duration: nil) == nil)
     #expect(ScrubberHandle.timeLabel(atX: 100, width: 200, duration: 0) == nil)
 }
+
+@Test(arguments: [
+    (CGPoint(x: 150, y: 12), CGFloat?(150)),
+    (CGPoint(x: 0, y: 0), CGFloat?(0)),
+    (CGPoint(x: -5, y: 12), nil),
+    (CGPoint(x: 205, y: 12), nil),
+    (CGPoint(x: 150, y: -5), nil),
+    (CGPoint(x: 150, y: 30), nil),
+])
+func lettingGoOfADragLeavesThePointerWhereItWasLetGoOnlyIfThatIsOverTheBar(_ location: CGPoint, _ expected: CGFloat?) {
+    #expect(ScrubberHandle.pointerX(afterReleaseAt: location, in: CGSize(width: 200, height: 24)) == expected)
+}
