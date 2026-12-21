@@ -1,6 +1,6 @@
 # The notch
 
-Read this before changing the panel, its states, hover, displays, scrolling or the keys it takes. Back to the [architecture index](../../CLAUDE.md#architecture).
+Read this before changing the panel, its states, hover, displays, scrolling or the keys it takes. Back to the [architecture index](../../AGENTS.md#architecture).
 
 ## Surfaces and displays
 
