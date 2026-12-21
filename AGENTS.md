@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Instructions for any coding agent working in this repository (Claude Code, Codex, Cursor, Copilot and others). Skills, in the open Agent Skills format, live in `.agents/skills/`; `.claude/skills` links there and `CLAUDE.md` imports this file, so every agent reads the same rules.
+Instructions for any coding agent working in this repository (Claude Code, Codex, Cursor, Copilot and others). Skills, in the open Agent Skills format, live in `.agents/skills/`; Claude Code reads this file directly, and finds the skills through `.claude/skills`, which links there.
 
 Warble is a macOS 15+ app that shows what's playing in the notch and controls it. It's an Xcode project, `Warble.xcodeproj` (Swift 6 language mode, strict concurrency), whose only Swift dependency is the Sparkle package; it also bundles mediaremote-adapter, a git submodule a build phase builds with CMake. `Package.swift` holds only WarbleModel and its tests, for the Linux build. Its repository layout, tooling and release pipeline come from Shot (`LorcanChinnock/shot`); when you need a pattern this repo doesn't have yet, look there first.
 
