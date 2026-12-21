@@ -1,10 +1,9 @@
 ---
-import Prose from '../../layouts/Prose.astro';
+import Copy from '../../components/Copy.astro';
+import Text from '../../layouts/Text.astro';
 ---
 
-<Prose title="Warble and other notch apps" description="What Warble does and doesn't do, and when another Mac notch app is a better fit." image="/og/notch-apps.png" imageAlt="Warble and other notch apps, beside Warble's open notch playing Paper Lanterns by Juniper Hale.">
-  <h1>Warble and other notch apps</h1>
-  <p class="lede">Several Mac apps turn the notch into something useful. Warble does one job: it shows what's playing and lets you control it. This page says what that means, so you can tell whether Warble is the right one for you.</p>
+<Text title="Warble and other notch apps" description="What Warble does and doesn't do, and when another Mac notch app is a better fit." image="/og/notch-apps.png" imageAlt="Warble and other notch apps, beside Warble's open notch playing Paper Lanterns by Juniper Hale." heading="Warble and other notch apps" lede="Several Mac apps turn the notch into something useful. Warble does one job: it shows what's playing and lets you control it. This page says what that means, so you can tell whether Warble is the right one for you.">
 
   <h2>Pick Warble if you want</h2>
   <ul>
@@ -25,5 +24,7 @@ import Prose from '../../layouts/Prose.astro';
   <p>These other apps change their features and prices, so check each one's own site before you decide.</p>
 
   <h2>Try it</h2>
-  <p>Warble needs macOS 15 or later, on Apple silicon or Intel. Install it by pasting <code>curl -fsSL https://warble.lorcanwashere.com/install.sh | bash</code> into Terminal. The <a href="/docs/get-started/">user guide</a> covers the rest.</p>
-</Prose>
+  <p>Warble needs macOS 15 or later, on Apple silicon or Intel. Install it by pasting this line into Terminal.</p>
+  <Copy command="curl -fsSL https://warble.lorcanwashere.com/install.sh | bash" />
+  <p>The <a href="/docs/get-started/">user guide</a> covers the rest.</p>
+</Text>

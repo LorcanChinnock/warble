@@ -1,138 +1,75 @@
 ---
-import '../../styles/legacy.css';
-import Base from '../../layouts/Base.astro';
 import ChangelogRelease from '../../components/ChangelogRelease.astro';
+import Base from '../../layouts/Base.astro';
 import { readChangelog } from '../../lib/changelog';
 
 const releases = await readChangelog();
 const shown = 8;
-const recent = releases.slice(0, shown);
-const older = releases.slice(shown);
 const filters = [
-  { id: 'all', label: 'Everything' },
-  { id: 'new', label: 'New' },
-  { id: 'fixes', label: 'Fixes' },
+  { value: 'all', label: 'Everything' },
+  { value: 'new', label: 'New' },
+  { value: 'fix', label: 'Fixes' },
 ];
-const squiggle = 'M4 14C40 2 70 22 110 12S190 4 230 14 280 8 296 12';
 ---
 
 <Base title="Changelog" description="What changed in each Warble release, newest first, with every new feature and fix." image="/og/changelog.png" imageAlt="Warble's changelog, with the release notes for version 1.0.0.">
-  <div class="changelog">
-    <header class="wrap head">
-      <div>
-        <h1>What's <span class="squig now">new<svg aria-hidden="true" viewBox="0 0 300 24" preserveAspectRatio="none"><path d={squiggle} fill="none" stroke="var(--pink)" stroke-width="8" stroke-linecap="round" pathLength="1" /></svg></span></h1>
-        <p class="lede">Every release, newest first. Warble updates itself once you allow it to.</p>
-      </div>
-      <div class="tools">
-        <a class="rss" href="/changelog/rss.xml">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16" /><circle cx="5" cy="19" r="1.5" fill="currentColor" stroke="none" /></svg>
-          RSS feed
-        </a>
-        <fieldset class="show">
-          <legend class="visually-hidden">Show</legend>
-          {filters.map((f, i) => (
-            <label>
-              <input class="visually-hidden" type="radio" name="show" value={f.id} id={`show-${f.id}`} checked={i === 0} />
-              {f.label}
-            </label>
-          ))}
-        </fieldset>
-      </div>
+  <div class="page changes">
+    <header>
+      <h1>What's new</h1>
+      <p class="lede">Every release, newest first. Warble updates itself once you allow it to.</p>
+      <fieldset>
+        <legend class="hidden">Show</legend>
+        {filters.map(({ value, label }, i) => <label><input type="radio" name="show" value={value} checked={i === 0} />{label}</label>)}
+      </fieldset>
+      <p><a href="/changelog/rss.xml">RSS feed</a></p>
     </header>
-
-    <div class="wrap body">
-      <ol class="timeline" aria-label="Releases">
-        {recent.map((release, i) => <ChangelogRelease release={release} latest={i === 0} />)}
-      </ol>
-      {older.length > 0 && (
+    <div>
+      <ol>{releases.slice(0, shown).map((release) => <ChangelogRelease release={release} />)}</ol>
+      {releases.length > shown && (
         <details class="older">
-          <summary>
-            <span class="when-closed">Show {older.length} older releases</span>
-            <span class="when-open">Hide older releases</span>
-          </summary>
-          <ol class="timeline" aria-label="Older releases">
-            {older.map((release) => <ChangelogRelease release={release} />)}
-          </ol>
+          <summary>Show {releases.length - shown} older releases</summary>
+          <ol>{releases.slice(shown).map((release) => <ChangelogRelease release={release} />)}</ol>
         </details>
       )}
-      <p class="empty">Nothing in these releases matches. Pick Everything to see them all.</p>
     </div>
   </div>
 </Base>
 
-<style is:global>
-  .changelog .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-
-  .changelog .head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px; padding-block: clamp(32px, 5vw, 48px) 40px; }
-  .changelog h1 { font-size: clamp(44px, 5.5vw, 72px); font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
-  .changelog .lede { max-width: 440px; margin: 14px 0 0; font-size: 18px; color: var(--secondary); }
-  .changelog .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-  .changelog .rss { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 8px 14px; border-radius: 12px; font-size: 14px; font-weight: 700; text-decoration: none; background: var(--fill); }
-  .changelog .rss svg { color: var(--pink); }
-
-  .changelog .show { display: flex; margin: 0; padding: 3px; border: 0; border-radius: 12px; background: var(--fill); font-size: 14px; }
-  .changelog .show label { display: inline-flex; align-items: center; min-height: 34px; padding: 4px 14px; border-radius: 9px; font-weight: 700; color: var(--secondary); cursor: pointer; transition: background-color 120ms, color 120ms; }
-  .changelog .show label:has(:checked) { color: var(--on-accent); background: var(--yellow); }
-  .changelog .show label:has(:focus-visible) { outline: 3px solid var(--fg); outline-offset: 2px; }
-
-  .changelog:has(#show-new:checked) .entry:not(.is-new),
-  .changelog:has(#show-new:checked) .release:not(:has(.is-new)),
-  .changelog:has(#show-fixes:checked) .entry:not(.is-fix),
-  .changelog:has(#show-fixes:checked) .release:not(:has(.is-fix)) { display: none; }
-  .changelog .empty { display: none; margin: 0 0 24px; color: var(--secondary); }
-  .changelog:has(#show-new:checked) .body:not(:has(.is-new)) .empty,
-  .changelog:has(#show-fixes:checked) .body:not(:has(.is-fix)) .empty { display: block; }
-
-  .changelog .body { padding-bottom: 24px; }
-  .changelog .timeline { list-style: none; margin: 0; padding: 0; }
-  .changelog .release { position: relative; display: grid; grid-template-columns: 200px minmax(0, 1fr); align-items: start; gap: 16px 32px; padding-bottom: 40px; }
-  .changelog .release::before { content: ""; position: absolute; left: 8px; top: 28px; bottom: 0; width: 2px; border-radius: 1px; background: var(--hairline); }
-  .changelog .meta { display: grid; grid-template-columns: 18px auto; align-content: start; justify-items: start; gap: 2px 16px; }
-  .changelog .meta > :not(.pip) { grid-column: 2; }
-  .changelog .pip { grid-row: 1; width: 18px; height: 18px; margin-top: 4px; border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 3px var(--fg); }
-  .changelog .release.latest .pip { background: var(--pink); box-shadow: inset 0 0 0 3px var(--on-accent); }
-  .changelog .release h2 { grid-row: 1; font: 500 17px/1.6 var(--mono); letter-spacing: 0; }
-  .changelog .release h2 a { color: inherit; text-decoration: none; }
-  .changelog .release h2 a:hover { text-decoration: underline; text-decoration-color: var(--pink); }
-  .changelog .release time { font-size: 14px; color: var(--secondary); }
-  .changelog .latest-badge { margin-top: 6px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--on-accent); background: var(--yellow); }
-
-  .changelog .entries-card { padding: 10px 22px; border-radius: 22px; background: var(--surface); box-shadow: var(--lift); }
-  .changelog .summary { max-width: var(--measure); margin: 12px 0; }
-  .changelog .entries { list-style: none; margin: 0; padding: 0; }
-  .changelog .entry { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--hairline); }
-  .changelog .entry:last-child { border-bottom: 0; }
-  .changelog .kind { padding: 2px 0; border-radius: 7px; font-size: 12px; font-weight: 700; text-align: center; color: var(--on-accent); background: var(--fill-strong); }
-  .changelog .kind.new { background: var(--yellow); }
-  .changelog .kind.fixed { background: color-mix(in srgb, var(--pink) 55%, #fff); }
-  .changelog .kind.changed { background: none; color: var(--fg); box-shadow: inset 0 0 0 1.5px var(--fg); }
-  .changelog .kind.faster { background: var(--sky); }
-  .changelog .change { max-width: var(--measure); font-size: 15.5px; line-height: 1.5; }
-  .changelog .change code { font-size: 0.86em; padding: 0.1em 0.35em; border-radius: 5px; background: var(--fill-strong); }
-  .changelog .area { display: inline-block; margin-left: 4px; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; vertical-align: 1px; color: var(--secondary); background: var(--fill); }
-  .changelog .pr { font: 500 13px/1.6 var(--mono); color: var(--secondary); }
-
-  .changelog .older > summary {
-    display: flex; width: fit-content; min-height: 44px; align-items: center; margin: 8px auto 0; padding: 10px 18px;
-    border-radius: 12px; font-weight: 700; font-size: 15px; list-style: none; cursor: pointer; background: var(--fill);
+<style>
+  .changes { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 780px); justify-content: space-between; gap: 48px clamp(40px, 6vw, 100px); }
+  header { position: sticky; top: 124px; align-self: start; }
+  header p:last-child { margin-top: 0; }
+  header p:last-child a { display: inline-flex; align-items: center; min-height: 44px; }
+  fieldset { display: flex; gap: 4px; width: max-content; margin: 28px 0 14px; padding: 4px; border: 0; border-radius: 99px; background: var(--raise-2); }
+  label { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 99px; font-weight: 500; cursor: pointer; }
+  label:has(:checked) { color: var(--on-button); background: var(--button); }
+  label:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+  input { position: absolute; opacity: 0; }
+  ol { margin: 0; padding: 0; list-style: none; }
+  :global(.release) { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 12px 32px; padding: 32px 0; border-top: 1px solid var(--line); }
+  ol:first-child > :global(.release:first-child) { padding-top: 6px; border-top: 0; }
+  :global(.release) :global(h2) { font-size: 20px; font-weight: 600; line-height: 1.35; letter-spacing: -0.02em; }
+  :global(.release) :global(.version) { display: inline-flex; align-items: center; min-height: 32px; color: var(--soft); font-size: 16px; }
+  :global(.release) :global(.summary) { max-width: 62ch; margin-bottom: 14px; }
+  :global(.release) :global(ul) { margin: 0; padding: 0; list-style: none; }
+  :global(.release) :global(ul > li) { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 8px; line-height: 1.5; }
+  :global(.release) :global(ul > li + li) { margin-top: 10px; }
+  :global(.release) :global(li > b) { color: var(--soft); font-size: 16px; font-weight: 500; line-height: 1.7; }
+  :global(.release) :global(li.new > b) { color: var(--ink); font-weight: 600; }
+  :global(.release) :global(code) { padding: 0.1em 0.35em; border-radius: 5px; background: var(--raise-2); font: 0.86em var(--mono); }
+  :global(.release) :global(.clip) { grid-column: 2; aspect-ratio: 16 / 9.4; margin: 16px 0 10px; }
+  :global(.pr) { color: var(--soft); font-size: 15px; }
+  .older > summary { padding: 22px 0; border-block: 1px solid var(--line); font-size: 19px; font-weight: 500; }
+  .older[open] > summary { border-bottom: 0; }
+  .changes:has([value='new']:checked) :global(:is(li.fix, .release:not([data-new]))),
+  .changes:has([value='fix']:checked) :global(:is(li.new, .release:not([data-fix]))) { display: none; }
+  @media (max-width: 1180px) {
+    .changes { grid-template-columns: minmax(0, 780px); justify-content: start; }
+    header { position: static; }
   }
-  .changelog .older > summary::-webkit-details-marker { display: none; }
-  .changelog .older[open] > summary { margin-bottom: 40px; }
-  .changelog .older .when-open, .changelog .older[open] .when-closed { display: none; }
-  .changelog .older[open] .when-open { display: inline; }
-
-  @media (max-width: 760px) {
-    .changelog .release { grid-template-columns: minmax(0, 1fr); gap: 12px; padding-bottom: 32px; }
-    .changelog .release::before { display: none; }
-    .changelog .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
-    .changelog .pip { margin-top: 0; }
-    .changelog .latest-badge { margin-top: 0; }
-    .changelog .entries-card { padding: 6px 16px; }
-    .changelog .entry { grid-template-columns: auto minmax(0, 1fr); }
-    .changelog .kind { min-width: 44px; padding-inline: 8px; }
-    .changelog .pr { grid-column: 2; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .changelog .show label { transition: none; }
+  @media (max-width: 600px) {
+    :global(.release) { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    :global(.release) :global(.version) { min-height: 44px; }
+    :global(.release) :global(.clip) { --reel: 86%; grid-column: 1 / -1; aspect-ratio: 5 / 4; }
   }
 </style>

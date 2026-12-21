@@ -1,30 +1,33 @@
 ---
-import '../styles/legacy.css';
+import Clip from '../components/Clip.astro';
 import Base from '../layouts/Base.astro';
-import NotchStill from '../components/NotchStill.astro';
-import ScreenCrop from '../components/ScreenCrop.astro';
 ---
 
 <Base title="Not found" noindex>
   <section class="lost">
-    <div class="narrow">
-      <ScreenCrop height={170} app="Finder" label="An empty notch opened to a one-line note that reads Nothing playing">
-        <NotchStill />
-      </ScreenCrop>
+    <div>
       <h1>Page not found</h1>
-      <p class="sub">Nothing playing here. The page may have moved, or the link may be wrong.</p>
-      <p class="links"><a class="button big" href="/">Back to the home page</a></p>
-      <p class="guide">Or open the <a href="/docs/get-started/">user guide</a>.</p>
+      <p>Nothing playing here. The page may have moved, or the link may be wrong.</p>
+      <div class="ways">
+        <a class="cta" href="/">Back to the home page</a>
+        <a href="/docs/get-started/">Open the guide</a>
+      </div>
     </div>
+    <Clip name="quiet" title="Nothing playing" />
   </section>
 </Base>
 
 <style>
-  .lost { padding-block: clamp(24px, 4vw, 48px) 0; }
-  .lost .narrow { display: grid; justify-items: center; text-align: center; }
-  .lost :global(.crop) { width: min(100%, 560px); }
-  h1 { margin-top: 8px; font-size: clamp(44px, 6vw, 72px); font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
-  .sub { max-width: 30em; margin: 18px 0 30px; font-size: var(--lede); line-height: 1.5; color: var(--secondary); }
-  .links { margin: 0; }
-  .guide { margin: 18px 0 0; font-size: 15px; color: var(--secondary); }
+  .lost { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: center; gap: 40px 70px; min-height: 92vh; padding: 110px var(--gutter) 60px; }
+  .lost :global(.clip) { --reel: 118%; aspect-ratio: 16 / 11; }
+  p { max-width: 26em; margin: 20px 0 28px; color: var(--soft); font-size: 21px; }
+  .ways { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+  .ways a:not(.cta) { display: inline-flex; align-items: center; min-height: 44px; }
+  @media (max-width: 1000px) {
+    .lost { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 44px; }
+    .lost :global(.clip) { max-width: 720px; }
+  }
+  @media (max-width: 600px) {
+    .lost :global(.clip) { --reel: 86%; aspect-ratio: 5 / 4; }
+  }
 </style>
