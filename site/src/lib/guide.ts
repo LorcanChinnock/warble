@@ -19,8 +19,7 @@ export interface GuidePage {
   headings: { depth: number; slug: string; text: string }[];
 }
 
-const media = import.meta.glob<string>('../../../docs/media/*.gif', { query: '?url', import: 'default', eager: true });
-const mediaUrls = new Map(Object.entries(media).map(([path, url]) => [path.split('/').pop()!, `src="${url}"`]));
+const mediaUrls = new Map<string, string>();
 const stills = import.meta.glob<ImageMetadata>('../../../docs/media/*.{png,jpg}', { import: 'default', eager: true });
 for (const [path, still] of Object.entries(stills)) {
   const image = await getImage({ src: still, width: Math.round(still.width / 2), densities: [1, 2], format: 'webp', quality: 95 });
@@ -72,7 +71,8 @@ function rehypeMedia() {
       }
       const name = file.replace(/\.gif$/, '');
       const poster = resolve(process.cwd(), 'public/media', `${name}.webp`);
-      if (name === file || !existsSync(poster)) return;
+      if (name === file) return;
+      if (!existsSync(poster)) throw new Error(`${file} has no poster in site/public/media: run npm run media`);
       const size = webpSize(poster);
       const label = node.properties.alt ?? '';
       node.tagName = 'video';
