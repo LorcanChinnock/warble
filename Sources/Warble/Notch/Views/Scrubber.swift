@@ -81,6 +81,7 @@ struct Scrubber: View {
                     .onChanged { dragged = ScrubberHandle.fraction(atX: $0.location.x, width: width) }
                     .onEnded { value in
                         seek(ScrubberHandle.fraction(atX: value.location.x, width: width) * duration)
+                        pointer = ScrubberHandle.pointerX(afterReleaseAt: value.location, in: geometry.size)
                         dragged = nil
                     }
             )
