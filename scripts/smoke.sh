@@ -3,9 +3,9 @@ set -eu
 
 app=${1:-build/WarbleDev.app}
 name=$(basename "$app" .app)
-seconds=${SMOKE_TEST_SECONDS:-8}
-player=${SMOKE_TEST_PLAYER:-}
-song_seconds=${SMOKE_TEST_SONG_SECONDS:-30}
+seconds=${SMOKE_SECONDS:-8}
+player=${SMOKE_PLAYER:-}
+song_seconds=${SMOKE_SONG_SECONDS:-30}
 reports="$HOME/Library/Logs/DiagnosticReports"
 
 [ -x "$app/Contents/MacOS/$name" ] || { echo "No executable at $app/Contents/MacOS/$name"; exit 1; }
