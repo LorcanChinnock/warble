@@ -8,7 +8,7 @@ Open the Notch, the first item in the menu bar menu, opens the card without a po
 
 `scripts/voiceover.sh` uses the card with real VoiceOver on a GitHub runner (`voiceover.yml`). It checks that VoiceOver stays in Finder when the notch appears. Then it opens the card from the menu bar menu and checks what VoiceOver says for each control, in order. Then it presses Pause, Shuffle, Mute and the speaker button, moves both sliders, closes the card with Escape, checks that VoiceOver is back in Finder, then finds the closed notch in the Window Chooser and opens it again with its action. It fails if a control is missing, has the wrong name or doesn't respond.
 
-It runs on the release PR and on PRs labelled `accessibility`. To run it on any branch, use `gh workflow run voiceover.yml --ref <branch>`. What VoiceOver said is in the run's summary, and the `voiceover` artifact has the same text with a picture of each step. Add a check to the script when you add a control to the card.
+It runs every Monday on `main` and on PRs labelled `accessibility`, not on the release PR, so releases don't wait for it. To run it on any branch, use `gh workflow run voiceover.yml --ref <branch>`. What VoiceOver said is in the run's summary, and the `voiceover` artifact has the same text with a picture of each step. Add a check to the script when you add a control to the card.
 
 It can't check everything:
 
