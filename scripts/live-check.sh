@@ -27,6 +27,7 @@ WARBLE_INSTALL_DEST="$destination" bash "$work/install.sh" --no-open || fail "th
 installed="$(plist CFBundleShortVersionString "$app/Contents/Info.plist")"
 [ "$installed" = "$version" ] || fail "the install command installed $installed, not $version"
 codesign --verify --deep --strict "$app" || fail "the installed app's signature doesn't verify"
+xcrun stapler validate -q "$app" || fail "the installed app has no notarization ticket, so a downloaded copy would warn"
 echo "ok  the install command installs $name $version"
 
 [ "$(plist SUFeedURL "$app/Contents/Info.plist")" = "$repository/releases/latest/download/appcast.xml" ] || fail "the installed app reads a different update file"
@@ -56,6 +57,10 @@ fetch "$feed_zip" -o "$work/update.zip" || fail "couldn't download the update, $
 fetch "$repository/releases/download/v$version/SHA256SUMS" -o "$work/SHA256SUMS" || fail "couldn't download the checksums"
 checksum="$(awk -v zip="${feed_zip##*/}" '$2 == zip { print $1 }' "$work/SHA256SUMS")"
 [ "$(shasum -a 256 "$work/update.zip" | cut -d ' ' -f 1)" = "$checksum" ] || fail "the update doesn't match its published checksum"
+
+fetch "$repository/releases/latest/download/$name.zip" -o "$work/download.zip" || fail "the website's download button links to a file that isn't there"
+[ "$(shasum -a 256 "$work/download.zip" | cut -d ' ' -f 1)" = "$checksum" ] || fail "the website's download isn't the $name $version release"
+echo "ok  the website's download button gets $name $version"
 
 cat > "$work/verify.swift" <<'SWIFT'
 import CryptoKit
