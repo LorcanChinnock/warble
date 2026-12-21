@@ -21,6 +21,8 @@ scripts/comments.py --update-baseline # rewrite the baseline from today's counts
 
 It parses each language, so text inside a string or a YAML block (such as the review prompt in `claude-code-review.yml`) is not a comment. It skips `Vendor/` and doesn't count tool directives: shebangs, `# shellcheck`, `# macOS: <reason>` above a macOS `runs-on`, `// swift-tools-version`, `/* @directive */` markers such as `/* @vite-ignore */`, `x-release-please` markers, and the version tag after a pinned `uses:` SHA.
 
+If you change `comments.py`, add the case that prompted it to `scripts/comments-cases/` and mark each real comment line `HIT`. `scripts/comments-test.py`, which `make lint` runs, fails if any marked line is missed or any other line is counted.
+
 ## Arguments
 
 `/delete-comment` sweeps everything still in the baseline. `/delete-comment <path or folder>` sweeps only that path. If lint failed on a new comment, sweep the files it named.

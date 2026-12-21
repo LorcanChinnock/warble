@@ -44,4 +44,5 @@ if [ -n "$hits" ]; then
     exit 1
 fi
 
+python3 scripts/comments-test.py
 python3 scripts/comments.py --check
