@@ -128,9 +128,9 @@ jobs:
         timeout-minutes: 5
         run: |
           docs/demo/build.sh
-          scripts/smoke-test.sh build/WarbleDev.app
+          scripts/smoke.sh build/WarbleDev.app
         env:
-          SMOKE_TEST_PLAYER: docs/demo/build/WarbleDemo.app
+          SMOKE_PLAYER: docs/demo/build/WarbleDemo.app
       - name: Keep the crash reports
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
