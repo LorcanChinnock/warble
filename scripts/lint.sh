@@ -46,3 +46,7 @@ fi
 
 python3 scripts/comments-test.py
 python3 scripts/comments.py --check
+
+if command -v actionlint > /dev/null; then
+    actionlint
+fi
