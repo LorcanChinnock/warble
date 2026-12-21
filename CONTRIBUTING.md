@@ -41,6 +41,7 @@ Only one WarbleDev runs at a time. Xcode's Run and `make run` both go through `s
 | `make strings` | Add new strings to `Resources/Localizable.xcstrings` and drop unused ones |
 | `make bundle` | Archive a universal Release `build/WarbleDev.app`, as Product › Archive does, and keep the archive with its dSYMs |
 | `make dist` | Build a universal (Apple Silicon and Intel) `build/Warble.zip` and `build/Warble.dmg`, as the release workflow does |
+| `make dmg` | Build `build/Warble.dmg` from `build/Warble.app` (run `make dist` first), then mount it and check the app, the Applications link and the signature (`scripts/dmg.sh`) |
 | `make icon` | Regenerate the app icon in `Resources/Assets.xcassets` from `scripts/make-icon.swift`. Its bars come from `Sources/WarbleModel/Design/IconBars.swift`, which the menu bar icon draws too |
 | `make clean` | Remove build output |
 

@@ -27,4 +27,11 @@ if [ -n "$identity" ] && [ "$identity" != "-" ]; then
     codesign --force --sign "$identity" ${flags[@]+"${flags[@]}"} "$dmg"
     codesign --verify --strict "$dmg"
 fi
+work="$(mktemp -d)"
+mount="$work/mount"
+hdiutil attach -nobrowse -readonly -mountpoint "$mount" "$dmg" > /dev/null
+trap 'hdiutil detach "$mount" -quiet 2>/dev/null || true; rm -rf "$work"' EXIT
+[ -d "$mount/$name.app" ] || { echo "error: $dmg has no $name.app" >&2; exit 1; }
+[ "$(readlink "$mount/Applications")" = /Applications ] || { echo "error: $dmg has no Applications link" >&2; exit 1; }
+codesign --verify --deep --strict "$mount/$name.app"
 echo "Wrote $dmg"

@@ -4,7 +4,7 @@ TEST_ACTION ?= test
 XCODEBUILD := scripts/xcodebuild.sh
 DESTINATION := -destination 'platform=macOS,arch=$(shell uname -m)'
 
-.PHONY: build build-tests test e2e test-install test-uninstall coverage test-linux perf lint strings bundle run stop dist notarize icon clean
+.PHONY: build build-tests test e2e test-install test-uninstall coverage test-linux perf lint strings bundle run stop dist dmg notarize icon clean
 
 build:
 	$(XCODEBUILD) -scheme Warble -configuration Debug $(DESTINATION) -quiet build $(ARGS)
@@ -57,6 +57,9 @@ dist: export WARBLE_RELEASE = 1
 dist: bundle
 	ditto -c -k --keepParent build/Warble.app build/Warble.zip
 	@echo "Wrote build/Warble.zip"
+	scripts/dmg.sh build/Warble.app
+
+dmg:
 	scripts/dmg.sh build/Warble.app
 
 notarize:
