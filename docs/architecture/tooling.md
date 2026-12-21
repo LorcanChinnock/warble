@@ -26,6 +26,7 @@ Code in Warble has no comments, so the reasons behind lines that aren't obvious 
 
 ### CI (`.github/workflows/ci.yml`, `warm-cache.yml`)
 
+- **macOS 27 keeps the user's privacy database elsewhere.** It moved from `~/Library` to a protected container under `/private/var/containers`, so the script finds it there, as GitHub's own runner setup does (`configure-tccdb-macos-27.sh` in `actions/runner-images`). (`scripts/ci-allow-ui-automation.sh`)
 - **`other-macs` runs only on the release PR and PRs labelled `all-macs`.** The free plan runs 5 macOS jobs at once. The Intel run doesn't block, because Intel is best effort, as in Shot. `actionlint.yaml` lists `xcode-27`, GitHub's macOS 27 runner, which actionlint 1.7.12 doesn't know. (`ci.yml`, `.github/actionlint.yaml`)
 - **actionlint checks the workflow files.** `release.yml` only runs on a push to `main`, so a mistake in it showed up after merging. `linux` installs a pinned actionlint, checked against its published checksum. Lint also runs it on a Mac when installed. (`ci.yml`, `linux`, `scripts/lint.sh`)
 - **Two required checks.** `linux` lints and runs WarbleModel's tests on Linux, which keeps it portable. `macos` passes only when `checks`, `adapter` and `adapter-macos-15` do, so an Apple-side break can't reach main. `checks` builds the app and runs every macOS test. Both are required by name in main's ruleset, and `linux` is one job because each job's Linux minutes round up. (`ci.yml`, `linux`, `macos`, `checks`)
