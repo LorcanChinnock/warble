@@ -100,18 +100,6 @@ const software = {
   </section>
 </Base>
 
-<script>
-  const openTarget = () => {
-    const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
-    const folded = target && target.closest('details');
-    if (!folded) return;
-    folded.open = true;
-    target.scrollIntoView();
-  };
-  addEventListener('hashchange', openTarget);
-  openTarget();
-</script>
-
 <style>
   .features { padding: 120px 0 100px; }
   .features h2 { max-width: 13em; margin-left: var(--gutter); }
