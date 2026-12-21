@@ -50,8 +50,8 @@ jobs:
           persist-credentials: false
       - name: Trust the checkout
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
-      - name: Install Python
-        run: command -v python3 > /dev/null || (apt-get update && apt-get install -y --no-install-recommends python3)
+      - name: Install Python and curl
+        run: (command -v python3 && command -v curl) > /dev/null || (apt-get update && apt-get install -y --no-install-recommends python3 curl ca-certificates)
       - name: Install actionlint
         env:
           VERSION: 1.7.12
