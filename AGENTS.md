@@ -106,6 +106,8 @@ Agents load only this file, so read a feature's note before you change that feat
 - Put a `# macOS: <reason>` comment above each macOS `runs-on` in `.github/workflows/`, saying why the job can't run on Linux, since macOS jobs queue.
 - Don't use `NSFont.monospacedSystemFont`; on macOS 27 it crashes text drawing once the font has been released and is made again (shot#1639).
 
+- When `actionlint` is installed, it checks the workflow files; the `linux` CI job always installs it.
+
 ## CI
 
 The repository is public, so GitHub's runners are free, but the free plan runs only 5 macOS jobs at once, so macOS runs can queue (`.github/workflows/ci.yml`):
