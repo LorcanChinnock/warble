@@ -6,7 +6,6 @@ import { resolve } from 'node:path';
 import { visit } from 'unist-util-visit';
 import { commandWords } from './command.ts';
 import { readGuide } from './guide-files.ts';
-import { motionToggle } from './motion-toggle.ts';
 import { rehypeRepoLinks } from './rehype.ts';
 
 export { groups } from './guide-files.ts';
@@ -16,7 +15,6 @@ export interface GuidePage {
   title: string;
   summary: string;
   group: string;
-  minutes: number;
   html: string;
   headings: { depth: number; slug: string; text: string }[];
 }
@@ -60,7 +58,7 @@ function webpSize(path: string): [number, number] | undefined {
 function rehypeMedia() {
   return (tree: any) => {
     let first = true;
-    visit(tree, 'element', (node: any, index?: number, parent?: any) => {
+    visit(tree, 'element', (node: any) => {
       if (node.tagName !== 'img') return;
       if (!first) Object.assign(node.properties, { loading: 'lazy', decoding: 'async' });
       first = false;
@@ -80,11 +78,10 @@ function rehypeMedia() {
       node.tagName = 'video';
       node.properties = {
         className: ['loop'], muted: true, loop: true, playsInline: true, disablePictureInPicture: true,
-        preload: 'none', poster: `/media/${name}.webp`, ariaLabel: label,
+        preload: 'none', poster: `/media/${name}.webp`, ariaLabel: label, tabIndex: 0, role: 'button', ariaPressed: 'false',
         ...(size && { width: Math.round(size[0] / 2), height: Math.round(size[1] / 2) }),
       };
       node.children = ['webm', 'mp4'].map((type) => ({ type: 'element', tagName: 'source', properties: { src: `/media/${name}.${type}`, type: `video/${type}` }, children: [] }));
-      parent.children.splice(index! + 1, 0, { type: 'raw', value: motionToggle });
     });
   };
 }
@@ -155,12 +152,11 @@ for (const { slug, headings } of rendered) {
   for (const h of headings) anchors[h.slug] ??= `/docs/${slug}/#${h.slug}`;
 }
 
-export const pages: GuidePage[] = rendered.map(({ slug, title, summary, group, headings, html, markdown }) => ({
+export const pages: GuidePage[] = rendered.map(({ slug, title, summary, group, headings, html }) => ({
   slug,
   title,
   summary,
   group,
-  minutes: Math.max(1, Math.round(markdown.split(/\s+/).filter(Boolean).length / 200)),
   headings,
   html: html
     .replace(/href="#([^"]+)"/g, (match, id) => (anchors[id] ? `href="${anchors[id]}"` : match))

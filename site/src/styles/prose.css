@@ -1,0 +1,36 @@
+.prose { font-size: 18px; line-height: 1.65; }
+.prose :is(h2, h3) { scroll-margin-top: 92px; }
+.prose p { max-width: 64ch; margin: 1em 0; }
+.prose li { max-width: 60ch; }
+.prose h2 { margin: 2em 0 0.55em; font-size: 32px; font-weight: 500; line-height: 1.15; letter-spacing: -0.035em; }
+.prose h3 { margin: 1.8em 0 0.4em; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+.prose :is(ul, ol) { padding-left: 1.35em; }
+.prose li + li { margin-top: 0.5em; }
+.prose li::marker { color: var(--soft); font-weight: 600; font-variant-numeric: tabular-nums; }
+.prose :is(strong, b) { font-weight: 600; }
+.prose img, .prose video.loop { display: block; max-width: 100%; height: auto; margin: 24px 0; border-radius: 16px; }
+.prose video.loop { cursor: pointer; }
+.prose video.loop:focus-visible { outline-offset: 4px; border-radius: 16px; }
+.prose figure { margin: 30px 0; padding: 34px; border-radius: 26px; background: var(--raise-2); }
+.prose figure img { margin: 0 auto; border-radius: 0; filter: drop-shadow(0 18px 28px rgb(0 0 0 / 0.28)); }
+.prose figcaption { margin-top: 20px; color: var(--soft); font-size: 16px; text-align: center; }
+.prose code:not(.command code) { padding: 0.12em 0.38em; border-radius: 6px; background: var(--raise-2); font: 0.86em var(--mono); overflow-wrap: anywhere; }
+.prose pre { max-width: 680px; margin: 22px 0; padding: 16px 20px; overflow-x: auto; border-radius: 18px; background: var(--raise) !important; font: 14px/1.6 var(--mono); }
+.prose pre code { padding: 0; background: none; }
+@media (prefers-color-scheme: dark) {
+  .prose .astro-code, .prose .astro-code span { color: var(--shiki-dark) !important; }
+}
+.prose .command { max-width: 680px; margin: 22px 0; }
+.prose table { display: block; width: 100%; margin: 24px 0; border-collapse: collapse; overflow-x: auto; font-size: 17px; }
+.prose :is(th, td) { padding: 12px 18px 12px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.prose th { font-weight: 600; }
+.prose .callout { max-width: 68ch; margin: 26px 0; padding: 20px 24px; border-radius: 18px; background: var(--raise-2); }
+.prose .callout p { margin: 0; }
+.prose .callout p + p { margin-top: 0.6em; }
+.prose .callout-label { font-weight: 600; }
+.prose .small { color: var(--soft); font-size: 16px; }
+.prose > .clip, .prose header .clip { aspect-ratio: 16 / 9.4; margin: 34px 0 12px; }
+@media (max-width: 600px) {
+  .prose figure { padding: 18px; }
+  .prose header .clip { --reel: 86%; aspect-ratio: 5 / 4; }
+}
