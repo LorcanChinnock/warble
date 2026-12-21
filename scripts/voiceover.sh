@@ -16,11 +16,22 @@ mkdir -p "$out"
 ask() { perl -e 'alarm 15; exec @ARGV' osascript -e "$1" 2>&1; }
 under() { ask 'tell application "VoiceOver" to return text under cursor of vo cursor'; }
 said() { ask 'tell application "VoiceOver" to return content of last phrase'; }
+snapshot() { printf '%s|%s' "$(under)" "$(said)"; }
+await() {
+    local deadline=$((SECONDS + $1 + 1))
+    shift
+    until "$@"; do
+        [ "$SECONDS" -lt "$deadline" ] || return 1
+        sleep 0.2
+    done
+}
+changed_from() { [ "$(snapshot)" != "$1" ]; }
 press() {
-    local modifiers=""
+    local modifiers="" before
     [ -z "${2:-}" ] || modifiers=" using {$2}"
+    before=$(snapshot)
     ask "tell application \"System Events\" to key code $1$modifiers" >/dev/null
-    sleep "${3:-1}"
+    await "${3:-1}" changed_from "$before"
 }
 vo_keys='control down, option down'
 right() { press 124 "$vo_keys"; }
@@ -40,11 +51,35 @@ expect() {
     fi
 }
 
+card_controls=('Open the app' 'Position slider' 'Shuffle button' 'Previous track' '(Pause|Play) button'
+    'Next track' 'Repeat button' '(Mute|Unmute) button' 'Volume slider' 'Output pop up')
+
+index_of() {
+    local i
+    for i in "${!card_controls[@]}"; do
+        if printf '%s' "$1" | grep -qE "${card_controls[$i]}"; then
+            echo "$i"
+            return
+        fi
+    done
+    return 1
+}
+
 find_control() {
-    local move
-    for move in left left left left left left left left left left left left right right right right right right right right right right right right; do
-        under | grep -qE "$1" && return
-        "$move"
+    local from to move step here previous
+    if from=$(index_of "$(under)") && to=$(index_of "$1"); then
+        for ((step = from; step < to; step++)); do right; done
+        for ((step = from; step > to; step--)); do left; done
+    fi
+    for move in left right; do
+        previous=""
+        for step in $(seq 1 12); do
+            here=$(under)
+            printf '%s' "$here" | grep -qE "$1" && return
+            [ "$here" != "$previous" ] || break
+            previous=$here
+            "$move"
+        done
     done
 }
 
@@ -66,17 +101,22 @@ allow_scripting() {
     defaults write com.apple.HIToolbox AppleDictationAutoEnable -bool false
 }
 
+voiceover_answers() { ask 'tell application "VoiceOver" to return text under cursor of vo cursor' >/dev/null; }
+on_finder() { under | grep -qE "$finder"; }
+notch_is() { [ "$(notch_state)" = "$1" ]; }
+
 start() {
     defaults write dev.lorcan.Warble.dev SUHasLaunchedBefore -bool true
     (/System/Library/CoreServices/VoiceOver.app/Contents/MacOS/VoiceOverStarter &) 2>/dev/null
-    sleep 8
+    await 20 voiceover_answers
     ask 'tell application "Finder" to open home' >/dev/null
     ask 'tell application "Finder" to activate' >/dev/null
-    sleep 3
+    await 5 on_finder
     press 124
     expect "VoiceOver before Warble opens" "$(under)" "$finder"
     "$app/Contents/MacOS/WarbleDev" -notchPreviewState resting 2>/dev/null &
-    sleep 6
+    await 15 notch_is resting
+    sleep 1
     expect "VoiceOver once the notch has appeared" "$(under)" "$finder"
 }
 
@@ -89,6 +129,7 @@ press 125
 expect "menu's first item" "$(said)" 'Open the Notch'
 picture 1-menu
 press 36 "" 4
+await 6 notch_is expanded
 expect "notch after choosing it" "$(notch_state)" expanded
 expect "first thing read" "$(under)" 'Now playing: Preview track .* by Preview artist'
 picture 2-card
@@ -140,6 +181,7 @@ press 53
 expect "notch after closing the output menu" "$(notch_state)" expanded
 
 press 53 "" 3
+await 6 notch_is resting
 expect "notch after Esc" "$(notch_state)" resting
 front=$(ask 'tell application "System Events" to return name of first process whose frontmost is true')
 expect "app in front after Esc" "$front" Finder
@@ -157,6 +199,7 @@ press 125
 expect "action on the closed notch" "$(said)" 'Open the Notch'
 picture 7-action
 press 36 "" 4
+await 6 notch_is expanded
 expect "notch after the action" "$(notch_state)" expanded
 picture 8-reopened
 
