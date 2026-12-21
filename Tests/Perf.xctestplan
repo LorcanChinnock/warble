@@ -13,7 +13,9 @@
         "key" : "WARBLE_PERF",
         "value" : "1"
       }
-    ]
+    ],
+    "language" : "en",
+    "region" : "US"
   },
   "testTargets" : [
     {

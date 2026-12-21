@@ -46,6 +46,8 @@ jobs:
     container: swift:6.3
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
       - name: Lint
         run: scripts/lint.sh
       - name: Restore the build
@@ -66,6 +68,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           submodules: true
+          persist-credentials: false
       - name: Resolve packages
         run: scripts/xcodebuild.sh -scheme Warble -resolvePackageDependencies -onlyUsePackageVersionsFromResolvedFile
       - name: Build
@@ -116,6 +119,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           submodules: true
+          persist-credentials: false
       - name: Build WarbleDev.app
         run: |
           make bundle
