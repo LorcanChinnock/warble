@@ -188,7 +188,7 @@ gh variable set RELEASE_APP_CLIENT_ID                          # paste the app's
 gh secret set RELEASE_APP_PRIVATE_KEY < warble-release.private-key.pem
 ```
 
-Each release also attaches `SHA256SUMS` and a build provenance attestation. To check a direct download, run `shasum -a 256 -c SHA256SUMS` and `gh attestation verify Warble-vX.Y.Z.zip -R LorcanChinnock/warble`.
+Each release also attaches `Warble.zip`, the same file under a name that never changes for the website's download button, plus `SHA256SUMS` and a build provenance attestation. To check a direct download, run `shasum -a 256 -c SHA256SUMS` and `gh attestation verify Warble-vX.Y.Z.zip -R LorcanChinnock/warble`.
 
 The certificate and the API key come from an Apple Developer Program membership, and Shot and Warble share them. Create the Developer ID Application certificate in Xcode (Settings › Apple Accounts › Manage Certificates), then export it from Keychain Access as `developer-id.p12`. Create the API key in App Store Connect under Users and Access › Integrations, with the Developer role. Apple lets you download the `.p8` once, so back it up.
 
