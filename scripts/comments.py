@@ -141,6 +141,7 @@ def scan_hash(lines, path):
     block_is_shell = False
     shell = not yaml and not path.endswith(".py")
     quote = None
+    block_quote = None
     for i, line in enumerate(lines):
         stripped = line.strip()
         if heredoc is not None:
@@ -151,14 +152,22 @@ def scan_hash(lines, path):
             indent = len(line) - len(line.lstrip())
             if block_indent is not None:
                 if stripped == "" or indent > block_indent:
-                    if block_is_shell and stripped.startswith("#"):
-                        spans.append((i, line.index("#"), len(line)))
+                    if block_is_shell:
+                        if block_quote is None and stripped.startswith("#"):
+                            spans.append((i, line.index("#"), len(line)))
+                        else:
+                            column, block_quote = inline_hash(line, block_quote, False)
+                            if column is not None:
+                                spans.append((i, column, len(line)))
                     continue
                 block_indent = None
+                block_quote = None
             m = re.match(r"^(\s*)(-\s+)?([\w-]+):\s*[|>][-+]?\s*(#.*)?$", line)
             if m:
                 block_indent = len(m.group(1)) + (len(m.group(2)) if m.group(2) else 0)
                 block_is_shell = m.group(3) == "run"
+        if not shell:
+            quote = None
         if quote is None and stripped.startswith("#"):
             spans.append((i, line.index("#"), len(line)))
             continue
@@ -166,20 +175,40 @@ def scan_hash(lines, path):
         if m and shell:
             heredoc = m.group(1)
             continue
-        if not shell:
-            quote = None
-        for j, ch in enumerate(line):
-            if quote:
-                if ch == "\\" and quote == '"':
-                    continue
-                if ch == quote:
-                    quote = None
-            elif ch in ("'", '"'):
-                quote = ch
-            elif ch == "#" and j > 0 and line[j - 1] in " \t" and (j < 2 or line[j - 2] != "$"):
-                spans.append((i, j, len(line)))
-                break
+        column, quote = inline_hash(line, quote, yaml)
+        if column is not None:
+            spans.append((i, column, len(line)))
     return spans
+
+
+YAML_SCALAR_STARTS = ":-[{,"
+
+
+def opens_yaml_quote(line, j):
+    before = line[:j].rstrip()
+    return before == "" or before[-1] in YAML_SCALAR_STARTS
+
+
+def inline_hash(line, quote, yaml):
+    j = 0
+    n = len(line)
+    while j < n:
+        ch = line[j]
+        if quote:
+            if ch == "\\" and quote == '"':
+                j += 2
+                continue
+            if ch == quote:
+                quote = None
+        elif ch == "\\" and not yaml:
+            j += 2
+            continue
+        elif ch in ("'", '"') and (not yaml or opens_yaml_quote(line, j)):
+            quote = ch
+        elif ch == "#" and j > 0 and line[j - 1] in " \t" and (j < 2 or line[j - 2] != "$"):
+            return j, quote
+        j += 1
+    return None, quote
 
 
 def scan_astro(lines):
