@@ -18,7 +18,7 @@ under() { ask 'tell application "VoiceOver" to return text under cursor of vo cu
 said() { ask 'tell application "VoiceOver" to return content of last phrase'; }
 snapshot() { printf '%s|%s' "$(under)" "$(said)"; }
 await() {
-    local deadline=$((SECONDS + $1))
+    local deadline=$((SECONDS + $1 + 1))
     shift
     until "$@"; do
         [ "$SECONDS" -lt "$deadline" ] || return 1
