@@ -15,7 +15,7 @@ npm run preview   # build, then serve dist/ with wrangler, _redirects and _heade
 - The version shown on the site comes from `.release-please-manifest.json`, read at build time (`src/lib/release.ts`).
 - The look is "Close up": a real Mac, real footage of Warble and not much else. [`DESIGN.md`](DESIGN.md) has the colours, type and rules, and [`PRODUCT.md`](../PRODUCT.md) says who the site is for. Light and dark follow the system. The font, Onest, is in `public/fonts` with its licence, since the Content-Security-Policy allows only `'self'`. The tokens are at the top of `src/styles/global.css`.
 - The home page's player and clips are recordings in `src/footage`, over pictures in `src/art`. [`studio/`](studio/README.md) records and renders both.
-- `npm run media` turns the 2× recordings in `docs/media` (`scrub.mp4` and `volume.mp4`) into the looping videos and posters in `public/media/` (needs ffmpeg, and `cwebp` if your ffmpeg can't write WebP). The guide plays a GIF as its clip when one exists, since the clip stays sharp on a Retina screen. `npm run icons` regenerates the favicons and the social card from `docs/icon.png`. Run them after changing those files and commit the output.
+- `npm run media` turns the 2× recordings in `docs/media` (`scrub.mp4` and `volume.mp4`) into the looping videos and posters in `public/media/` (needs ffmpeg, and `cwebp` if your ffmpeg can't write WebP). The guide plays a GIF as its clip when one exists, since the clip stays sharp on a Retina screen. `npm run icons` regenerates the favicons from `docs/icon.png`, and `npm run og` the social cards (needs Chrome and ffmpeg). Run them after changing those files and commit the output.
 
 ## Deploying
 
