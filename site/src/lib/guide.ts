@@ -126,11 +126,11 @@ function rehypeCopyCommands() {
       const command = code && textOf(code).trim();
       if (language !== 'sh' || !command || command.includes('\n')) return;
       node.tagName = 'div';
-      node.properties = { className: ['copy', 'card'] };
+      node.properties = { className: ['command'] };
       node.children = [
         { type: 'element', tagName: 'code', properties: {}, children: commandNodes(command) },
-        { type: 'element', tagName: 'button', properties: { type: 'button', className: ['button', 'small', 'quiet'], dataCopy: command }, children: [{ type: 'text', value: 'Copy' }] },
-        { type: 'element', tagName: 'span', properties: { className: ['status'], ariaLive: 'polite' }, children: [] },
+        { type: 'element', tagName: 'button', properties: { type: 'button', dataCopy: command }, children: [{ type: 'text', value: 'Copy' }] },
+        { type: 'element', tagName: 'span', properties: { className: ['status'], role: 'status' }, children: [] },
       ];
     });
 }

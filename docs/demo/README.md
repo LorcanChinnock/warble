@@ -20,7 +20,8 @@ To start somewhere else, pass `--args`:
 open docs/demo/build/WarbleDemo.app --args --track 3 --paused
 ```
 
-- `--track N` starts on track 1 to 4.
+- `--track N` starts on track N, counting from 1.
 - `--paused` starts paused, for the notch after a pause.
+- `--songs FILE` plays the songs in a JSON list instead, each with its `title`, `artist`, `album`, `duration` in seconds and the path to its `cover`. The website's recordings use [`site/studio/songs.json`](../../site/studio/songs.json). With it, Previous always restarts the song, so every take runs the same way.
 
 Quit it with `pkill -x WarbleDemo`. The tracks and their art are fixed, so a re-shoot lines up with the last one. Record with Shot and keep the clips in `docs/media`, where `site/scripts/media.sh` picks them up.

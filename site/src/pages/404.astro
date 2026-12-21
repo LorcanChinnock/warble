@@ -1,4 +1,5 @@
 ---
+import '../styles/legacy.css';
 import Base from '../layouts/Base.astro';
 import NotchStill from '../components/NotchStill.astro';
 import ScreenCrop from '../components/ScreenCrop.astro';
@@ -8,7 +9,7 @@ import ScreenCrop from '../components/ScreenCrop.astro';
   <section class="lost">
     <div class="narrow">
       <ScreenCrop height={170} app="Finder" label="An empty notch opened to a one-line note that reads Nothing playing">
-        <NotchStill state="note" />
+        <NotchStill />
       </ScreenCrop>
       <h1>Page not found</h1>
       <p class="sub">Nothing playing here. The page may have moved, or the link may be wrong.</p>

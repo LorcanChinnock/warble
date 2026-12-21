@@ -1,0 +1,65 @@
+[
+  {
+    "title": "Long Way Round",
+    "artist": "Ochre Highway",
+    "album": "Copper Season",
+    "duration": 222,
+    "cover": "albums/copper-season.jpg"
+  },
+  {
+    "title": "Room Twelve",
+    "artist": "Tilda Rook",
+    "album": "Vacancy",
+    "duration": 198,
+    "cover": "albums/vacancy.jpg"
+  },
+  {
+    "title": "Slack Water",
+    "artist": "Harbour Lane",
+    "album": "Undertow",
+    "duration": 247,
+    "cover": "albums/undertow.jpg"
+  },
+  {
+    "title": "Paper Walls",
+    "artist": "Oda Fenwick",
+    "album": "Pale Rooms",
+    "duration": 231,
+    "cover": "albums/pale-rooms.jpg"
+  },
+  {
+    "title": "Last Boat Home",
+    "artist": "Pier Nine Choir",
+    "album": "Night Ferry",
+    "duration": 264,
+    "cover": "albums/night-ferry.jpg"
+  },
+  {
+    "title": "Tall Grass",
+    "artist": "The Potting Sheds",
+    "album": "Hothouse",
+    "duration": 205,
+    "cover": "albums/hothouse.jpg"
+  },
+  {
+    "title": "Blue Ticket",
+    "artist": "Coat Check Trio",
+    "album": "After Eleven",
+    "duration": 318,
+    "cover": "albums/after-eleven.jpg"
+  },
+  {
+    "title": "Second Moon",
+    "artist": "Velour Planet",
+    "album": "Far Side",
+    "duration": 239,
+    "cover": "albums/far-side.jpg"
+  },
+  {
+    "title": "Sugar Rush",
+    "artist": "Sherbet Parade",
+    "album": "Sweet",
+    "duration": 186,
+    "cover": "albums/sweet-enough.jpg"
+  }
+]

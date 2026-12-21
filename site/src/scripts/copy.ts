@@ -18,6 +18,6 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')
     reset = setTimeout(() => {
       button.textContent = 'Copy';
       status.textContent = '';
-    }, 1600);
+    }, 2600);
   });
 }

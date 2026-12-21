@@ -1,0 +1,26 @@
+move 210 250 10
+wait 400
+quit WarbleDemo
+wait 3600
+mark start
+wait 500
+start --track 3
+mark asked
+wait 4600
+move 20 12 900
+mark inside
+wait 900
+move 0 174 600
+wait 400
+mark press
+click
+wait 1200
+click
+wait 900
+move 190 258 800
+mark left
+wait 1500
+quit WarbleDemo
+mark end
+wait 2600
+mark gone
