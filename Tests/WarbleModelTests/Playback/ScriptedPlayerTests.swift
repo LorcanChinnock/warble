@@ -110,30 +110,30 @@ func commandsUseEachPlayersOwnTerms(player: ScriptedPlayer, command: PlaybackCom
     #expect(ScriptedPlayer.spotify.artworkScript == nil)
 }
 
-@Test func aPlayingPlayerComesBeforeAPausedOne() {
+@Test func aPlayingPlayerIsFollowedOverAPausedOneThatChangedLater() {
     var players = ScriptedNowPlaying()
-    players.update(.music, state(.music, playing: true))
-    players.update(.spotify, state(.spotify, playing: false))
+    players.update(.music, state(.music, playing: true), at: reported)
+    players.update(.spotify, state(.spotify, playing: false), at: reported.addingTimeInterval(1))
     #expect(players.current?.bundleIdentifier == "com.apple.Music")
 }
 
-@Test func theLastPlayerToChangeComesFirstOtherwise() {
+@Test func aNewSongInThePlayerThatStartedFirstDoesntTakeTheNotch() {
     var players = ScriptedNowPlaying()
-    players.update(.music, state(.music, playing: true))
-    players.update(.spotify, state(.spotify, playing: true))
-    #expect(players.current?.bundleIdentifier == "com.spotify.client")
-    players.update(.spotify, state(.spotify, playing: false))
-    players.update(.music, state(.music, playing: false))
-    #expect(players.current?.bundleIdentifier == "com.apple.Music")
+    players.update(.music, state(.music, playing: true), at: reported)
+    players.update(.spotify, state(.spotify, playing: true), at: reported.addingTimeInterval(1))
+    players.update(.music, state(.music, title: "Next", playing: true), at: reported.addingTimeInterval(2))
+    #expect(players.current == state(.spotify, playing: true))
+    players.update(.spotify, state(.spotify, title: "Next", playing: true), at: reported.addingTimeInterval(3))
+    #expect(players.current == state(.spotify, title: "Next", playing: true))
 }
 
 @Test func aPlayerThatQuitsHandsBackToTheOther() {
     var players = ScriptedNowPlaying()
-    players.update(.music, state(.music, playing: false))
-    players.update(.spotify, state(.spotify, playing: true))
-    players.update(.spotify, nil)
+    players.update(.music, state(.music, playing: false), at: reported)
+    players.update(.spotify, state(.spotify, playing: true), at: reported.addingTimeInterval(1))
+    players.update(.spotify, nil, at: reported.addingTimeInterval(2))
     #expect(players.current?.bundleIdentifier == "com.apple.Music")
     #expect(players.state(of: .spotify) == nil)
-    players.update(.music, nil)
+    players.update(.music, nil, at: reported.addingTimeInterval(3))
     #expect(players.current == nil)
 }
