@@ -13,16 +13,13 @@
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.4.0",
-    "@fontsource-variable/figtree": "^5.3.0",
-    "@fontsource-variable/fraunces": "^5.3.1",
-    "@fontsource/dm-mono": "^5.3.1",
-    "astro": "^7.5.0",
+    "astro": "^7.5.2",
     "unist-util-visit": "^5.2.0"
   },
   "devDependencies": {
     "pagefind": "^1.6.0",
     "sharp": "^0.35.6",
-    "wrangler": "^4.173.1"
+    "wrangler": "^4.176.0"
   },
   "overrides": {
     "css-what": "^8.1.0"

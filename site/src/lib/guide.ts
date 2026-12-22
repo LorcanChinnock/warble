@@ -6,7 +6,6 @@ import { resolve } from 'node:path';
 import { visit } from 'unist-util-visit';
 import { commandWords } from './command.ts';
 import { readGuide } from './guide-files.ts';
-import { motionToggle } from './motion-toggle.ts';
 import { rehypeRepoLinks } from './rehype.ts';
 
 export { groups } from './guide-files.ts';
@@ -16,13 +15,11 @@ export interface GuidePage {
   title: string;
   summary: string;
   group: string;
-  minutes: number;
   html: string;
   headings: { depth: number; slug: string; text: string }[];
 }
 
-const media = import.meta.glob<string>('../../../docs/media/*.gif', { query: '?url', import: 'default', eager: true });
-const mediaUrls = new Map(Object.entries(media).map(([path, url]) => [path.split('/').pop()!, `src="${url}"`]));
+const mediaUrls = new Map<string, string>();
 const stills = import.meta.glob<ImageMetadata>('../../../docs/media/*.{png,jpg}', { import: 'default', eager: true });
 for (const [path, still] of Object.entries(stills)) {
   const image = await getImage({ src: still, width: Math.round(still.width / 2), densities: [1, 2], format: 'webp', quality: 95 });
@@ -60,7 +57,7 @@ function webpSize(path: string): [number, number] | undefined {
 function rehypeMedia() {
   return (tree: any) => {
     let first = true;
-    visit(tree, 'element', (node: any, index?: number, parent?: any) => {
+    visit(tree, 'element', (node: any) => {
       if (node.tagName !== 'img') return;
       if (!first) Object.assign(node.properties, { loading: 'lazy', decoding: 'async' });
       first = false;
@@ -74,17 +71,17 @@ function rehypeMedia() {
       }
       const name = file.replace(/\.gif$/, '');
       const poster = resolve(process.cwd(), 'public/media', `${name}.webp`);
-      if (name === file || !existsSync(poster)) return;
+      if (name === file) return;
+      if (!existsSync(poster)) throw new Error(`${file} has no poster in site/public/media: run npm run media`);
       const size = webpSize(poster);
       const label = node.properties.alt ?? '';
       node.tagName = 'video';
       node.properties = {
         className: ['loop'], muted: true, loop: true, playsInline: true, disablePictureInPicture: true,
-        preload: 'none', poster: `/media/${name}.webp`, ariaLabel: label,
+        preload: 'none', poster: `/media/${name}.webp`, ariaLabel: label, tabIndex: 0, role: 'button', ariaPressed: 'false',
         ...(size && { width: Math.round(size[0] / 2), height: Math.round(size[1] / 2) }),
       };
       node.children = ['webm', 'mp4'].map((type) => ({ type: 'element', tagName: 'source', properties: { src: `/media/${name}.${type}`, type: `video/${type}` }, children: [] }));
-      parent.children.splice(index! + 1, 0, { type: 'raw', value: motionToggle });
     });
   };
 }
@@ -126,11 +123,11 @@ function rehypeCopyCommands() {
       const command = code && textOf(code).trim();
       if (language !== 'sh' || !command || command.includes('\n')) return;
       node.tagName = 'div';
-      node.properties = { className: ['copy', 'card'] };
+      node.properties = { className: ['command'] };
       node.children = [
         { type: 'element', tagName: 'code', properties: {}, children: commandNodes(command) },
-        { type: 'element', tagName: 'button', properties: { type: 'button', className: ['button', 'small', 'quiet'], dataCopy: command }, children: [{ type: 'text', value: 'Copy' }] },
-        { type: 'element', tagName: 'span', properties: { className: ['status'], ariaLive: 'polite' }, children: [] },
+        { type: 'element', tagName: 'button', properties: { type: 'button', dataCopy: command }, children: [{ type: 'text', value: 'Copy' }] },
+        { type: 'element', tagName: 'span', properties: { className: ['status'], role: 'status' }, children: [] },
       ];
     });
 }
@@ -155,12 +152,11 @@ for (const { slug, headings } of rendered) {
   for (const h of headings) anchors[h.slug] ??= `/docs/${slug}/#${h.slug}`;
 }
 
-export const pages: GuidePage[] = rendered.map(({ slug, title, summary, group, headings, html, markdown }) => ({
+export const pages: GuidePage[] = rendered.map(({ slug, title, summary, group, headings, html }) => ({
   slug,
   title,
   summary,
   group,
-  minutes: Math.max(1, Math.round(markdown.split(/\s+/).filter(Boolean).length / 200)),
   headings,
   html: html
     .replace(/href="#([^"]+)"/g, (match, id) => (anchors[id] ? `href="${anchors[id]}"` : match))

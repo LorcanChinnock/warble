@@ -1,6 +1,6 @@
 # The notch
 
-Read this before changing the panel, its states, hover, displays, scrolling or the keys it takes. Back to the [architecture index](../../CLAUDE.md#architecture).
+Read this before changing the panel, its states, hover, displays, scrolling or the keys it takes. Back to the [architecture index](../../AGENTS.md#architecture).
 
 ## Surfaces and displays
 
@@ -50,7 +50,7 @@ Every state's top corners flare outward into the screen's top edge by `NotchLayo
 
 ## Expanded: controls and volume
 
-While the pointer is over the playback bar (`Scrubber`), a label above it shows the time at the pointer and follows it, and while dragging, the time the drag will seek to. `ScrubberHandle.time(atX:width:duration:)` and `timeLabel(atX:width:duration:)` (WarbleModel) do the sum and write it as the elapsed time is, with `PlaybackState.positionLabel`. A track with no known length, such as a live stream, gets no label. `onContinuousHover` tracks the pointer only while the card, and so the bar, is in the view, and nothing is scheduled: the label redraws when the pointer moves. It fades in and out over `ScrubberHandle.growDuration` with the knob, at once with Reduce Motion, and VoiceOver skips it, since the bar already reads as a slider with its position.
+While the pointer is over the playback bar (`Scrubber`), a label above it shows the time at the pointer and follows it, and while dragging, the time the drag will seek to. `ScrubberHandle.time(atX:width:duration:)` and `timeLabel(atX:width:duration:)` (WarbleModel) do the sum and write it as the elapsed time is, with `PlaybackState.positionLabel`. A track with no known length, such as a live stream, gets no label. `onContinuousHover` tracks the pointer only while the card, and so the bar, is in the view, and nothing is scheduled: the label redraws when the pointer moves. No hover events arrive while the button is held, so the end of a drag sets the pointer itself with `ScrubberHandle.pointerX(afterReleaseAt:in:)`: the label stays at the time under the pointer, or goes if the pointer was let go off the bar. It fades in and out over `ScrubberHandle.growDuration` with the knob, at once with Reduce Motion, and VoiceOver skips it, since the bar already reads as a slider with its position.
 
 A title, artist or album on the expanded card that is wider than its room scrolls too (`MarqueeLine`, which measures it and asks `TitleScroll.scrolls(textWidth:width:…)`): it holds still for `TitleScroll.startDelay` (1.5 seconds) with its start in full, then loops through the same `ScrollingTitle`. The wait is a Core Animation `beginTime`, so nothing is scheduled and the hover → expand path is untouched. It scrolls only while the song plays and Reduce Motion is off; otherwise the line ends in "…". The animation ends when the card closes.
 

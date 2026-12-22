@@ -2,16 +2,12 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- Config/Warble.xcconfig sets these per build: WarbleDev for every build but `make dist`, which builds Warble.
-	     There's no CFBundleName or CFBundleDisplayName: macOS and Sparkle use the app's file name, WarbleDev or Warble,
-	     and Xcode would copy a name from here into InfoPlist.xcstrings, where it would override the other build's. -->
 	<key>CFBundleIdentifier</key>
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
-	<!-- The languages Resources/*.xcstrings translate into, so macOS shows the app in the first one the user prefers. -->
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>en</string>
@@ -44,10 +40,8 @@
 	<true/>
 	<key>NSAppleEventsUsageDescription</key>
 	<string>Warble shows and controls what Music and Spotify are playing, and can switch to the tab that's playing in your browser.</string>
-	<!-- Empty in WarbleDev, so the updater never starts and Sparkle can't replace a local build with a release. -->
 	<key>SUFeedURL</key>
 	<string>$(WARBLE_FEED_URL)</string>
-	<!-- Sparkle's generate_keys --account warble: CONTRIBUTING.md › Release secrets. -->
 	<key>SUPublicEDKey</key>
 	<string>c1GBjC8bB3xx0Em++xPuUuOFRQZP0LfCsLgoiir/sP0=</string>
 </dict>

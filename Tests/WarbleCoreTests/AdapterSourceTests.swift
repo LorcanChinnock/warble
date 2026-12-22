@@ -97,24 +97,14 @@ private func states(_ source: AdapterSource, count: Int, timeout: Duration = .se
     #expect(try adapter.commands().prefix(3) == ["stream --micros", "test", "stream --micros"])
 }
 
-@Test func aStreamIsNotStartedAgainWhenTheTestFails() async throws {
-    let adapter = try FakeAdapter(stream: "exit 1;", testStatus: 1)
-    defer { adapter.remove() }
-    let source = AdapterSource(paths: adapter.paths)
-    source.start()
-    defer { source.stop() }
-    _ = await states(source, count: 1)
-    try await Task.sleep(for: .seconds(AdapterSupervisor.restartDelays[0] + 1))
-    #expect(try adapter.commands() == ["stream --micros", "test"])
-}
-
-@Test func theStatesEndWhenTheAdapterGivesUp() async throws {
+@Test func whenTheTestFailsTheStreamIsNotStartedAgainAndTheStatesEnd() async throws {
     let adapter = try FakeAdapter(stream: "exit 1;", testStatus: 1)
     defer { adapter.remove() }
     let source = AdapterSource(paths: adapter.paths)
     source.start()
     defer { source.stop() }
     #expect(await states(source, count: 2) == [nil])
+    #expect(try adapter.commands() == ["stream --micros", "test"])
 }
 
 @Test func theAdapterIsFoundInTheAppsResources() throws {

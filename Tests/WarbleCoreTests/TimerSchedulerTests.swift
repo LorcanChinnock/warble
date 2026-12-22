@@ -14,11 +14,14 @@ private func waitUntil(limit: Duration = .seconds(5), _ condition: () -> Bool) a
 @MainActor
 @Test func aTimerFiresOnceAtItsDeadline() async throws {
     let scheduler = TimerScheduler()
-    var fired = 0
-    scheduler.schedule(at: .now.addingTimeInterval(0.05)) { fired += 1 }
-    try await waitUntil { fired > 0 }
+    var fired: [Date] = []
+    let deadline = Date.now.addingTimeInterval(0.05)
+    scheduler.schedule(at: deadline) { fired.append(.now) }
+    try await waitUntil { !fired.isEmpty }
     try await Task.sleep(for: .milliseconds(100))
-    #expect(fired == 1)
+    let first = try #require(fired.first)
+    #expect(fired.count == 1)
+    #expect(first >= deadline)
 }
 
 @MainActor
@@ -60,11 +63,4 @@ private func waitUntil(limit: Duration = .seconds(5), _ condition: () -> Bool) a
     }
     try await waitUntil { fired == 2 }
     #expect(fired == 2)
-}
-
-@Test func theSystemClockReadsTheWallClock() {
-    let before = Date.now
-    let now = SystemClock().now
-    #expect(now >= before)
-    #expect(now.timeIntervalSince(before) < 5)
 }

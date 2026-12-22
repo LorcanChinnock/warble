@@ -1,16 +1,22 @@
 import AppKit
 import MediaPlayer
 
+let songList = CommandLine.arguments.firstIndex(of: "--songs").map { CommandLine.arguments[$0 + 1] }
+let songs = try songList.map(Track.load) ?? Track.all
+
 @MainActor
 final class Player {
-    private let tracks = Track.all
+    private let tracks: [Track]
+    private let previousRestarts: Bool
     private var index = 0
     private var position: TimeInterval = 0
     private var playing = true
     private var startedAt = Date()
     private var artwork: [MPMediaItemArtwork]
 
-    init() {
+    init(tracks: [Track], previousRestarts: Bool) {
+        self.tracks = tracks
+        self.previousRestarts = previousRestarts
         artwork = tracks.map(Player.makeArtwork)
     }
 
@@ -28,14 +34,14 @@ final class Player {
         commands.pauseCommand.addTarget { _ in Player.run { $0.playing = false } }
         commands.togglePlayPauseCommand.addTarget { _ in Player.run { $0.playing.toggle() } }
         commands.nextTrackCommand.addTarget { _ in Player.run { $0.move(1) } }
-        commands.previousTrackCommand.addTarget { _ in Player.run { $0.move(-1) } }
+        commands.previousTrackCommand.addTarget { _ in Player.run { $0.previous() } }
         commands.changePlaybackPositionCommand.addTarget { event in
             let time = (event as? MPChangePlaybackPositionCommandEvent)?.positionTime ?? 0
             return Player.run { $0.position = time }
         }
     }
 
-    static let shared = Player()
+    static let shared = Player(tracks: songs, previousRestarts: songList != nil)
 
     private nonisolated static func run(_ change: @MainActor (Player) -> Void) -> MPRemoteCommandHandlerStatus {
         MainActor.assumeIsolated {
@@ -49,6 +55,10 @@ final class Player {
     private func settle() {
         if playing { position += Date().timeIntervalSince(startedAt) }
         startedAt = Date()
+    }
+
+    private func previous() {
+        if previousRestarts { position = 0 } else { move(-1) }
     }
 
     private func move(_ step: Int) {

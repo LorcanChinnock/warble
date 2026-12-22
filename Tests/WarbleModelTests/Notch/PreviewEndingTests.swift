@@ -2,20 +2,17 @@ import Foundation
 import Testing
 @testable import WarbleModel
 
-@Test func aPreviewKeptAfterPausingEndsOnThePausedSong() {
-    #expect(PreviewEnding(pauseDelay: .always, visibility: .whenPlaying) == .paused)
-    #expect(PreviewEnding(pauseDelay: .always, visibility: .always) == .paused)
-}
-
-@Test func aPreviewThatGoesQuietKeepsAnEmptyNotchOnlyWhenTheNotchStaysAlways() {
-    for delay in [PauseDelay.tenSeconds, .oneMinute] {
-        #expect(PreviewEnding(pauseDelay: delay, visibility: .always) == .emptyNotch)
-        #expect(PreviewEnding(pauseDelay: delay, visibility: .whenPlaying) == .bareScreen)
-    }
-}
-
-@Test func aPreviewWithTheVirtualNotchOffEndsOnTheBareScreen() {
-    for delay in PauseDelay.allCases {
-        #expect(PreviewEnding(pauseDelay: delay, visibility: .off) == .bareScreen)
-    }
+@Test(arguments: [
+    (PauseDelay.always, VirtualNotchVisibility.whenPlaying, PreviewEnding.paused),
+    (.always, .always, .paused),
+    (.always, .off, .bareScreen),
+    (.tenSeconds, .always, .emptyNotch),
+    (.tenSeconds, .whenPlaying, .bareScreen),
+    (.tenSeconds, .off, .bareScreen),
+    (.oneMinute, .always, .emptyNotch),
+    (.oneMinute, .whenPlaying, .bareScreen),
+    (.oneMinute, .off, .bareScreen),
+])
+func aPreviewEndsOnWhatTheNotchWouldShow(pauseDelay: PauseDelay, visibility: VirtualNotchVisibility, ending: PreviewEnding) {
+    #expect(PreviewEnding(pauseDelay: pauseDelay, visibility: visibility) == ending)
 }

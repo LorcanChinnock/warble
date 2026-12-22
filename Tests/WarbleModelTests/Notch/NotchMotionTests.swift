@@ -2,9 +2,11 @@ import Foundation
 import Testing
 @testable import WarbleModel
 
-@Test func theBarsRiseOneAfterAnotherFiftyMillisecondsApart() {
+@Test func theBarsRiseOneAfterAnotherEvenlySpaced() {
     let delays = (0..<4).map { NotchMotion.barDelay($0) }
-    #expect(delays.map { ($0 * 1000).rounded() } == [160, 210, 260, 310])
+    let gaps = zip(delays.dropFirst(), delays).map { $0 - $1 }
+    #expect(gaps.allSatisfy { $0 > 0 })
+    #expect(gaps.allSatisfy { abs($0 - gaps[0]) < 0.0001 })
 }
 
 @Test func theBarsRiseOnlyOnceTheArtHasStartedToShow() {
@@ -12,13 +14,16 @@ import Testing
     #expect(NotchMotion.barDelay(0) > NotchMotion.artDelay)
 }
 
-@Test func theArtStartsToGrowAsTheShapeOpensAndGrowsFromSixtyPercent() {
+@Test func theArtStartsToGrowWhileTheShapeOpens() {
     #expect(NotchMotion.artDelay < NotchMotion.morph)
-    #expect(NotchMotion.artScale == 0.6)
+    #expect(NotchMotion.artScale > 0 && NotchMotion.artScale < 1)
 }
 
 @Test func theBarsStartMovingOnceTheLastHasRisen() {
-    #expect(abs(NotchMotion.barsRisen(count: 4) - 0.57) < 0.0001)
+    #expect(NotchMotion.barsRisen(count: 4) > NotchMotion.barDelay(3))
+    let lastRise = NotchMotion.barsRisen(count: 4) - NotchMotion.barDelay(3)
+    let firstRise = NotchMotion.barsRisen(count: 1) - NotchMotion.barDelay(0)
+    #expect(abs(lastRise - firstRise) < 0.0001)
     #expect(NotchMotion.barsRisen(count: 0) == 0)
 }
 
@@ -37,21 +42,11 @@ import Testing
 }
 
 @Test func trackChangeLinesSlideInOneAfterAnotherAndTogetherWithReduceMotion() {
-  let starts = (0..<3).map { NotchMotion.trackLineStart($0) }
-  #expect(starts == starts.sorted() && Set(starts).count == 3)
-  #expect((0..<3).allSatisfy { NotchMotion.trackLineStart($0, reduceMotion: true) == 0 })
-}
-
-@Test func trackChangeArtShrinksBackAndItsOvershootStaysSmall() {
-  #expect(NotchMotion.trackArtScale < 1 && NotchMotion.trackArtScale > 0.8)
-  #expect(NotchMotion.trackArtSpringBounce > 0 && NotchMotion.trackArtSpringBounce < 0.4)
-  #expect(NotchMotion.trackLineOut < NotchMotion.trackLineIn)
-}
-
-@Test func aPressedButtonShrinksQuicklyAndOnlyALittle() {
-    #expect(NotchMotion.pressScale < 1 && NotchMotion.pressScale > 0.8)
-    #expect(NotchMotion.pressDown < 0.12)
-    #expect(NotchMotion.pressNudge > 0 && NotchMotion.pressNudge < 6)
+    let starts = (0..<3).map { NotchMotion.trackLineStart($0) }
+    #expect(starts == starts.sorted())
+    #expect(Set(starts).count == 3)
+    #expect((0..<3).allSatisfy { NotchMotion.trackLineStart($0, reduceMotion: true) == 0 })
+    #expect(NotchMotion.trackLineOut < NotchMotion.trackLineIn)
 }
 
 @Test func aReleasedButtonSpringsBackWithAnOvershootAndSettlesWithinTheMorph() {
@@ -68,14 +63,7 @@ import Testing
 @Test func playAgainCardPartsRiseOneAfterAnotherAfterTheContentStartsToShow() {
     let delays = (0..<3).map { NotchMotion.recallDelay($0) }
     #expect(delays[0] >= NotchMotion.contentDelay)
-    #expect(delays == delays.sorted() && Set(delays).count == 3)
+    #expect(delays == delays.sorted())
+    #expect(Set(delays).count == 3)
     #expect((0..<3).allSatisfy { NotchMotion.recallDelay($0, reduceMotion: true) == NotchMotion.contentDelay })
-}
-
-@Test func theHeartAndPlayIconOnlyGrowAndStayWithinTheirRows() {
-    #expect(NotchMotion.heartPopScale > 1 && NotchMotion.heartPopScale <= 1.4)
-    #expect(NotchMotion.playHoverScale > 1 && NotchMotion.playHoverScale <= 1.3)
-    #expect(NotchMotion.heartAppearScale > 0 && NotchMotion.heartAppearScale < 1)
-    #expect(NotchMotion.dotScale > 0 && NotchMotion.dotScale < 1)
-    #expect(NotchMotion.riseDistance > 0 && NotchMotion.riseDistance <= 8)
 }

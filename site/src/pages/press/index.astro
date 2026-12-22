@@ -1,5 +1,5 @@
 ---
-import Prose from '../../layouts/Prose.astro';
+import Text from '../../layouts/Text.astro';
 import { latestRelease } from '../../lib/release';
 
 const release = latestRelease();
@@ -15,9 +15,7 @@ const shots: [string, string][] = [
 ];
 ---
 
-<Prose title="Press kit" description="A short description of Warble, the facts, its icon and screenshots, free to use when you write about it.">
-  <h1>Warble press kit</h1>
-  <p class="lede">Writing about Warble, or putting it in a video? Use anything on this page. You don't need to ask first.</p>
+<Text title="Press kit" description="A short description of Warble, the facts, its icon and screenshots, free to use when you write about it." heading="Warble press kit" lede="Writing about Warble, or putting it in a video? Use anything on this page. You don't need to ask first.">
 
   <h2>In one line</h2>
   <p>Warble is a free, open-source Mac app that shows what's playing in the notch and controls it, with no account, no cloud and no analytics.</p>
@@ -33,7 +31,7 @@ const shots: [string, string][] = [
     <li><strong>Languages:</strong> English, German, Spanish, French, Italian, Japanese, Korean, Brazilian Portuguese and Simplified Chinese.</li>
     <li><strong>Privacy:</strong> no account, no cloud and no analytics. See the <a href="/privacy/">privacy page</a>.</li>
     <li><strong>Source code:</strong> <a href="https://github.com/LorcanChinnock/warble">github.com/LorcanChinnock/warble</a></li>
-    <li><strong>Install:</strong> <code>curl -fsSL https://warble.lorcanwashere.com/install.sh | bash</code>, or see <a href="/#install">Install</a>.</li>
+    <li><strong>Install:</strong> <a href="/#install">download it from the website</a>, or run <code>curl -fsSL https://warble.lorcanwashere.com/install.sh | bash</code> in Terminal.</li>
   </ul>
 
   <h2>Icon</h2>
@@ -48,4 +46,4 @@ const shots: [string, string][] = [
 
   <h2>Contact</h2>
   <p>Questions, or need something that isn't here? Open a <a href="https://github.com/LorcanChinnock/warble/issues">GitHub issue</a>.</p>
-</Prose>
+</Text>

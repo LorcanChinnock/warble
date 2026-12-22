@@ -31,7 +31,9 @@ Warble shows what's playing in the notch at the top of your Mac's screen. Hover 
 
 ## Install
 
-Paste this into Terminal. It downloads the latest release, checks it against the release's published checksum, and copies Warble into Applications ([read the script](site/public/install.sh)):
+[Download Warble](https://github.com/LorcanChinnock/warble/releases/latest/download/Warble.dmg), open **Warble.dmg** and drag Warble into Applications.
+
+Or paste this into Terminal. It downloads the same release, checks it against the release's published checksum, and copies Warble into Applications ([read the script](site/public/install.sh)):
 
 ```sh
 curl -fsSL https://warble.lorcanwashere.com/install.sh | bash
@@ -64,6 +66,10 @@ Warble collects nothing. It has no account, no cloud and no analytics, and it go
 Bug reports, ideas and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to build Warble from source, run the tests and send a change. To report a security problem, see [SECURITY.md](SECURITY.md).
 
 Warble shares its repository layout, tooling and release pipeline with [Shot](https://github.com/LorcanChinnock/shot), a screenshot app by the same author.
+
+## Lorcan was here
+
+Warble is one of Lorcan’s projects. They all live in a field of ash that keeps the footprints of everyone who walks it. [Come and walk it](https://lorcanwashere.com/#warble).
 
 ## Support
 

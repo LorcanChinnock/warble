@@ -46,6 +46,23 @@ jobs:
     container: swift:6.3
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Trust the checkout
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Install Python and curl
+        run: (command -v python3 && command -v curl) > /dev/null || (apt-get update && apt-get install -y --no-install-recommends python3 curl ca-certificates)
+      - name: Install actionlint
+        env:
+          VERSION: 1.7.12
+          SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+        run: |
+          archive="$RUNNER_TEMP/actionlint.tar.gz"
+          curl -fsSL -o "$archive" "https://github.com/rhysd/actionlint/releases/download/v$VERSION/actionlint_${VERSION}_linux_amd64.tar.gz"
+          echo "$SHA256  $archive" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/bin"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/bin" actionlint
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - name: Lint
         run: scripts/lint.sh
       - name: Restore the build
@@ -57,15 +74,17 @@ jobs:
       - name: Test
         run: swift test
 
-  macos:
+  checks:
     needs: changes
     if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.app == 'true') }}
+    # macOS: builds the app and runs WarbleCore's tests, which need AppKit and Apple's audio frameworks, and the install script tests, which need ditto, xattr and sw_vers
     runs-on: macos-26
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           submodules: true
+          persist-credentials: false
       - name: Resolve packages
         run: scripts/xcodebuild.sh -scheme Warble -resolvePackageDependencies -onlyUsePackageVersionsFromResolvedFile
       - name: Build
@@ -110,12 +129,14 @@ jobs:
   adapter:
     needs: changes
     if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.app == 'true') }}
+    # macOS: builds and signs the app, and the adapter needs MediaRemote, which only macOS has
     runs-on: macos-26
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           submodules: true
+          persist-credentials: false
       - name: Build WarbleDev.app
         run: |
           make bundle
@@ -124,9 +145,9 @@ jobs:
         timeout-minutes: 5
         run: |
           docs/demo/build.sh
-          scripts/smoke-test.sh build/WarbleDev.app
+          scripts/smoke.sh build/WarbleDev.app
         env:
-          SMOKE_TEST_PLAYER: docs/demo/build/WarbleDemo.app
+          SMOKE_PLAYER: docs/demo/build/WarbleDemo.app
       - name: Keep the crash reports
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -149,10 +170,19 @@ jobs:
           rm "$RUNNER_TEMP/key.pem" "$RUNNER_TEMP/cert.p12"
           security set-key-partition-list -S apple-tool:,apple: -k "$keychain_password" "$keychain" > /dev/null
           security list-keychains -d user -s "$keychain" login.keychain-db
-      - name: Build Warble.zip
+      - name: Build Warble.zip and Warble.dmg
         run: make dist
         env:
           WARBLE_SIGN_IDENTITY: Warble CI
+      - name: Open Warble.dmg
+        run: |
+          codesign --verify --strict build/Warble.dmg
+          volume="$RUNNER_TEMP/Warble"
+          hdiutil attach -nobrowse -readonly -mountpoint "$volume" build/Warble.dmg
+          codesign --verify --deep --strict "$volume/Warble.app"
+          [ "$(readlink "$volume/Applications")" = /Applications ]
+          [ -f "$volume/.background.tiff" ]
+          hdiutil detach "$volume"
       - name: Test the adapter
         run: |
           for zip in build/WarbleDev.zip build/Warble.zip; do
@@ -181,6 +211,7 @@ jobs:
 
   adapter-macos-15:
     needs: adapter
+    # macOS: runs the adapter test on macOS 15, the oldest macOS Warble supports
     runs-on: macos-15
     timeout-minutes: 10
     steps:
@@ -209,3 +240,61 @@ jobs:
             done
             echo "The adapter in $zip works."
           done
+
+  other-macs:
+    needs: adapter
+    if: ${{ !cancelled() && needs.adapter.result == 'success' && (startsWith(github.head_ref, 'release-please--') || contains(github.event.pull_request.labels.*.name, 'all-macs')) }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, xcode-27, macos-15-intel]
+    # macOS: runs the app the adapter job built on the other Macs Warble supports
+    runs-on: ${{ matrix.runner }}
+    continue-on-error: ${{ matrix.runner == 'macos-15-intel' }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: apps
+          path: build
+      - name: Play, pause and skip a song
+        timeout-minutes: 8
+        run: |
+          ditto -x -k build/WarbleDev.zip build/finished
+          scripts/ci-allow-ui-automation.sh
+          defaults write dev.lorcan.Warble.dev SUHasLaunchedBefore -bool true
+          make e2e APP=build/finished/WarbleDev.app
+      - name: Keep the crash reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: crash-reports-${{ matrix.runner }}
+          path: ~/Library/Logs/DiagnosticReports/WarbleDev*
+          if-no-files-found: ignore
+          retention-days: 7
+
+  macos:
+    needs: [checks, adapter, adapter-macos-15, other-macs]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the macOS jobs
+        env:
+          CHECKS: ${{ needs.checks.result }}
+          ADAPTER: ${{ needs.adapter.result }}
+          ADAPTER_MACOS_15: ${{ needs.adapter-macos-15.result }}
+          OTHER_MACS: ${{ needs.other-macs.result }}
+        run: |
+          failed=0
+          for job in "checks=$CHECKS" "adapter=$ADAPTER" "adapter-macos-15=$ADAPTER_MACOS_15" "other-macs=$OTHER_MACS"; do
+            echo "$job"
+            case "${job#*=}" in
+              success|skipped) ;;
+              *) echo "::error::${job%%=*} ended as ${job#*=}, not success. Re-run it if it was abandoned or cancelled while queued."; failed=1 ;;
+            esac
+          done
+          exit "$failed"

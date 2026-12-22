@@ -1,0 +1,37 @@
+---
+import Stamp from './Stamp.astro';
+
+const repo = 'https://github.com/LorcanChinnock/warble';
+const links: [string, string][] = [
+  ['Guide', '/docs/get-started/'],
+  ["What's new", '/changelog/'],
+  ['Compare', '/notch-apps/'],
+  ['Privacy', '/privacy/'],
+  ['Press kit', '/press/'],
+  ['GitHub', repo],
+  ['Report a problem', `${repo}/issues`],
+  ['Sponsor', '/sponsor'],
+];
+---
+
+<footer>
+  <p class="maker"><a href="https://lorcanwashere.com"><Stamp /></a></p>
+  <nav aria-label="Footer">{links.map(([label, href]) => <a href={href}>{label}</a>)}</nav>
+  <p class="legal">Free and open source under the <a href={`${repo}/blob/main/LICENSE`}><span class="keep">GPL-3.0</span> license</a>. Not affiliated with Apple.</p>
+</footer>
+
+<style>
+  footer { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px 30px; margin: 0 var(--gutter); padding: 46px 0 60px; color: var(--soft); font-size: 16px; }
+  nav { display: flex; flex-wrap: wrap; gap: 0 24px; }
+  a { text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  nav a, .maker a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; }
+  .maker a { color: var(--ink); }
+  .maker :global(.prints) { fill: light-dark(#a87508, var(--yellow)); }
+  .legal { text-align: right; }
+  .legal a { text-decoration: underline; text-decoration-thickness: 1px; }
+  @media (max-width: 1180px) {
+    footer { grid-template-columns: 1fr; }
+    .legal { text-align: left; }
+  }
+</style>

@@ -1,0 +1,45 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#000}canvas{display:block}</style><canvas id="c"></canvas>
+<script>
+const q = new URLSearchParams(location.search);
+const w = +q.get('w') || 2880, h = +q.get('h') || 1800;
+const c = document.getElementById('c'); c.width = w; c.height = h;
+const gl = c.getContext('webgl2', { preserveDrawingBuffer: true });
+const hex = (s) => [0, 2, 4].map((i) => parseInt(s.slice(i, i + 2), 16) / 255);
+const colours = (q.get('p') || '0b1030,2a3fd0,8a5cf0,f08bb8,ffd9b0').split(',').map(hex);
+const fs = `#version 300 es
+precision highp float; out vec4 o; uniform vec2 r; uniform float seed, scale, bend, gloss, grainy; uniform vec3 k[5];
+float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
+float field(vec2 p){
+  vec2 q=vec2(n(p*.55+seed),n(p*.55+seed+7.3));
+  vec2 s=p+bend*(q-.5)*2.2;
+  float a=dot(s,vec2(.42,.91))*1.55+1.1*n(s*.5+seed*2.);
+  float fold=sin(a*2.4)+.42*sin(a*5.1+1.7*q.x*6.)+.10*sin(a*11.+q.y*9.);
+  return fold*.5;
+}
+vec3 ramp(float t){t=clamp(t,0.,1.)*4.;vec3 c=k[0];c=mix(c,k[1],smoothstep(0.,1.,t));c=mix(c,k[2],smoothstep(1.,2.,t));c=mix(c,k[3],smoothstep(2.,3.,t));return mix(c,k[4],smoothstep(3.,4.,t));}
+void main(){
+  vec3 sum=vec3(0);
+  for(int j=0;j<2;j++)for(int i=0;i<2;i++){
+    vec2 p=(gl_FragCoord.xy+vec2(i,j)*.5-.5*r)/r.y*scale;
+    float e=.006,h0=field(p),hx=field(p+vec2(e,0)),hy=field(p+vec2(0,e));
+    vec3 N=normalize(vec3(-(hx-h0)/e*.42,-(hy-h0)/e*.42,1.));
+    vec3 L=normalize(vec3(-.45,.75,.62)),L2=normalize(vec3(.8,-.25,.45)),V=vec3(0,0,1);
+    float d=max(dot(N,L),0.),d2=max(dot(N,L2),0.);
+    float sp=pow(max(dot(N,normalize(L+V)),0.),26.),rim=pow(1.-N.z,2.2);
+    float t=.46+.34*h0+.28*n(p*.45+seed*3.)-.14+.10*(gl_FragCoord.y/r.y-.5);
+    vec3 lit=ramp(t)*(.42+.74*d),shade=ramp(t-.34)*.62;vec3 col=mix(shade,lit,smoothstep(.12,.72,d))+ramp(t+.28)*d2*.30+ramp(t+.45)*rim*.34+vec3(1)*sp*gloss;
+    sum+=col;
+  }
+  vec3 c=sum/4.; c=c/(1.+.16*c); c=pow(c,vec3(.94));
+  c+=(hash(gl_FragCoord.xy*.731)-.5)*grainy; o=vec4(c,1);
+}`;
+const make = (type, source) => { const s = gl.createShader(type); gl.shaderSource(s, source); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) document.title = gl.getShaderInfoLog(s); return s; };
+const p = gl.createProgram();
+gl.attachShader(p, make(gl.VERTEX_SHADER, '#version 300 es\nvoid main(){vec2 v=vec2(gl_VertexID%2*4-1,gl_VertexID/2*4-1);gl_Position=vec4(v,0,1);}'));
+gl.attachShader(p, make(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); gl.useProgram(p); gl.viewport(0, 0, w, h);
+const u = (name) => gl.getUniformLocation(p, name);
+gl.uniform2f(u('r'), w, h);
+for (const [name, fallback] of [['seed', 2], ['scale', 1.6], ['bend', 1], ['gloss', .25], ['grainy', .02]]) gl.uniform1f(u(name), +(q.get(name) ?? fallback));
+gl.uniform3fv(u('k'), colours.flat()); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.finish();
+</script>

@@ -1,39 +1,45 @@
 ---
-import { prURL, releaseURL, type Release } from '../lib/changelog';
+import Clip from './Clip.astro';
+import type { Clip as ClipName } from '../data/clips';
+import { prURL, releaseURL, type Kind, type Release } from '../lib/changelog';
 
 interface Props {
   release: Release;
-  latest?: boolean;
 }
-const { release, latest = false } = Astro.props;
+const { release } = Astro.props;
 const { version, date, entries, summary } = release;
-const labels = { new: 'New', fixed: 'Fix', faster: 'Faster', changed: 'Changed' };
-const group = (kind: keyof typeof labels) => (kind === 'new' || kind === 'changed' ? 'is-new' : 'is-fix');
+const labels: Record<Kind, string> = { new: 'New', fixed: 'Fix', faster: 'Faster', changed: 'Changed' };
+const isNew = (kind: Kind) => kind === 'new' || kind === 'changed';
+const clips: Record<number, [ClipName, string]> = {
+  406: ['jump', 'Jump to any part of a song'],
+  604: ['speakers', 'Switch speakers'],
+  151: ['drawn', 'The notch Warble draws'],
+  521: ['quiet', 'Nothing playing'],
+};
 const day = new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const withLink = (html: string, pr?: number) => {
+  if (!pr) return html;
+  const link = `<a class="pr" href="${prURL(pr)}" aria-label="Pull request ${pr}">#${pr}</a>`;
+  const [, start = '', last] = /^(.*\s)?([^\s<>"]+)$/s.exec(html) ?? [];
+  return last && !/<[^>]*$/.test(start) ? `${start}<span class="keep">${last} ${link}</span>` : `${html} ${link}`;
+};
 ---
 
-<li class:list={['release', 'rise', { latest }]} id={`v${version}`}>
-  <div class="meta">
-    <span class="pip" aria-hidden="true"></span>
-    <h2><a href={releaseURL(version)}>{version}</a></h2>
-    <time datetime={date}>{day}</time>
-    {latest && <span class="latest-badge">Latest</span>}
+<li class="release" id={`v${version}`} data-new={entries.some((e) => isNew(e.kind)) ? '' : undefined} data-fix={entries.some((e) => !isNew(e.kind)) ? '' : undefined}>
+  <div>
+    <h2><time datetime={date}>{day}</time><span class="hidden">, version {version}</span></h2>
+    <a class="version" href={releaseURL(version)}>{version}</a>
   </div>
-  <div class="entries-card">
+  <div>
     {summary && <p class="summary">{summary}</p>}
-    {entries.length > 0 && (
-      <ul class="entries">
-        {entries.map((e) => (
-          <li class:list={['entry', group(e.kind)]}>
-            <span class:list={['kind', e.kind]}>{labels[e.kind]}</span>
-            <span class="change">
-              <Fragment set:html={e.html} />
-              {e.scope && <> <span class="area">{e.scope}</span></>}
-            </span>
-            {e.pr && <a class="pr" href={prURL(e.pr)} aria-label={`Pull request ${e.pr}`}>#{e.pr}</a>}
-          </li>
-        ))}
-      </ul>
-    )}
+    <ul>
+      {entries.map(({ kind, html, pr }) => (
+        <li class={isNew(kind) ? 'new' : 'fix'}>
+          <b>{labels[kind]}</b>
+          <span set:html={withLink(html, pr)} />
+          {pr && clips[pr] && <Clip name={clips[pr][0]} title={clips[pr][1]} />}
+        </li>
+      ))}
+    </ul>
   </div>
 </li>

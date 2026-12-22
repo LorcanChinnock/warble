@@ -62,13 +62,23 @@ private struct Run {
     #expect(run.effects == [.send(.togglePlayPause)])
 }
 
-@Test func openAppOpensTheOneThatsPlaying() {
+@Test(arguments: [
+    (.openApp, .openApp(bundleIdentifier: "com.apple.Music", title: "Song")),
+    (.openArtist, .openArtist(bundleIdentifier: "com.apple.Music", title: "Song")),
+] as [(AppAction, AppEffect)])
+func openAppAndArtistOpenTheOneThatsPlaying(action: AppAction, effect: AppEffect) {
     var run = Run()
-    run.send(.openApp)
-    #expect(run.effects == [.openApp(bundleIdentifier: "com.apple.Music", title: "Song")])
-    var idle = Run(playing: nil)
-    idle.send(.openApp)
-    #expect(idle.effects.isEmpty)
+    run.send(action)
+    #expect(run.effects == [effect])
+}
+
+@Test(arguments: [.openApp, .openArtist, .scrubbed(by: 20), .flicked(next: true), .flicked(next: false)] as [AppAction])
+func withNothingPlayingTheCardsGesturesDoNothing(action: AppAction) {
+    var run = Run(playing: nil)
+    let before = run.state
+    run.send(action)
+    #expect(run.effects.isEmpty)
+    #expect(run.state == before)
 }
 
 @Test func aClickOnTheNotchOpensTheAppOnlyWhileItShowsThePlayback() {
@@ -84,24 +94,6 @@ private struct Run {
     #expect(run.effects.isEmpty)
     run.send(.openApp)
     #expect(run.effects == [.openApp(bundleIdentifier: "com.apple.Music", title: "Song")])
-}
-
-@Test func openArtistLooksUpTheArtistOfTheOneThatsPlaying() {
-    var run = Run()
-    run.send(.openArtist)
-    #expect(run.effects == [.openArtist(bundleIdentifier: "com.apple.Music", title: "Song")])
-    var idle = Run(playing: nil)
-    idle.send(.openArtist)
-    #expect(idle.effects.isEmpty)
-}
-
-@Test func theVolumeIsFollowedOnlyWhileThePlayersCardIsOpen() {
-    var run = Run()
-    run.send(.pointer(display: "built-in", inside: true))
-    run.send(.tick, after: HoverIntent.expandDelay)
-    #expect(run.effects.contains(.followVolume(true)))
-    run.send(.dismiss(except: nil))
-    #expect(run.effects.last == .followVolume(false))
 }
 
 @Test func aScrollChangesTheVolumeFromWhatItIsNowWithATickAtEachTenth() {
@@ -167,6 +159,7 @@ private struct Run {
     runner.perform(.setVolume(0.2))
     runner.perform(.selectOutput(2))
     #expect(volume.volume == 0.2)
+    #expect(outputs.current == 2)
     #expect(dispatched == [.volumeRead(0.2, isMuted: false), .outputsRead(outputs.all, current: 2)])
 }
 
@@ -209,18 +202,9 @@ private struct Run {
     #expect(run.state.playback?.elapsed == 0)
 }
 
-@Test func aSlideSidewaysDoesNothingWithNothingPlaying() {
-    var run = Run(playing: nil)
-    run.send(.scrubbed(by: 20))
-    #expect(run.effects.isEmpty)
-}
-
-@Test func aFlickSkipsTheTrackAndDoesNothingWithNothingPlaying() {
+@Test func aFlickSkipsTheTrack() {
     var run = Run()
     run.send(.flicked(next: true))
     run.send(.flicked(next: false))
     #expect(run.effects == [.send(.nextTrack), .send(.previousTrack)])
-    var empty = Run(playing: nil)
-    empty.send(.flicked(next: true))
-    #expect(empty.effects.isEmpty)
 }

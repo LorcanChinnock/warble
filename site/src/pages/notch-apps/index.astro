@@ -1,10 +1,10 @@
 ---
-import Prose from '../../layouts/Prose.astro';
+import Copy from '../../components/Copy.astro';
+import Text from '../../layouts/Text.astro';
+import { download } from '../../lib/release';
 ---
 
-<Prose title="Warble and other notch apps" description="What Warble does and doesn't do, and when another Mac notch app is a better fit." image="/og/notch-apps.png" imageAlt="Warble and other notch apps, beside Warble's open notch playing Paper Lanterns by Juniper Hale.">
-  <h1>Warble and other notch apps</h1>
-  <p class="lede">Several Mac apps turn the notch into something useful. Warble does one job: it shows what's playing and lets you control it. This page says what that means, so you can tell whether Warble is the right one for you.</p>
+<Text title="Warble and other notch apps" description="What Warble does and doesn't do, and when another Mac notch app is a better fit." image="/og/notch-apps.png" imageAlt="Warble and other notch apps, beside Warble's open notch playing Paper Lanterns by Juniper Hale." heading="Warble and other notch apps" lede="Several Mac apps turn the notch into something useful. Warble does one job: it shows what's playing and lets you control it. This page says what that means, so you can tell whether Warble is the right one for you.">
 
   <h2>Pick Warble if you want</h2>
   <ul>
@@ -19,10 +19,11 @@ import Prose from '../../layouts/Prose.astro';
   <h2>Pick something else if you want</h2>
   <ul>
     <li><strong>More than music.</strong> Warble has no calendar, file shelf, widgets, timers or battery readout. Apps such as <a href="https://github.com/TheBoredTeam/boring.notch">Boring Notch</a>, <a href="https://lo.cafe/notchnook">NotchNook</a> and <a href="https://tryalcove.com">Alcove</a> add some or all of these, and <a href="https://wouter01.github.io/MediaMate">MediaMate</a> focuses on media controls and a replacement for the volume and brightness pop-ups.</li>
-    <li><strong>An app Apple has notarized.</strong> Apple hasn't checked Warble, which it calls notarizing. A copy installed with the <a href="/#install">install command</a> opens without a warning, because macOS only asks about files a browser downloads.</li>
   </ul>
   <p>These other apps change their features and prices, so check each one's own site before you decide.</p>
 
   <h2>Try it</h2>
-  <p>Warble needs macOS 15 or later, on Apple silicon or Intel. Install it by pasting <code>curl -fsSL https://warble.lorcanwashere.com/install.sh | bash</code> into Terminal. The <a href="/docs/get-started/">user guide</a> covers the rest.</p>
-</Prose>
+  <p>Warble needs macOS 15 or later, on Apple silicon or Intel. <a href={download}>Download it</a>, open Warble.dmg and drag Warble to Applications, or paste this line into Terminal.</p>
+  <Copy command="curl -fsSL https://warble.lorcanwashere.com/install.sh | bash" />
+  <p>The <a href="/docs/get-started/">user guide</a> covers the rest.</p>
+</Text>

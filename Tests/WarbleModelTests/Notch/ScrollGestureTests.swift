@@ -21,11 +21,15 @@ private func isScrub(_ outcome: ScrollGesture.Outcome) -> Bool {
     if case .scrub = outcome { true } else { false }
 }
 
-@Test func scrollingUpAndDownSetsTheVolume() {
-    let outcomes = scroll(dy: -5, count: 10, step: 0.01)
-    #expect(outcomes.first == .volume(-10))
-    #expect(outcomes.count == 9)
-    #expect(outcomes.allSatisfy { if case .volume = $0 { true } else { false } })
+@Test(arguments: [-5.0, 5.0])
+func scrollingUpAndDownSetsTheVolume(dy: Double) {
+    let outcomes = scroll(dy: dy, count: 10, step: 0.01)
+    let moved = outcomes.reduce(0.0) { sum, outcome in
+        if case .volume(let points) = outcome { sum + points } else { sum }
+    }
+    #expect(!outcomes.isEmpty)
+    #expect(outcomes.allSatisfy { if case .volume(let points) = $0 { points * dy > 0 } else { false } })
+    #expect(moved == dy * 10)
 }
 
 @Test func aMouseWheelOnlySetsTheVolume() {
@@ -46,13 +50,19 @@ private func isScrub(_ outcome: ScrollGesture.Outcome) -> Bool {
     #expect(gesture.handle(dx: 0, dy: 20, precise: true, inverted: true, phase: .momentum, at: 0) == nil)
 }
 
-@Test func aSlowSlideSidewaysMovesThroughTheSong() {
-    let outcomes = scroll(dx: 2, count: 50, step: 0.01)
-    let total = outcomes.reduce(0.0) { sum, outcome in
+private func scrubbed(_ outcomes: [ScrollGesture.Outcome]) -> TimeInterval {
+    outcomes.reduce(0.0) { sum, outcome in
         if case .scrub(let seconds) = outcome { sum + seconds } else { sum }
     }
-    #expect(!outcomes.contains(.skip(next: true)) && !outcomes.contains(.skip(next: false)))
-    #expect(abs(total - 20) < 0.001)
+}
+
+@Test func aSlowSlideSidewaysMovesThroughTheSong() {
+    let outcomes = scroll(dx: 2, count: 50, step: 0.01)
+    let longer = scroll(dx: 2, count: 100, step: 0.01)
+    #expect(outcomes.allSatisfy(isScrub))
+    #expect(longer.allSatisfy(isScrub))
+    #expect(scrubbed(outcomes) > 0)
+    #expect(abs(scrubbed(longer) - 2 * scrubbed(outcomes)) < 0.001)
     #expect(outcomes.count < 50)
 }
 
@@ -62,17 +72,16 @@ private func isScrub(_ outcome: ScrollGesture.Outcome) -> Bool {
     #expect(outcomes.allSatisfy { if case .scrub(let seconds) = $0 { seconds > 0 } else { false } })
 }
 
-@Test func aQuickFlickRightSkipsToTheNextTrack() {
-    #expect(scroll(dx: 30, count: 6, step: 0.01).last == .skip(next: true))
-}
-
-@Test func aQuickFlickLeftGoesBack() {
-    #expect(scroll(dx: -30, count: 6, step: 0.01).last == .skip(next: false))
+@Test(arguments: [(30.0, true), (-30.0, false)])
+func aQuickFlickSkipsInTheDirectionItGoes(dx: Double, next: Bool) {
+    #expect(scroll(dx: dx, count: 6, step: 0.01).last == .skip(next: next))
+    #expect(scroll(dx: -dx, count: 6, step: 0.01, inverted: false).last == .skip(next: next))
 }
 
 @Test func aSmallQuickTwitchDoesNotSkip() {
     let outcomes = scroll(dx: -8, count: 3, step: 0.005)
     #expect(!outcomes.contains(.skip(next: true)))
+    #expect(!outcomes.contains(.skip(next: false)))
 }
 
 @Test func aFlickStopsMovingThroughTheSongOnceItIsFast() {

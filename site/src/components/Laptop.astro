@@ -1,0 +1,81 @@
+---
+import macro from '../art/laptop/macro.webp';
+import macroCorners from '../art/laptop/macro.json';
+import macroLight from '../art/laptop/macrolight.webp';
+import whole from '../art/laptop/whole.webp';
+import wholeCorners from '../art/laptop/whole.json';
+import wholeLight from '../art/laptop/wholelight.webp';
+import rest from '../footage/song-1-rest.webp';
+---
+
+<div class="laptop" data-laptop data-macro={JSON.stringify(macroCorners)} data-whole={JSON.stringify(wholeCorners)}>
+  <picture>
+    <source media="(max-width: 1100px) and (prefers-color-scheme: light)" srcset={wholeLight.src} width={wholeLight.width} height={wholeLight.height} />
+    <source media="(max-width: 1100px)" srcset={whole.src} width={whole.width} height={whole.height} />
+    <source media="(prefers-color-scheme: light)" srcset={macroLight.src} />
+    <img src={macro.src} width={macro.width} height={macro.height} alt="" fetchpriority="high" />
+  </picture>
+  <div class="screen">
+    <div class="notch" role="group" aria-label="Warble, recorded on a Mac">
+      <img class="frame on" src={rest.src} width={rest.width} height={rest.height} alt="" />
+      <button class="reach" type="button" aria-expanded="false">Warble's notch</button>
+      <div class="controls" inert>
+        <button type="button" data-press="previous" aria-label="Previous track"></button>
+        <button type="button" data-press="toggle" aria-label="Pause"></button>
+        <button type="button" data-press="next" aria-label="Next track"></button>
+      </div>
+      <p class="hidden" role="status"></p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .laptop { --w: max(100vw, 160vh, 1200px); position: absolute; right: 0; bottom: 0; width: var(--w); aspect-ratio: 1.6; }
+  picture img { width: 100%; }
+  .screen { --u: 1.34px; --corner: 30px; position: absolute; top: 0; left: 0; width: 1200px; height: 776px; transform-origin: 0 0; }
+  .screen:not([style]) { visibility: hidden; }
+  .screen :global(.paper) { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: var(--corner); object-fit: cover; opacity: 0; transition: opacity 900ms; }
+  .screen :global(.paper.on) { opacity: 1; }
+  .screen::before { content: ''; position: absolute; z-index: 2; inset: 0; border-radius: var(--corner); background: #000; opacity: 0; transition: opacity 900ms; pointer-events: none; }
+  .screen:global(.dim)::before { opacity: 0.62; }
+
+  .notch { position: absolute; z-index: 5; top: 0; left: 50%; width: calc(600 * var(--u)); height: calc(280 * var(--u)); translate: -50% 0; pointer-events: none; }
+  .notch :global(.frame) { position: absolute; top: calc(-8 * var(--u)); left: 0; width: 100%; opacity: 0; }
+  .notch :global(.frame.on) { opacity: 1; }
+  button { position: absolute; padding: 0; border: 0; color: transparent; background: none; font-size: 1px; cursor: default; -webkit-tap-highlight-color: transparent; }
+  button:focus-visible { outline: 4px solid var(--yellow); outline-offset: -5px; border-radius: 12px; }
+  .reach { top: 0; left: 50%; width: calc(340 * var(--u)); height: calc(68 * var(--u)); translate: -50% 0; pointer-events: auto; }
+  .notch:global(.open) .reach { width: calc(430 * var(--u)); height: calc(246 * var(--u)); }
+  .controls button { top: calc(174 * var(--u)); left: 50%; width: calc(51 * var(--u)); height: calc(66 * var(--u)); translate: calc(-50% + var(--x) * var(--u)) -50%; }
+  .notch:global(.open) .controls button { pointer-events: auto; cursor: pointer; }
+  [data-press='previous'] { --x: -51; }
+  [data-press='toggle'] { --x: 0; }
+  [data-press='next'] { --x: 51; }
+
+  @media (max-width: 1100px) {
+    .laptop {
+      --near: 1.28; position: relative; flex: none; inset: auto; width: min(94vw, 900px); aspect-ratio: 1.1213; margin: 44px auto 70px;
+      transform-origin: 50% 4%; transition: transform 900ms cubic-bezier(0.62, 0, 0.16, 1);
+    }
+    .laptop:global(.near) { transform: scale(var(--near)); }
+    .laptop::before { content: ''; position: absolute; inset: auto 2% -2.5%; height: 9%; border-radius: 50%; background: light-dark(#1b254066, #000); filter: blur(14px); }
+    picture img { position: relative; height: 100%; }
+    .screen { --u: 1.66px; }
+    .controls button { width: calc(60 * var(--u)); }
+    .notch:not(:global(.open)) .reach { height: calc(92 * var(--u)); }
+  }
+  @media (max-width: 1100px) and (orientation: landscape) {
+    .laptop { --near: 1.2; grid-column: 2; width: 100%; margin: 0; }
+  }
+  @media (max-width: 1100px) and (max-height: 520px) {
+    .laptop { width: min(100%, 118svh); justify-self: center; }
+  }
+  @media (max-width: 600px) {
+    .laptop { --near: 1.5; width: calc(100vw - 20px); margin: 34px auto 46px; }
+    .screen { --u: 2px; }
+  }
+</style>
+
+<script>
+  import '../scripts/laptop';
+</script>

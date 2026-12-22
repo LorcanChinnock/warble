@@ -1,11 +1,7 @@
 import Testing
 @testable import WarbleModel
 
-@Test func onlyPeopleReadingWarbleInAnotherLanguageAreToldAPageIsInEnglish() {
-    #expect(!EnglishPages.needNotice(appLanguage: "en"))
-    #expect(!EnglishPages.needNotice(appLanguage: "en-GB"))
-    #expect(!EnglishPages.needNotice(appLanguage: nil))
-    #expect(EnglishPages.needNotice(appLanguage: "de"))
-    #expect(EnglishPages.needNotice(appLanguage: "pt-BR"))
-    #expect(EnglishPages.needNotice(appLanguage: "zh-Hans"))
+@Test(arguments: [("en", false), ("en-GB", false), (nil, false), ("de", true), ("pt-BR", true), ("zh-Hans", true)] as [(String?, Bool)])
+func onlyPeopleReadingWarbleInAnotherLanguageAreToldAPageIsInEnglish(appLanguage: String?, needsNotice: Bool) {
+    #expect(EnglishPages.needNotice(appLanguage: appLanguage) == needsNotice)
 }

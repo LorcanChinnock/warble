@@ -141,15 +141,14 @@ private let playingLine = line(diff: false, #""bundleIdentifier":"com.apple.Musi
     #expect(stream.state?.artwork == nil)
 }
 
-@Test func aTrackWithoutATitleShowsNothing() throws {
+@Test(arguments: [
+    #""bundleIdentifier":"com.apple.Music","title":"","playing":true"#,
+    #""title":"Song","playing":true"#,
+    #""bundleIdentifier":"com.apple.Music","title":["Song"]"#,
+])
+func aTrackWithoutATitleOrAnAppShowsNothing(payload: String) throws {
     var stream = AdapterStream()
-    try stream.apply(line(diff: false, #""bundleIdentifier":"com.apple.Music","title":"","playing":true"#), at: .now)
-    #expect(stream.state == nil)
-}
-
-@Test func aTrackWithoutAnAppShowsNothing() throws {
-    var stream = AdapterStream()
-    try stream.apply(line(diff: false, #""title":"Song","playing":true"#), at: .now)
+    #expect(try !stream.apply(line(diff: false, payload), at: .now))
     #expect(stream.state == nil)
 }
 
@@ -163,26 +162,24 @@ private let playingLine = line(diff: false, #""bundleIdentifier":"com.apple.Musi
 }
 
 @Test func doubleSpeedRunsOnAtTheReportedRate() throws {
+    let reported = epoch(1_792_364_800_000_000)
     var stream = AdapterStream()
-    try stream.apply(playingLine, at: .now)
-    try stream.apply(line(diff: true, #""playbackRate":2"#), at: .now)
-    #expect(stream.state?.rate == 2)
+    try stream.apply(playingLine, at: reported)
+    try stream.apply(line(diff: true, #""playbackRate":2"#), at: reported)
+    let state = try #require(stream.state)
+    #expect(state.rate == 2)
+    #expect(state.elapsed(at: reported + 10) == 50)
 }
 
-@Test func shuffleAndRepeatUseMediaRemotesNumbers() throws {
+@Test(arguments: [(0, nil, nil), (1, .off, .off), (2, .albums, .one), (3, .songs, .all)] as [(Int, ShuffleMode?, RepeatMode?)])
+func shuffleAndRepeatUseMediaRemotesNumbers(number: Int, shuffle: ShuffleMode?, repeatMode: RepeatMode?) throws {
     var stream = AdapterStream()
     try stream.apply(playingLine, at: .now)
-    #expect(stream.state?.shuffle == nil)
-    #expect(stream.state?.repeatMode == nil)
     try stream.apply(line(diff: true, #""shuffleMode":3,"repeatMode":2"#), at: .now)
-    #expect(stream.state?.shuffle == .songs)
-    #expect(stream.state?.repeatMode == .one)
-    try stream.apply(line(diff: true, #""shuffleMode":1,"repeatMode":3"#), at: .now)
-    #expect(stream.state?.shuffle == .off)
-    #expect(stream.state?.repeatMode == .all)
-    try stream.apply(line(diff: true, #""shuffleMode":0,"repeatMode":0"#), at: .now)
-    #expect(stream.state?.shuffle == nil)
-    #expect(stream.state?.repeatMode == nil)
+    try stream.apply(line(diff: true, #""shuffleMode":\#(number),"repeatMode":\#(number)"#), at: .now)
+    #expect(stream.state?.shuffle == shuffle)
+    #expect(stream.state?.repeatMode == repeatMode)
+    #expect(stream.state?.title == "Song")
 }
 
 @Test func aMalformedLineThrowsAndChangesNothing() throws {
@@ -200,37 +197,26 @@ private let playingLine = line(diff: false, #""bundleIdentifier":"com.apple.Musi
     #expect(stream.state?.title == "Song")
 }
 
-@Test func commandsBecomeAdapterArguments() {
-    #expect(PlaybackCommand.play.adapterArguments == ["send", "0"])
-    #expect(PlaybackCommand.pause.adapterArguments == ["send", "1"])
-    #expect(PlaybackCommand.togglePlayPause.adapterArguments == ["send", "2"])
-    #expect(PlaybackCommand.nextTrack.adapterArguments == ["send", "4"])
-    #expect(PlaybackCommand.previousTrack.adapterArguments == ["send", "5"])
-    #expect(PlaybackCommand.seek(to: 120.5).adapterArguments == ["seek", "120500000"])
-    #expect(PlaybackCommand.seek(to: -3).adapterArguments == ["seek", "0"])
-    #expect(PlaybackCommand.setShuffle(.off).adapterArguments == ["shuffle", "1"])
-    #expect(PlaybackCommand.setShuffle(.albums).adapterArguments == ["shuffle", "2"])
-    #expect(PlaybackCommand.setShuffle(.songs).adapterArguments == ["shuffle", "3"])
-    #expect(PlaybackCommand.setRepeat(.off).adapterArguments == ["repeat", "1"])
-    #expect(PlaybackCommand.setRepeat(.one).adapterArguments == ["repeat", "2"])
-    #expect(PlaybackCommand.setRepeat(.all).adapterArguments == ["repeat", "3"])
+@Test(arguments: [
+    (.play, ["send", "0"]), (.pause, ["send", "1"]), (.togglePlayPause, ["send", "2"]),
+    (.nextTrack, ["send", "4"]), (.previousTrack, ["send", "5"]),
+    (.seek(to: 120.5), ["seek", "120500000"]), (.seek(to: -3), ["seek", "0"]),
+    (.setShuffle(.off), ["shuffle", "1"]), (.setShuffle(.albums), ["shuffle", "2"]), (.setShuffle(.songs), ["shuffle", "3"]),
+    (.setRepeat(.off), ["repeat", "1"]), (.setRepeat(.one), ["repeat", "2"]), (.setRepeat(.all), ["repeat", "3"]),
+] as [(PlaybackCommand, [String])])
+func commandsBecomeAdapterArguments(command: PlaybackCommand, arguments: [String]) {
+    #expect(command.adapterArguments == arguments)
 }
 
 private let supportedCommands = #""supportedCommands":[{"id":0,"name":"Play","enabled":true},{"id":24,"enabled":true,"options":{"kMRMediaRemoteCommandInfoCanBeControlledByScrubbingKey":false},"name":"SeekToPlaybackPosition"}]"#
 
-@Test func aFieldThatHoldsAListDoesNotHideTheSong() throws {
+@Test(arguments: [supportedCommands, #""somethingNew":{"nested":{"deeper":[1,null,"two"]}}"#])
+func aFieldThatHoldsAListOrAnObjectDoesNotHideTheSong(field: String) throws {
     var stream = AdapterStream()
-    let payload = #""bundleIdentifier":"com.apple.Music","title":"Song","playing":true,"# + supportedCommands
+    let payload = #""bundleIdentifier":"com.apple.Music","title":"Song","playing":true,"# + field
     #expect(try stream.apply(line(diff: false, payload), at: .now))
     #expect(stream.state?.title == "Song")
     #expect(stream.state?.isPlaying == true)
-}
-
-@Test func aFieldThatHoldsAnObjectDoesNotHideTheSong() throws {
-    var stream = AdapterStream()
-    let payload = #""bundleIdentifier":"com.apple.Music","title":"Song","playing":true,"somethingNew":{"nested":{"deeper":[1,null,"two"]}}"#
-    #expect(try stream.apply(line(diff: false, payload), at: .now))
-    #expect(stream.state?.title == "Song")
 }
 
 @Test func aChangedListKeepsTheSongAndReportsNoChange() throws {
@@ -239,10 +225,4 @@ private let supportedCommands = #""supportedCommands":[{"id":0,"name":"Play","en
     let before = stream.state
     #expect(try !stream.apply(line(diff: true, supportedCommands), at: .now))
     #expect(stream.state == before)
-}
-
-@Test func aTitleThatIsNotTextCountsAsNoSong() throws {
-    var stream = AdapterStream()
-    #expect(try !stream.apply(line(diff: false, #""bundleIdentifier":"com.apple.Music","title":["Song"]"#), at: .now))
-    #expect(stream.state == nil)
 }

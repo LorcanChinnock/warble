@@ -1,0 +1,9 @@
+move 0 420 10
+wait 900
+mark start
+wait 500
+start --songs $PWD/site/studio/songs.json --track 1
+mark asked
+wait 4200
+mark end
+wait 200

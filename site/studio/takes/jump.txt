@@ -1,0 +1,19 @@
+move 210 250 10
+wait 1500
+mark start
+wait 500
+move 20 16 900
+mark inside
+wait 900
+move -134 138 700
+wait 500
+mark grab
+drag 52 138 1900
+mark dropped
+move 56 140 120
+wait 1200
+move 190 258 800
+mark left
+wait 1500
+mark end
+wait 200

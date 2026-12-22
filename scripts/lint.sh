@@ -20,7 +20,7 @@ if [ -n "$hits" ]; then
 fi
 
 if command -v shellcheck > /dev/null; then
-    shellcheck site/public/install.sh site/public/uninstall.sh scripts/test-install.sh scripts/test-uninstall.sh
+    shellcheck site/public/install.sh site/public/uninstall.sh scripts/test-install.sh scripts/test-uninstall.sh scripts/live-check.sh
 fi
 
 hits=$(grep -rnE 'onTapGesture\(count: *[2-9]' Sources || true)
@@ -30,4 +30,23 @@ if [ -n "$hits" ]; then
     exit 1
 fi
 
-scripts/comments.sh check
+hits=$(grep -rnE 'monospacedSystemFont' Sources || true)
+if [ -n "$hits" ]; then
+    echo "Avoid NSFont.monospacedSystemFont; macOS 27 throws while drawing with this font once it has been released and is made again (shot#1639):"
+    echo "$hits"
+    exit 1
+fi
+
+hits=$(awk '/runs-on:.*macos/ && prev !~ /# macOS: / { print FILENAME ":" FNR ": " $0 } { prev = $0 }' .github/workflows/*.yml)
+if [ -n "$hits" ]; then
+    echo "Put a '# macOS: <reason>' comment above each macOS runs-on, saying why the job can't run on Linux:"
+    echo "$hits"
+    exit 1
+fi
+
+python3 scripts/comments-test.py
+python3 scripts/comments.py --check
+
+if command -v actionlint > /dev/null; then
+    actionlint
+fi

@@ -62,26 +62,33 @@ func theKnobStaysInsideTheBarAtEitherEnd(_ fraction: Double) {
     #expect(handle.centre == 3)
 }
 
-@Test func theTimeUnderThePointerRunsFromTheStartOfTheTrackToItsEnd() {
-    #expect(ScrubberHandle.time(atX: 0, width: 200, duration: 180) == 0)
-    #expect(ScrubberHandle.time(atX: 100, width: 200, duration: 180) == 90)
-    #expect(ScrubberHandle.time(atX: 200, width: 200, duration: 180) == 180)
+@Test(arguments: [(0.0, 0.0), (100, 90), (200, 180), (-30, 0), (260, 180)])
+func theTimeUnderThePointerRunsFromTheStartOfTheTrackToItsEndAndStopsThere(_ point: (Double, Double)) {
+    #expect(ScrubberHandle.time(atX: point.0, width: 200, duration: 180) == point.1)
 }
 
-@Test func aPointerPastEitherEndOfTheBarReadsAsThatEnd() {
-    #expect(ScrubberHandle.time(atX: -30, width: 200, duration: 180) == 0)
-    #expect(ScrubberHandle.time(atX: 260, width: 200, duration: 180) == 180)
+@Test func aBarWithNoWidthReadsAsTheStartOfTheTrack() {
     #expect(ScrubberHandle.fraction(atX: 50, width: 0) == 0)
 }
 
-@Test func theLabelOverTheBarReadsLikeTheElapsedTime() {
-    #expect(ScrubberHandle.timeLabel(atX: 0, width: 200, duration: 187) == "0:00")
-    #expect(ScrubberHandle.timeLabel(atX: 100, width: 200, duration: 187) == "1:33")
-    #expect(ScrubberHandle.timeLabel(atX: 200, width: 200, duration: 187) == "3:07")
-    #expect(ScrubberHandle.timeLabel(atX: 150, width: 200, duration: 4964) == "1:02:03")
+@Test(arguments: [(0.0, 187.0, "0:00"), (100, 187, "1:33"), (200, 187, "3:07"), (150, 4964, "1:02:03")])
+func theLabelOverTheBarReadsLikeTheElapsedTime(_ point: (Double, Double, String)) {
+    #expect(ScrubberHandle.timeLabel(atX: point.0, width: 200, duration: point.1) == point.2)
 }
 
 @Test func aTrackWithNoKnownLengthHasNoTimeUnderThePointer() {
     #expect(ScrubberHandle.time(atX: 100, width: 200, duration: nil) == nil)
     #expect(ScrubberHandle.timeLabel(atX: 100, width: 200, duration: 0) == nil)
+}
+
+@Test(arguments: [
+    (CGPoint(x: 150, y: 12), CGFloat?(150)),
+    (CGPoint(x: 0, y: 0), CGFloat?(0)),
+    (CGPoint(x: -5, y: 12), nil),
+    (CGPoint(x: 205, y: 12), nil),
+    (CGPoint(x: 150, y: -5), nil),
+    (CGPoint(x: 150, y: 30), nil),
+])
+func lettingGoOfADragLeavesThePointerWhereItWasLetGoOnlyIfThatIsOverTheBar(_ location: CGPoint, _ expected: CGFloat?) {
+    #expect(ScrubberHandle.pointerX(afterReleaseAt: location, in: CGSize(width: 200, height: 24)) == expected)
 }
