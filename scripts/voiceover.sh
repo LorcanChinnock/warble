@@ -27,6 +27,15 @@ under() {
     printf '%s\n' "$heard"
 }
 said() { ask 'tell application "VoiceOver" to return content of last phrase'; }
+help_hint='You are currently on'
+menu_item() {
+    local phrase
+    phrase=$(said)
+    case "$phrase" in
+    "$help_hint"*) under ;;
+    *) printf '%s\n' "$phrase" ;;
+    esac
+}
 snapshot() { printf '%s|%s' "$(under)" "$(said)"; }
 await() {
     local deadline=$((SECONDS + $1 + 1))
@@ -137,7 +146,7 @@ start
 ask 'tell application "System Events" to tell process "WarbleDev" to click menu bar item 1 of menu bar (count of menu bars)' >/dev/null
 sleep 2
 press 125
-expect "menu's first item" "$(said)" 'Open the Notch'
+expect "menu's first item" "$(menu_item)" 'Open the Notch'
 picture 1-menu
 press 36 "" 4
 await 6 notch_is expanded
@@ -202,12 +211,12 @@ picture 6-closed
 ask 'tell application "VoiceOver" to tell commander to perform command "open window chooser"' >/dev/null
 sleep 2
 press 125
-expect "window chooser" "$(said)" 'from WarbleDev'
+expect "window chooser" "$(menu_item)" 'from WarbleDev'
 press 36 "" 2
 into
 press 49 "$vo_keys, command down" 2
 press 125
-expect "action on the closed notch" "$(said)" 'Open the Notch'
+expect "action on the closed notch" "$(menu_item)" 'Open the Notch'
 picture 7-action
 press 36 "" 4
 await 6 notch_is expanded
