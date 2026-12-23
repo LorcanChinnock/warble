@@ -33,6 +33,10 @@ const links: [string, string][] = [
   .maker :global(.trail-in) { flex: 0 0 84px; }
   .legal { text-align: right; }
   .legal a { text-decoration: underline; text-decoration-thickness: 1px; }
+  @media (max-width: 900px) {
+    .maker { margin-inline-start: 0; }
+    .maker :global(.trail-in) { display: none; }
+  }
   @media (max-width: 1440px) {
     footer { grid-template-columns: 1fr; }
     .legal { text-align: left; }
