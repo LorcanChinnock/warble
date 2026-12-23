@@ -16,7 +16,7 @@ const links: [string, string][] = [
 ---
 
 <footer>
-  <div class="maker"><a href="https://lorcanwashere.com"><Stamp /></a><Trail /></div>
+  <div class="maker"><Trail towardsLogo /><a href="https://lorcanwashere.com"><Stamp /></a><Trail /></div>
   <nav aria-label="Footer">{links.map(([label, href]) => <a href={href}>{label}</a>)}</nav>
   <p class="legal">Free and open source under the <a href={`${repo}/blob/main/LICENSE`}><span class="keep">GPL-3.0</span> license</a>. Not affiliated with Apple.</p>
 </footer>
@@ -27,9 +27,10 @@ const links: [string, string][] = [
   a { text-decoration: none; }
   a:hover { text-decoration: underline; }
   nav a, .maker a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; }
-  .maker { grid-column: 1 / -1; display: flex; align-items: center; gap: 20px; margin-right: calc(-1 * var(--gutter)); }
+  .maker { grid-column: 1 / -1; display: flex; align-items: center; gap: 20px; margin-inline: calc(-1 * var(--gutter)); }
   .maker a { flex: none; color: var(--ink); }
   .maker :global(.trail) { flex: 1; min-width: 0; fill: light-dark(#a87508, var(--yellow)); }
+  .maker :global(.trail-in) { flex: 0 0 84px; }
   .legal { text-align: right; }
   .legal a { text-decoration: underline; text-decoration-thickness: 1px; }
   @media (max-width: 1440px) {
