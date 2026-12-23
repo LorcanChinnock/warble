@@ -118,7 +118,7 @@ Buttons are pills. Screens have the rounded corners of a Mac's. A clip's inner c
 - **Clip** (`Clip.astro`): one feature in a screen. Plays near the middle of the window and stops when tapped.
 - **Command** (`Copy.astro`): a black bar with a yellow Copy button.
 - **Send to my Mac** (`SendToMac.astro`): takes the command's place on a touch screen.
-- **Footer** (`Footer.astro`): the Lorcan was here stamp (`Stamp.astro`), linking to lorcanwashere.com, and "Not affiliated with Apple". The stamp is the block letters from lorcanwashere.com in ink. Its yellow footprints (`Trail.astro`) walk away from it and off the right edge of the page. Screen readers hear "Made by Lorcan".
+- **Footer** (`Footer.astro`): the Lorcan was here stamp (`Stamp.astro`), linking to lorcanwashere.com, and "Not affiliated with Apple". The stamp is the block letters from lorcanwashere.com in ink. Its yellow footprints (`Trail.astro`) walk in from the left edge of the page to the stamp, then off the right edge of the page. The trail is faint, and every few seconds fresh footprints cross it and fade, only while the footer is on screen. Under Reduce Motion the trail is solid and still. Screen readers hear "Made by Lorcan".
 
 ## Do's and Don'ts
 
