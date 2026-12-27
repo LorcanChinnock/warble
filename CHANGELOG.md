@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.0-beta.37](https://github.com/LorcanChinnock/warble/compare/v0.1.0-beta.36...v0.1.0-beta.37) (2026-12-27)
+
+
+### Features
+
+* change the bundle ID to com.lorcanwashere.Warble ([#716](https://github.com/LorcanChinnock/warble/issues/716)) ([1f8f483](https://github.com/LorcanChinnock/warble/commit/1f8f483bfb5a2696d45360462aa0677a969ff70f))
+
 ## [0.1.0-beta.36](https://github.com/LorcanChinnock/warble/compare/v0.1.0-beta.35...v0.1.0-beta.36) (2026-12-21)
 
 
