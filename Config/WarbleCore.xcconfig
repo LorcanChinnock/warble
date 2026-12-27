@@ -1,5 +1,5 @@
 PRODUCT_NAME = WarbleCore
-PRODUCT_BUNDLE_IDENTIFIER = dev.lorcan.Warble.WarbleCore
+PRODUCT_BUNDLE_IDENTIFIER = com.lorcanwashere.Warble.WarbleCore
 MACH_O_TYPE = staticlib
 DEFINES_MODULE = YES
 GENERATE_INFOPLIST_FILE = YES

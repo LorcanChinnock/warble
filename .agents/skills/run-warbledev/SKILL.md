@@ -23,7 +23,7 @@ WarbleDev is the dev build of Warble. Run it from Xcode, through Xcode's MCP too
 
 ## While it runs
 
-- **Logs:** `GetConsoleOutput` with a `pattern` and a small `tailLimit`. WarbleDev logs under subsystem `dev.lorcan.Warble.dev`, by category from `Logger.warble("…")`; `includeMetadata: true` shows both, but makes each line long. At launch, system frameworks log errors such as AppIntents failing to reach `com.apple.linkd.autoShortcut`. They aren't Warble's, so don't chase them; a healthy launch ends with `Stream started` and `Ready`.
+- **Logs:** `GetConsoleOutput` with a `pattern` and a small `tailLimit`. WarbleDev logs under subsystem `com.lorcanwashere.Warble.dev`, by category from `Logger.warble("…")`; `includeMetadata: true` shows both, but makes each line long. At launch, system frameworks log errors such as AppIntents failing to reach `com.apple.linkd.autoShortcut`. They aren't Warble's, so don't chase them; a healthy launch ends with `Stream started` and `Ready`.
 - **Debugger:** `InvokeDebuggerCommand`. Start with `process status`; prefer `v` and `p` to `po`. Breakpoints you set persist in the shared session, so clear them (`breakpoint delete`) before you hand back. Don't `kill` or `pkill` a copy under the debugger: it pauses in lldb instead of quitting. Use `StopProject`, or `scripts/dev.sh stop`, which ends its `debugserver` first.
 - **Preview states** (a track without playing anything, the virtual notch, a pill housing, German): the Warble scheme has these as launch arguments that start off, and `RunProject` can't pass arguments. Use the fallback below with `APP_ARGS`, rather than editing the scheme.
 - **Driving the UI** (hover, click, screenshots): hand over to the `ux-qa` skill or computer use, with WarbleDev already running.
@@ -47,6 +47,6 @@ If the Xcode tools aren't available, or you need launch arguments (check out the
 ```bash
 make run                                        # Debug build into build/DerivedData, then the one-copy launch
 make run APP_ARGS='-notchPreviewState resting'  # any of the scheme's preview arguments
-/usr/bin/log stream --predicate 'subsystem == "dev.lorcan.Warble.dev"'   # logs; in zsh, plain log is a builtin
+/usr/bin/log stream --predicate 'subsystem == "com.lorcanwashere.Warble.dev"'   # logs; in zsh, plain log is a builtin
 make stop                                       # always, when finished
 ```

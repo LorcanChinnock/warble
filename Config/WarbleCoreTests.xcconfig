@@ -1,5 +1,5 @@
 PRODUCT_NAME = WarbleCoreTests
-PRODUCT_BUNDLE_IDENTIFIER = dev.lorcan.Warble.WarbleCoreTests
+PRODUCT_BUNDLE_IDENTIFIER = com.lorcanwashere.Warble.WarbleCoreTests
 GENERATE_INFOPLIST_FILE = YES
 CODE_SIGN_IDENTITY = -
 

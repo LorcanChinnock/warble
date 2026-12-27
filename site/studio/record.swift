@@ -88,7 +88,7 @@ func end(_ stream: SCStream) async throws {
 
 let arguments = CommandLine.arguments
 guard arguments.count >= 3 else {
-    print("usage: record <script> <out.mov> [--pointer] [--width 600] [--height 280] [--app dev.lorcan.Warble.dev]")
+    print("usage: record <script> <out.mov> [--pointer] [--width 600] [--height 280] [--app com.lorcanwashere.Warble.dev]")
     exit(2)
 }
 func option(_ name: String, _ fallback: Double) -> Double {
@@ -99,7 +99,7 @@ let steps = try readScript(arguments[1])
 let size = option("scale", 1)
 let region = CGSize(width: option("width", 600) * size, height: option("height", 280) * size)
 let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false)
-guard let warble = content.applications.first(where: { $0.bundleIdentifier == "dev.lorcan.Warble.dev" }) else {
+guard let warble = content.applications.first(where: { $0.bundleIdentifier == "com.lorcanwashere.Warble.dev" }) else {
     print("WarbleDev isn't running")
     exit(1)
 }

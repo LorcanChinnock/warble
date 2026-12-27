@@ -19,7 +19,7 @@ let inner = uid!.takeRetainedValue() as String
 var made = AudioObjectID(0)
 let status = AudioHardwareCreateAggregateDevice([
     kAudioAggregateDeviceNameKey: CommandLine.arguments[1],
-    kAudioAggregateDeviceUIDKey: "dev.lorcan.warble-studio",
+    kAudioAggregateDeviceUIDKey: "com.lorcanwashere.warble-studio",
     kAudioAggregateDeviceSubDeviceListKey: [[kAudioSubDeviceUIDKey: inner]],
     kAudioAggregateDeviceMainSubDeviceKey: inner,
 ] as CFDictionary, &made)

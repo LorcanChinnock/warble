@@ -48,7 +48,7 @@ make test ONLY='WarbleModelTests/notchSitsBetweenTheMenuBarAreas()'   # one test
 - Build settings live in `Config/*.xcconfig`, never in the project file: `Shared.xcconfig` (version, signing, Swift), `Debug`/`Release`, and one per target. `Config/Local.xcconfig`, which git ignores, takes personal overrides. Folders are synchronised, so a new Swift file in `Sources/` or `Tests/` needs no project edit.
 - `PerfTests` run only when `WARBLE_PERF` is set, which `Tests/Perf.xctestplan` (`make perf`) does, so ⌘U and `make test` skip them. Xcode 27 doesn't apply a test plan's selected or skipped tests to Swift Testing suites, so don't rely on them.
 - Signing uses the `Warble Dev` certificate from `scripts/make-dev-cert.sh`, so permissions such as Automation survive rebuilds. Without it, `scripts/xcodebuild.sh` signs ad hoc and warns.
-- Logs: `/usr/bin/log stream --predicate 'subsystem == "dev.lorcan.Warble.dev"'` for WarbleDev, `dev.lorcan.Warble` for a release (in zsh, plain `log` is a builtin). Use `Logger.warble("category")` from `Sources/Warble/App/Log.swift`.
+- Logs: `/usr/bin/log stream --predicate 'subsystem == "com.lorcanwashere.Warble.dev"'` for WarbleDev, `com.lorcanwashere.Warble` for a release (in zsh, plain `log` is a builtin). Use `Logger.warble("category")` from `Sources/Warble/App/Log.swift`.
 
 ## Running and testing locally
 
@@ -57,7 +57,7 @@ Run WarbleDev through Xcode, with the `run-warbledev` skill (`.agents/skills/run
 - **Only one WarbleDev runs at a time.** The Warble scheme's Run pre-action and `make run` both call `scripts/dev.sh prepare`, which quits every other WarbleDev (another worktree's, an earlier run, one Xcode is debugging) and the installed Warble, and notes that the release was running. Never start WarbleDev any other way, such as `open` on a built app.
 - **Always stop it when finished:** `StopProject`, then `scripts/dev.sh stop` (or `make stop`), which quits anything left and reopens the installed Warble if a run quit it. `scripts/dev.sh status` shows what's running.
 - Preview states and languages are launch arguments in the scheme, all off; the Xcode tools can't pass arguments, so use `make run APP_ARGS='-notchPreviewState resting'` for them, then `make stop`.
-- Leave WarbleDev's settings (`dev.lorcan.Warble.dev`) and any Automation permission it has in place, so the next run doesn't ask for the permission again.
+- Leave WarbleDev's settings (`com.lorcanwashere.Warble.dev`) and any Automation permission it has in place, so the next run doesn't ask for the permission again.
 
 ## Architecture
 
@@ -129,5 +129,5 @@ The repository is public, so GitHub's runners are free, but the free plan runs o
 - Website changes use the `site:` type, with no scope (`site: rework the guide home`). release-please ignores it, so it makes no changelog entry or app version. `exclude-paths` already skips commits that touch only `site/`, but a PR that also touches app files counts unless it's `site:`. If a change also alters the app's behaviour, split it so the app part has its own `fix:` or `feat:` PR.
 - Every PR links an issue or sub-issue: put `Closes #N` (or `Part of #N` when it doesn't finish the issue) in the PR body. Create the issue before starting any work, as a sub-issue when the work belongs to an umbrella issue.
 - Any substantial change or new feature keeps docs in line in the same PR: the user guide in `site/src/guide/`, `README.md` and the landing page `site/src/pages/index.astro`. `CHANGELOG.md` is generated, so don't edit it.
-- Only `make dist` builds `Warble.app` with the Sparkle feed. Every other build, Xcode's included, is `WarbleDev.app` (bundle ID `dev.lorcan.Warble.dev`, executable `WarbleDev`, no feed), so dev builds never self-update or replace the installed release. `Config/Warble.xcconfig` switches them on `WARBLE_DISTRIBUTION`, which only `make dist` sets.
+- Only `make dist` builds `Warble.app` with the Sparkle feed. Every other build, Xcode's included, is `WarbleDev.app` (bundle ID `com.lorcanwashere.Warble.dev`, executable `WarbleDev`, no feed), so dev builds never self-update or replace the installed release. `Config/Warble.xcconfig` switches them on `WARBLE_DISTRIBUTION`, which only `make dist` sets.
 - For recordings that need a real player, `docs/demo/` is a made-up one with invented tracks and generated art (`docs/demo/README.md`). It's a separate package, outside every Make target; CI uses it only in the `adapter` check.

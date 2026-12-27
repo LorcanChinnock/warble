@@ -19,6 +19,7 @@ final class AppEnvironment {
     let opensFirstRun: Bool
 
     init() {
+        Bundle.main.bundleIdentifier.flatMap(EarlierBundleID.init(replacedBy:))?.carryOverSettings()
         opensFirstRun = FirstRunWindow.opensAtLaunch()
         updater = Updater()
         displays = Displays()

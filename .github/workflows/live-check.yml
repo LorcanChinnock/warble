@@ -36,5 +36,5 @@ jobs:
         timeout-minutes: 8
         run: |
           scripts/ci-allow-ui-automation.sh
-          defaults write dev.lorcan.Warble SUHasLaunchedBefore -bool true
+          defaults write "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' /Applications/Warble.app/Contents/Info.plist)" SUHasLaunchedBefore -bool true
           make e2e APP=/Applications/Warble.app
