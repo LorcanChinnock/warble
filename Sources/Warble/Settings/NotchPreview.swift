@@ -17,7 +17,7 @@ enum NotchDemo {
 
     static func playback(since start: Date) -> PlaybackState {
         PlaybackState(
-            bundleIdentifier: "dev.lorcan.Warble.demo",
+            bundleIdentifier: "com.lorcanwashere.Warble.demo",
             title: "Slow Harbour",
             artist: "The Tidelines",
             album: "Low Tide",

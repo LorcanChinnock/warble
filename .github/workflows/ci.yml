@@ -265,7 +265,7 @@ jobs:
         run: |
           ditto -x -k build/WarbleDev.zip build/finished
           scripts/ci-allow-ui-automation.sh
-          defaults write dev.lorcan.Warble.dev SUHasLaunchedBefore -bool true
+          defaults write com.lorcanwashere.Warble.dev SUHasLaunchedBefore -bool true
           make e2e APP=build/finished/WarbleDev.app
       - name: Keep the crash reports
         if: failure()

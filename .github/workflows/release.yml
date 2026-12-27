@@ -183,7 +183,7 @@ jobs:
         timeout-minutes: 8
         run: |
           scripts/ci-allow-ui-automation.sh
-          defaults write dev.lorcan.Warble SUHasLaunchedBefore -bool true
+          defaults write com.lorcanwashere.Warble SUHasLaunchedBefore -bool true
           make e2e APP=build/finished/Warble.app
       - name: Update the previous release to this one
         timeout-minutes: 10

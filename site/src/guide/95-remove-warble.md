@@ -44,8 +44,9 @@ brew uninstall --cask --zap warble
 
 To clear away the rest too:
 
-1. In Finder, press <kbd>⌘⇧G</kbd>, go to `~/Library/Caches`, and drag the **dev.lorcan.Warble** folder to the Trash.
-2. Then go to `~/Library/Preferences` and drag **dev.lorcan.Warble.plist** to the Trash. If `~/Library/Application Support` or `~/Library/HTTPStorages` has anything named **dev.lorcan.Warble**, drag that to the Trash too.
+1. In Finder, press <kbd>⌘⇧G</kbd>, go to `~/Library/Caches`, and drag the **com.lorcanwashere.Warble** folder to the Trash.
+2. Then go to `~/Library/Preferences` and drag **com.lorcanwashere.Warble.plist** to the Trash. If `~/Library/Application Support` or `~/Library/HTTPStorages` has anything named **com.lorcanwashere.Warble**, drag that to the Trash too.
+3. If you used Warble before its ID changed, do the same for anything named **dev.lorcan.Warble**.
 
 > [!NOTE]
 > If you let Warble control Music or Spotify, it may still be listed in System Settings › Privacy & Security › Automation. Once Warble is gone, that entry does nothing.

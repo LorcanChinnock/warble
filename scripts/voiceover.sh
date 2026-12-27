@@ -97,7 +97,7 @@ find_control() {
 finder='icon view|status bar|Folder'
 
 notch_state() {
-    /usr/bin/log show --last 25m --style compact --predicate 'subsystem == "dev.lorcan.Warble.dev" AND category == "notch"' \
+    /usr/bin/log show --last 25m --style compact --predicate 'subsystem == "com.lorcanwashere.Warble.dev" AND category == "notch"' \
         | grep -oE 'Notch (resting|expanded|hidden|empty)' | tail -1
 }
 
@@ -117,7 +117,7 @@ on_finder() { under | grep -qE "$finder"; }
 notch_is() { [ "$(notch_state)" = "$1" ]; }
 
 start() {
-    defaults write dev.lorcan.Warble.dev SUHasLaunchedBefore -bool true
+    defaults write com.lorcanwashere.Warble.dev SUHasLaunchedBefore -bool true
     (/System/Library/CoreServices/VoiceOver.app/Contents/MacOS/VoiceOverStarter &) 2>/dev/null
     await 20 voiceover_answers
     ask 'tell application "Finder" to open home' >/dev/null

@@ -28,5 +28,7 @@ While Warble follows Music and Spotify itself, it needs your permission to contr
 2. Under **Warble**, turn on **Music** or **Spotify**.
 3. Play something again.
 
+If macOS asks again after an update, allow it once more. Warble's internal ID changed from `dev.lorcan.Warble` to `com.lorcanwashere.Warble`, and macOS treats that as a new app. Your settings come with you, but check that **Open at login** is still on in **Settings…**.
+
 > [!NOTE]
 > Warble also asks for this permission when it can't read what's playing directly, the first time you open the notch on a Music song (to show its heart), and the first time you click the artist of a Spotify song.

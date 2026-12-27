@@ -21,7 +21,7 @@ Or, better for day-to-day work, open `Warble.xcodeproj` in Xcode and press ⌘R,
 
 macOS ties permissions such as Automation to the app's code signature. An ad-hoc signature changes on every build, so those permissions would reset each time. `make-dev-cert.sh` creates a self-signed certificate named `Warble Dev` in your login keychain, and the build signs with it. Keychain Access shows it as "not trusted"; that's expected and signing still works. To sign with another identity, set `WARBLE_SIGN_IDENTITY`.
 
-Only `make dist` builds `Warble.app` with the update feed. Every other build is `WarbleDev.app`: a separate app with its own bundle ID (`dev.lorcan.Warble.dev`), settings and permissions, and no update feed. It runs beside a released Warble rather than replacing it, and Sparkle never updates it.
+Only `make dist` builds `Warble.app` with the update feed. Every other build is `WarbleDev.app`: a separate app with its own bundle ID (`com.lorcanwashere.Warble.dev`), settings and permissions, and no update feed. It runs beside a released Warble rather than replacing it, and Sparkle never updates it.
 
 Only one WarbleDev runs at a time. Xcode's Run and `make run` both go through `scripts/dev.sh`, which first quits every other WarbleDev, whether from another worktree, an earlier run or a copy Xcode is debugging. It also quits the installed Warble, since both draw in the notch, and `make stop` reopens it.
 
@@ -139,7 +139,7 @@ A new string needs a translation in each language, and `make strings` adds it un
 Warble logs to the unified log under its bundle identifier. File paths are redacted unless you've enabled private data logging.
 
 ```bash
-/usr/bin/log stream --predicate 'subsystem == "dev.lorcan.Warble.dev"'   # WarbleDev; a release logs under dev.lorcan.Warble
+/usr/bin/log stream --predicate 'subsystem == "com.lorcanwashere.Warble.dev"'   # WarbleDev; a release logs under com.lorcanwashere.Warble
 ```
 
 ## Sending a change
