@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/readme/banner.svg" width="100%" alt="The word Warble in a black notch, its letters bobbing along to a tune. A small yellow bird sits on the letter l and sings, and music notes drift out across the notch.">
+  <img src="docs/readme/banner.svg" width="100%" alt="The word Warble in a black notch on yellow, above a row of dancing level bars. A pink beat runs along the bars, and each letter hops and turns pink as it passes.">
 </p>
 
 <h3 align="center">Your music, in your Mac's notch.</h3>
