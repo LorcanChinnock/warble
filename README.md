@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/readme/banner.svg" width="100%" alt="The word Warble in a black notch that hangs from the top of the screen. Its letters bob up and down like a tune, then the notch closes and hides them.">
+  <img src="docs/readme/banner.svg" width="100%" alt="The word Warble in a black notch, its letters bobbing along to a tune. A small yellow bird sits on the letter l and sings, and music notes drift out across the notch.">
 </p>
 
 <h3 align="center">Your music, in your Mac's notch.</h3>
@@ -44,14 +44,19 @@ It needs macOS 15 or later, on Apple silicon or Intel. To remove Warble, run `cu
 
 ## What it does
 
-<p align="center">
-  <img src="docs/media/skip.gif" width="480" alt="The notch opening as the pointer reaches it, then skipping to the next track">
-</p>
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/media/skip.gif" width="100%" alt="The notch opens as the pointer reaches it, and a press of skip changes the song and its colours"><br><b>Skip a song</b><br>Play, pause and skip from the notch. Shuffle and repeat are there when the app has them.</td>
+<td width="50%" valign="top"><img src="docs/media/scrub.gif" width="100%" alt="The playback bar being dragged from the start of a song to 2:12"><br><b>Find your place</b><br>Drag the bar to move through the song.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/media/volume.gif" width="100%" alt="The volume slider being dragged up and down in the open notch"><br><b>Turn it up or down</b><br>Drag the slider, or slide two fingers up or down over the notch.</td>
+<td width="50%" valign="top"><img src="docs/media/player.png" width="100%" alt="The open notch with a song playing. A small laptop icon sits beside the volume slider"><br><b>Switch speakers</b><br>The icon beside the volume sends your Mac’s sound to its own speakers, headphones or AirPods.</td>
+</tr>
+</table>
 
 - **Works with your player.** Apple Music, Spotify, podcast apps and video in your browser.
-- **Has the controls you'd reach for.** Play, pause, skip, move through the song and change the volume. Shuffle and repeat are there when the app has them.
-- **Takes gestures.** With two fingers over the notch, slide up or down for volume and sideways to move through the song. A quick sideways flick skips.
-- **Switches speakers.** Send your Mac's sound to its own speakers, headphones or AirPods.
+- **Takes gestures.** With two fingers over the notch, slide sideways to move through the song, or flick sideways to skip.
 - **Remembers the last song.** Once a paused song leaves, point at the notch to bring it back. It's kept in memory only.
 - **Draws a notch if you don't have one,** on an older Mac or an external display.
 - **Works with VoiceOver,** and follows Increase Contrast and Reduce Motion.
