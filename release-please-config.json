@@ -3,7 +3,6 @@
   "packages": {
     ".": {
       "release-type": "simple",
-      "release-as": "1.0.0",
       "package-name": "Warble",
       "exclude-paths": ["site"],
       "changelog-path": "CHANGELOG.md",
