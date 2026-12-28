@@ -1,12 +1,15 @@
 <p align="center">
-  <img src="docs/readme/banner.svg" width="100%" alt="The word Warble in a black notch on yellow, above a row of dancing level bars. A pink beat runs along the bars, and each letter hops and turns pink as it passes.">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/readme/hero-dark-still.webp">
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/hero-light-still.webp">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/hero-dark.webp">
+    <img src="docs/readme/hero-light.webp" width="100%" alt="Warble: Change the song. Not the window. A close-up of a Mac with Warble open in its notch. Each time the song skips, the player and the wallpaper change colour with it.">
+  </picture>
 </p>
 
-<h3 align="center">Your music, in your Mac's notch.</h3>
-
 <p align="center">
-  See what's playing, and play, pause or skip without leaving what you're doing.<br>
-  Free and open source, with no account, no cloud and no analytics.
+  Warble puts play, pause and skip in your Mac's notch,<br>
+  so you never go looking for the player.
 </p>
 
 <p align="center">
@@ -25,10 +28,13 @@
 </p>
 
 <p align="center">
-  <img src="docs/readme/three-states.webp" width="100%" alt="The top of the same Mac screen three times. Nothing playing: a plain black notch. A song starts: album art on one side of the notch and moving bars on the other. You point at it: the notch opens into a player with the song, a playback bar, buttons and volume.">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/states-dark.webp">
+    <img src="docs/readme/states-light.webp" width="100%" alt="The same Mac screen three times. Nothing playing: a plain black notch. A song starts: its cover on one side of the notch and moving bars on the other. You point at it: the notch opens into a player.">
+  </picture>
 </p>
 
-When nothing is playing, Warble hides behind the notch and uses no CPU. When a song starts, the album art and a few moving bars appear either side of it. Point at the notch and it opens. Click the song to go to the app playing it.
+When nothing is playing, Warble clears the notch and uses no CPU. When a song starts, its cover and a few moving bars appear either side. Point at the notch and it opens. Click the song to go to the app playing it.
 
 ## Install
 
@@ -42,23 +48,23 @@ curl -fsSL https://warble.lorcanwashere.com/install.sh | bash
 
 It needs macOS 15 or later, on Apple silicon or Intel. To remove Warble, run `curl -fsSL https://warble.lorcanwashere.com/uninstall.sh | bash`. The [user guide](https://warble.lorcanwashere.com/docs/get-started/) covers the rest. Warble follows your Mac's language: English, German, Spanish, French, Italian, Japanese, Korean, Brazilian Portuguese or Simplified Chinese.
 
-## What it does
+## Small player. Everything you need.
 
 <table>
 <tr>
-<td width="50%" valign="top"><img src="docs/media/skip.gif" width="100%" alt="The notch opens as the pointer reaches it, and a press of skip changes the song and its colours"><br><b>Skip a song</b><br>Play, pause and skip from the notch. Shuffle and repeat are there when the app has them.</td>
-<td width="50%" valign="top"><img src="docs/media/scrub.gif" width="100%" alt="The playback bar being dragged from the start of a song to 2:12"><br><b>Find your place</b><br>Drag the bar to move through the song.</td>
+<td width="50%" valign="top"><img src="docs/readme/jump.webp" width="100%" alt="The playback bar being dragged to 2:30 in the open notch"><br><b>Jump to any part of a song</b><br>Drag along the bar and let go at the bit you like.</td>
+<td width="50%" valign="top"><img src="docs/readme/speakers.webp" width="100%" alt="A menu under the open notch, with Living Room picked instead of MacBook Air Speakers"><br><b>Switch speakers</b><br>Choose your Mac, headphones or AirPods without opening Control Centre.</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="docs/media/volume.gif" width="100%" alt="The volume slider being dragged up and down in the open notch"><br><b>Turn it up or down</b><br>Drag the slider, or slide two fingers up or down over the notch.</td>
-<td width="50%" valign="top"><img src="docs/media/player.png" width="100%" alt="The open notch with a song playing. A small laptop icon sits beside the volume slider"><br><b>Switch speakers</b><br>The icon beside the volume sends your Mac’s sound to its own speakers, headphones or AirPods.</td>
+<td width="50%" valign="top"><img src="docs/readme/volume.webp" width="100%" alt="The volume bar being dragged up in the open notch"><br><b>Change the volume</b><br>Drag the bar, or slide two fingers up or down over the notch.</td>
+<td width="50%" valign="top"><img src="docs/readme/drawn.webp" width="100%" alt="A small black notch with a song title, drawn at the top of a screen that has none"><br><b>Works without a notch</b><br>On other displays, or with the lid closed, Warble draws one.</td>
 </tr>
 </table>
 
-- **Works with your player.** Apple Music, Spotify, podcast apps and video in your browser.
+- **Works with what you play.** Apple Music, Spotify, podcast apps and video in your browser.
+- **Has the rest of the controls.** Shuffle and repeat are there when the app has them.
 - **Takes gestures.** With two fingers over the notch, slide sideways to move through the song, or flick sideways to skip.
 - **Remembers the last song.** Once a paused song leaves, point at the notch to bring it back. It's kept in memory only.
-- **Draws a notch if you don't have one,** on an older Mac or an external display.
 - **Works with VoiceOver,** and follows Increase Contrast and Reduce Motion.
 - **Updates itself** if you agree, while your music keeps playing.
 
