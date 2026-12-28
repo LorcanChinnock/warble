@@ -54,7 +54,7 @@ const sections = page.headings.filter((h) => h.depth === 2);
 
 <style>
   .guide { display: grid; grid-template-columns: 250px minmax(0, 740px); gap: 40px clamp(40px, 8vw, 130px); }
-  .side { position: sticky; z-index: 12; top: 84px; display: flex; flex-direction: column; align-self: start; height: calc(100vh - 84px); }
+  .side { position: sticky; top: 84px; display: flex; flex-direction: column; align-self: start; height: calc(100vh - 84px); }
   header :global(.lede) { margin-bottom: 0; }
   .pager { display: flex; justify-content: space-between; gap: 24px; margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line); }
   .pager a { display: grid; min-height: 44px; font-size: 20px; font-weight: 500; text-decoration: none; }
