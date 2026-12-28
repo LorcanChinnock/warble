@@ -115,7 +115,7 @@ Buttons are pills. Screens have the rounded corners of a Mac's. A clip's inner c
 ## Components
 
 - **Laptop** (`Laptop.astro`): the player on the first screen. Opens on hover, focus and Enter, or a tap. Every button in the recording works, except the sliders.
-- **Clip** (`Clip.astro`): one feature in a screen. Plays near the middle of the window and stops when tapped.
+- **Clip** (`Clip.astro`): one feature in a screen. Plays whenever it's on screen, and isn't a button. Under Reduce Motion it's a still that plays when pressed.
 - **Command** (`Copy.astro`): a black bar with a yellow Copy button.
 - **Guide search** (`GuideSearch.astro`): a filled row at the top of the guide's sidebar, the same width and corners as the page list's rows, with a magnifying glass and no outline until it has focus. Results replace the page list, in its style.
 - **Send to my Mac** (`SendToMac.astro`): takes the command's place on a touch screen.
