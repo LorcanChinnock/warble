@@ -3,7 +3,6 @@ import footage from '../data/footage.json';
 import { wallUrl } from '../lib/art';
 import { filmUrl, stillUrl } from '../lib/footage';
 
-const startAtShare = 0.45;
 const allowedDrift = 90;
 const cameraEasing = 'cubic-bezier(0.62, 0, 0.16, 1)';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -46,29 +45,26 @@ async function mountClip(root: HTMLElement) {
   for (const event of ['playing', 'pause', 'timeupdate', 'seeked']) video.addEventListener(event, followVideo);
   for (const event of ['play', 'pause']) video.addEventListener(event, label);
 
-  let stoppedByVisitor = reduced.matches;
   let near = false;
   const play = () => {
     if (!video.src) video.src = filmUrl(name);
     video.play().catch(() => {});
   };
   button.addEventListener('click', () => {
-    stoppedByVisitor = !video.paused;
-    if (stoppedByVisitor) video.pause();
-    else play();
+    if (video.paused) play();
+    else video.pause();
   });
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) video.pause();
-    else if (near && !stoppedByVisitor) play();
-  });
+  const playNear = () => {
+    if (near && !reduced.matches && !document.hidden) play();
+  };
+  for (const event of ['visibilitychange', 'click']) document.addEventListener(event, playNear);
 
   await visitorArrived;
   new IntersectionObserver((entries) => {
-    const { isIntersecting, intersectionRatio } = entries.at(-1)!;
-    near = isIntersecting && (near || intersectionRatio >= startAtShare);
-    if (!near) video.pause();
-    else if (!stoppedByVisitor) play();
-  }, { threshold: [0, startAtShare] }).observe(root);
+    near = entries.at(-1)!.isIntersecting;
+    if (near) playNear();
+    else video.pause();
+  }).observe(root);
 }
 
 for (const root of document.querySelectorAll<HTMLElement>('[data-clip]')) mountClip(root);

@@ -78,7 +78,7 @@ function rehypeMedia() {
       node.tagName = 'video';
       node.properties = {
         className: ['loop'], muted: true, loop: true, playsInline: true, disablePictureInPicture: true,
-        preload: 'none', poster: `/media/${name}.webp`, ariaLabel: label, tabIndex: 0, role: 'button', ariaPressed: 'false',
+        preload: 'none', poster: `/media/${name}.webp`, ariaLabel: label, role: 'img',
         ...(size && { width: Math.round(size[0] / 2), height: Math.round(size[1] / 2) }),
       };
       node.children = ['webm', 'mp4'].map((type) => ({ type: 'element', tagName: 'source', properties: { src: `/media/${name}.${type}`, type: `video/${type}` }, children: [] }));
