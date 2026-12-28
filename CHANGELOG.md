@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.0](https://github.com/LorcanChinnock/warble/compare/v0.1.0-beta.37...v1.0.0) (2026-12-28)
+
+
+### Features
+
+* release 1.0.0 and remove the beta wording ([#509](https://github.com/LorcanChinnock/warble/issues/509)) ([919847b](https://github.com/LorcanChinnock/warble/commit/919847b55883776e7195e8ae159360f1ba6a6634))
+
 ## [0.1.0-beta.37](https://github.com/LorcanChinnock/warble/compare/v0.1.0-beta.36...v0.1.0-beta.37) (2026-12-27)
 
 
