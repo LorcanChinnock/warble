@@ -1,12 +1,20 @@
 <p align="center">
-  <img src="docs/icon.png" width="128" height="128" alt="Warble app icon">
+  <img src="docs/readme/banner.svg" width="100%" alt="The word Warble in a black notch that hangs from the top of the screen. Its letters bob up and down like a tune, then the notch closes and hides them.">
 </p>
 
-<h1 align="center">Warble</h1>
+<h3 align="center">Your music, in your Mac's notch.</h3>
 
 <p align="center">
-  Your music, in your Mac's notch.<br>
-  Free, open source, and private: no account, no cloud, no analytics.
+  See what's playing, and play, pause or skip without leaving what you're doing.<br>
+  Free and open source, with no account, no cloud and no analytics.
+</p>
+
+<p align="center">
+  <a href="https://warble.lorcanwashere.com/#install"><b>Download</b></a> &nbsp;·&nbsp;
+  <a href="https://warble.lorcanwashere.com">Website</a> &nbsp;·&nbsp;
+  <a href="https://warble.lorcanwashere.com/docs/get-started/">User guide</a> &nbsp;·&nbsp;
+  <a href="#where-it-stands">Where it stands</a> &nbsp;·&nbsp;
+  <a href="CHANGELOG.md">Changelog</a>
 </p>
 
 <p align="center">
@@ -17,17 +25,10 @@
 </p>
 
 <p align="center">
-  <a href="https://warble.lorcanwashere.com/#install"><b>Download</b></a> ·
-  <a href="https://warble.lorcanwashere.com">Website</a> ·
-  <a href="https://warble.lorcanwashere.com/docs/get-started/">User guide</a> ·
-  <a href="CHANGELOG.md">Changelog</a>
+  <img src="docs/readme/three-states.webp" width="100%" alt="The top of the same Mac screen three times. Nothing playing: a plain black notch. A song starts: album art on one side of the notch and moving bars on the other. You point at it: the notch opens into a player with the song, a playback bar, buttons and volume.">
 </p>
 
-<p align="center">
-  <img src="docs/media/skip.gif" width="480" alt="The notch opening on hover, then skipping to the next track">
-</p>
-
-Warble shows what's playing in the notch at the top of your Mac's screen. Hover over the notch to see the song, and click it to open the app playing it, then play, pause, skip or switch speakers. When nothing is playing, it stays out of sight, and pointing at the notch brings back the last song so you can play it again.
+When nothing is playing, Warble hides behind the notch and uses no CPU. When a song starts, the album art and a few moving bars appear either side of it. Point at the notch and it opens. Click the song to go to the app playing it.
 
 ## Install
 
@@ -41,21 +42,28 @@ curl -fsSL https://warble.lorcanwashere.com/install.sh | bash
 
 It needs macOS 15 or later, on Apple silicon or Intel. To remove Warble, run `curl -fsSL https://warble.lorcanwashere.com/uninstall.sh | bash`. The [user guide](https://warble.lorcanwashere.com/docs/get-started/) covers the rest. Warble follows your Mac's language: English, German, Spanish, French, Italian, Japanese, Korean, Brazilian Portuguese or Simplified Chinese.
 
-## Features
-
-- **What's playing, in the notch.** The album art sits on one side, and on the other a few bars move while it plays. Open it to see the song on a soft glow in the album art's colours. The title and bars take a touch of the album's colour too, and Settings has a choice of typeface for the title.
-- **Controls.** Play, pause, skip, move through the song, and turn shuffle and repeat on or off when the app has them. Drag the volume bar or click the speaker beside it to mute, or scroll over the notch with two fingers: up and down changes the volume, sliding sideways moves through the song and a quick sideways flick skips.
-- **Switch speakers.** Move your Mac's sound to its own speakers, headphones or AirPods from the notch.
-- **Any player.** Apple Music, Spotify, podcast apps and video in your browser.
-- **Calm by default.** A paused song stays until something else plays, or for 10 seconds or a minute if you choose that in Settings. Once it leaves, pointing at the notch brings that song back on a small card with a play button, kept in memory only. When nothing is playing, it hides behind the notch and uses no CPU.
-- **Every Mac.** A main display without a notch, on a Mac without one or an external display, gets a notch Warble draws at the top.
-- **For everyone.** Works with VoiceOver, and follows Increase Contrast and Reduce Motion.
-- **Little to set up.** The first time you open Warble, a short window shows what it does and offers to open it at login. Settings is a standard Mac window with tabs. Its Notch tab has a live preview of the notch above the settings that change it, and its About tab shows your version and whether you're up to date. Right-click the notch, or use the menu bar icon, for Settings, updates and Quit. You can hide the icon in Settings if you'd rather not see it.
-- **Updates itself.** Warble checks once a day if you agree, and a small dot on the menu bar icon shows when there's a new version. Its update window lists what changed since your version, and installing takes a few seconds while your music keeps playing.
+## What it does
 
 <p align="center">
-  <img src="docs/media/play-pause.gif" width="480" alt="The pointer opens the notch, then pauses and plays the song">
+  <img src="docs/media/skip.gif" width="480" alt="The notch opening as the pointer reaches it, then skipping to the next track">
 </p>
+
+- **Works with your player.** Apple Music, Spotify, podcast apps and video in your browser.
+- **Has the controls you'd reach for.** Play, pause, skip, move through the song and change the volume. Shuffle and repeat are there when the app has them.
+- **Takes gestures.** With two fingers over the notch, slide up or down for volume and sideways to move through the song. A quick sideways flick skips.
+- **Switches speakers.** Send your Mac's sound to its own speakers, headphones or AirPods.
+- **Remembers the last song.** Once a paused song leaves, point at the notch to bring it back. It's kept in memory only.
+- **Draws a notch if you don't have one,** on an older Mac or an external display.
+- **Works with VoiceOver,** and follows Increase Contrast and Reduce Motion.
+- **Updates itself** if you agree, while your music keeps playing.
+
+Right-click the notch or use the menu bar icon for Settings, where you can choose how long a paused song stays, how big the open notch is and the typeface for song titles.
+
+## Where it stands
+
+Each release is played, paused and skipped by a script on GitHub's Macs before it's published, using a made-up music player. The update from the version before is tested there too.
+
+Checks by hand have been on one Apple silicon Mac. In the last round, before 1.0, nobody tried switching speakers, an external display, the music permission prompt or opening Warble at login. Intel Macs are tested by script only, and a failure there doesn't hold up a release.
 
 ## Privacy
 
