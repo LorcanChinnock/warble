@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.1](https://github.com/LorcanChinnock/warble/compare/v1.0.0...v1.0.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* **player:** keep the permission prompt open until it's answered ([#741](https://github.com/LorcanChinnock/warble/issues/741)) ([5f14616](https://github.com/LorcanChinnock/warble/commit/5f146162e901675005337498bff9f648b03cd41a))
+
 ## [1.0.0](https://github.com/LorcanChinnock/warble/compare/v0.1.0-beta.37...v1.0.0) (2026-12-28)
 
 
