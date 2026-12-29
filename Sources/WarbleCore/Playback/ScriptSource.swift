@@ -52,7 +52,7 @@ public final class ScriptSource: NowPlayingSource {
 
     public func send(_ command: PlaybackCommand) async {
         guard let player = shown.flatMap({ ScriptedPlayer(rawValue: $0.bundleIdentifier) }), Self.isRunning(player) else { return }
-        _ = await run(player.script(for: command))
+        _ = await run(player.script(for: command), in: player)
         read(player)
     }
 
@@ -64,7 +64,7 @@ public final class ScriptSource: NowPlayingSource {
         reads[player, default: 0] += 1
         let read = reads[player]
         Task {
-            let report = await run(player.stateScript)
+            let report = await run(player.stateScript, in: player)
             var state = report.flatMap { PlaybackState(player: player, report: $0, at: .now) }
             if let track = state {
                 state?.artwork = await artwork(for: track, of: player, url: report.flatMap(PlaybackState.artworkURL(in:)))
@@ -85,7 +85,7 @@ public final class ScriptSource: NowPlayingSource {
         }
         var data: Data?
         if let script = player.artworkScript {
-            data = await Self.runForData(script)
+            data = await Self.runForData(script, in: player)
         } else if let url {
             do {
                 data = try await URLSession.shared.data(from: url).0
@@ -111,19 +111,20 @@ public final class ScriptSource: NowPlayingSource {
         !NSRunningApplication.runningApplications(withBundleIdentifier: player.bundleIdentifier).isEmpty
     }
 
-    private func run(_ source: String) async -> [ScriptValue]? {
-        await Self.execute(source) { result in
+    private func run(_ source: String, in player: ScriptedPlayer) async -> [ScriptValue]? {
+        await Self.execute(source, in: player.bundleIdentifier) { result in
             (0..<result.numberOfItems).map { ScriptValue(result.atIndex($0 + 1)) }
         }.result
     }
 
-    private nonisolated static func runForData(_ source: String) async -> Data? {
-        await execute(source) { $0.artworkData }.result ?? nil
+    private nonisolated static func runForData(_ source: String, in player: ScriptedPlayer) async -> Data? {
+        await execute(source, in: player.bundleIdentifier) { $0.artworkData }.result ?? nil
     }
 
-    nonisolated static func execute<T: Sendable>(_ source: String, _ read: @escaping @Sendable (NSAppleEventDescriptor) -> T) async -> (result: T?, error: Int?) {
+    nonisolated static func execute<T: Sendable>(_ source: String, in bundleIdentifier: String, _ read: @escaping @Sendable (NSAppleEventDescriptor) -> T) async -> (result: T?, error: Int?) {
         await withCheckedContinuation { continuation in
             queue.async {
+                AutomationPermission.waitForAnswer(toControl: bundleIdentifier)
                 var error: NSDictionary?
                 guard let result = NSAppleScript(source: source)?.executeAndReturnError(&error) else {
                     let number = error?[NSAppleScript.errorNumber] as? Int ?? 0

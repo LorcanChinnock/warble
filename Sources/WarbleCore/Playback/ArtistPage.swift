@@ -45,7 +45,7 @@ public enum ArtistPage {
 
     private static func spotifyArtist() async -> URL? {
         guard !NSRunningApplication.runningApplications(withBundleIdentifier: spotify).isEmpty,
-              let address = await BrowserTabs.run(spotifyTrackScript)?.stringValue,
+              let address = await BrowserTabs.run(spotifyTrackScript, in: spotify)?.stringValue,
               let id = spotifyTrackID(address),
               let page = URL(string: "https://open.spotify.com/track/\(id)"),
               let html = await fetch(page).flatMap({ String(data: $0, encoding: .utf8) })
