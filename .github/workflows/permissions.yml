@@ -1,0 +1,58 @@
+name: Permissions
+
+on:
+  schedule:
+    - cron: "11 7 * * 1"
+  pull_request:
+    paths:
+      - Sources/Warble/Settings/LoginItem.swift
+      - Sources/WarbleCore/Playback/**
+      - Sources/WarbleModel/Playback/AdapterSupervisor.swift
+      - Sources/WarbleModel/Playback/ScriptedPlayer.swift
+      - Config/Warble.entitlements
+      - Resources/Info.plist
+      - scripts/permissions-check.sh
+      - .github/workflows/permissions.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: permissions-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  permissions:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, xcode-27]
+    # macOS: answers macOS's own music permission prompt
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          submodules: true
+      - name: Build WarbleDev from the pull request
+        if: github.event_name == 'pull_request'
+        run: |
+          make build
+          echo "APP=build/DerivedData/Build/Products/Debug/WarbleDev.app" >> "$GITHUB_ENV"
+      - name: Install the released Warble
+        if: github.event_name != 'pull_request'
+        run: |
+          bash site/public/install.sh --no-open
+          echo "APP=/Applications/Warble.app" >> "$GITHUB_ENV"
+      - name: Use Open at login and the music permission
+        run: scripts/permissions-check.sh "$APP"
+      - name: Keep the pictures and log
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: permissions-${{ matrix.os }}
+          path: build/permissions
+          if-no-files-found: ignore
+          retention-days: 7
