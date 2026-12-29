@@ -135,33 +135,99 @@ finish() {
 }
 trap finish EXIT
 
+user_databases() {
+    if (( $(sw_vers -productVersion | cut -d . -f 1) < 27 )); then
+        print -r -- "$HOME/Library/Application Support/com.apple.TCC/TCC.db"
+    else
+        sudo find /private/var/containers/Data/ProtectedSystem -path '*/Data/Library/Application Support/com.apple.TCC/TCC.db' -type f
+    fi
+}
+
+music_permission() {
+    local database
+    for database in "${databases[@]}"; do
+        sudo sqlite3 "$database" "SELECT auth_value, auth_reason, indirect_object_identifier, flags, last_modified FROM access WHERE service = 'kTCCServiceAppleEvents' AND client = '$bundle_id';"
+    done
+}
+
+ask_music_again() {
+    osascript -l JavaScript -e '
+        ObjC.import("Foundation")
+        $.NSDistributedNotificationCenter.defaultCenter.postNotificationNameObjectUserInfoDeliverImmediately("com.apple.Music.playerInfo", $(), $(), true)' >/dev/null
+}
+
+prompt_controls() {
+    osascript -l JavaScript -e '
+        function run() {
+            const lines = []
+            for (const name of ["UserNotificationCenter", "CoreServicesUIAgent"]) {
+                try {
+                    for (const window of Application("System Events").processes.byName(name).windows()) {
+                        for (const element of window.entireContents()) {
+                            try { lines.push([name, element.role(), element.name(), element.value()].join("\t")) } catch (error) {}
+                        }
+                    }
+                } catch (error) {}
+            }
+            return lines.join("\n")
+        }'
+}
+
+watch_prompt() {
+    local tick
+    for tick in {01..14}; do
+        screencapture -x "$out/$1-$tick.png" || true
+        { date '+%H:%M:%S'; music_permission; prompt_controls } >> "$out/$1.txt" 2>&1 || true
+        sleep 0.5
+    done
+}
+
+press_allow() {
+    osascript -l JavaScript -e '
+        function run() {
+            const events = Application("System Events")
+            for (let attempt = 0; attempt < 60; attempt++) {
+                try {
+                    for (const window of events.processes.byName("UserNotificationCenter").windows()) {
+                        for (const button of window.buttons()) {
+                            if (["Allow", "OK"].includes(button.name())) {
+                                button.actions.byName("AXPress").perform()
+                                return "pressed Allow"
+                            }
+                        }
+                    }
+                } catch (error) {}
+                delay(0.1)
+            }
+            throw new Error("no Allow button")
+        }'
+}
+
 scripts/ci-allow-ui-automation.sh
+databases=("${(@f)$(user_databases)}")
 defaults write "$bundle_id" SUHasLaunchedBefore -bool true
-login_items > "$out/login-before.txt"
+defaults write "$bundle_id" SUEnableAutomaticChecks -bool false
 open "$app"
 wait_for 30 logged 'Ready' || fail "$executable didn't start"
-open "$app"
-sleep 4
-look 1-settings "$executable"
-press_named "$executable" General || true
-sleep 3
-look 2-general "$executable"
-press_beside "$executable" "Open at login" "AXCheckBox|AXSwitch" || true
-sleep 5
-look 3-login-on "$executable" UserNotificationCenter NotificationCenter
-login_items > "$out/login-on.txt"
-press_beside "$executable" "Open at login" "AXCheckBox|AXSwitch" || true
-sleep 5
-login_items > "$out/login-off.txt"
-look 4-login-off "$executable"
-
 open -a Music
 sleep 10
-look 5-music Music
-for _ in {1..90}; do
+for _ in {1..120}; do
     pkill -f 'mediaremote-adapter.pl.* stream' || true
-    logged 'following Music and Spotify' && break
+    logged 'Following Music and Spotify' && break
     sleep 1
 done
+watch_prompt a-unanswered
+print "after leaving the first prompt: $(music_permission)"
+ask_music_again
+watch_prompt b-asked-again
+print "after asking again: $(music_permission)"
+tccutil reset AppleEvents "$bundle_id"
+print "after a reset: $(music_permission)"
+ask_music_again
+press_allow || true
+sleep 2
+screencapture -x "$out/c-allowed.png"
+print "after Allow: $(music_permission)"
+ask_music_again
 sleep 8
-look 6-prompt UserNotificationCenter CoreServicesUIAgent universalAccessAuthWarn SecurityAgent
+app_log "subsystem == \"$bundle_id\"" | grep 'Script failed' || true
