@@ -8,13 +8,16 @@ if [[ ${GITHUB_ACTIONS:-} != true ]]; then
 fi
 
 app=${1:-/Applications/Warble.app}
-out=build/permissions
+app=${app:A}
+out=${PERMISSIONS_OUTPUT:-build/permissions}
 mkdir -p "$out"
 out=${out:A}
 plist() { /usr/libexec/PlistBuddy -c "Print :$1" "$app/Contents/Info.plist" }
 bundle_id=$(plist CFBundleIdentifier)
 executable=$(plist CFBundleExecutable)
 started_at=$(date '+%Y-%m-%d %H:%M:%S')
+passed=0
+failed=0
 
 wait_for() {
     local deadline=$((SECONDS + $1))
@@ -26,114 +29,57 @@ wait_for() {
     return 1
 }
 
-fail() {
-    print -u2 "error: $1"
-    exit 1
+journey() {
+    local name=$1
+    shift
+    if "$@"; then
+        print "pass  $name"
+        passed=$((passed + 1))
+    else
+        print "FAIL  $name"
+        failed=$((failed + 1))
+    fi
+    screencapture -x "$out/$((passed + failed)).png" || true
 }
 
 app_log() {
-    /usr/bin/log show --info --style compact --start "$started_at" --predicate "$1" || true
+    /usr/bin/log show --style compact --start "${1:-$started_at}" --predicate "subsystem == \"$bundle_id\"" || true
 }
 
 logged() {
-    app_log "subsystem == \"$bundle_id\"" | grep -cE "$1" >/dev/null
+    app_log | grep -c "$1" >/dev/null
 }
 
-controls() {
+control() {
     osascript -l JavaScript -e '
         function run(argv) {
-            const process = Application("System Events").processes.byName(argv[0])
-            const lines = []
-            for (const window of process.windows()) {
-                lines.push("window\t" + window.name())
-                for (const element of window.entireContents()) {
-                    const line = []
-                    for (const read of [() => element.role(), () => element.attributes.byName("AXIdentifier").value(), () => element.name(), () => element.description(), () => element.value(), () => element.position().join(",")]) {
-                        try { const found = read(); line.push(found === null || found === undefined ? "" : String(found)) } catch (error) { line.push("?") }
-                    }
-                    lines.push(line.join("\t"))
-                }
-            }
-            return lines.join("\n")
-        }' "$1"
-}
-
-windows() {
-    osascript -l JavaScript -e '
-        function run() {
-            return Application("System Events").processes().map((process) => {
-                try { return process.name() + "\t" + process.windows().length } catch (error) { return "?" }
-            }).filter((line) => !/\t0$/.test(line)).join("\n")
-        }'
-}
-
-login_items() {
-    sudo sfltool dumpbtm 2>&1 | grep -iB8 -A12 "$bundle_id" || true
-}
-
-look() {
-    local process name=$1
-    shift
-    screencapture -x "$out/$name.png" || true
-    {
-        print "== windows"
-        windows 2>&1 || true
-        for process in "$@"; do
-            print "== $process"
-            controls "$process" 2>&1 || true
-        done
-    } > "$out/$name.txt" 2>&1 || true
-}
-
-press_named() {
-    osascript -l JavaScript -e '
-        function run(argv) {
-            const process = Application("System Events").processes.byName(argv[0])
-            for (const window of process.windows()) {
+            for (const window of Application("System Events").processes.byName(argv[0]).windows()) {
                 for (const element of window.entireContents()) {
                     try {
-                        if (element.role() === "AXButton" && element.name() === argv[1]) {
-                            element.actions.byName("AXPress").perform()
-                            return "pressed " + argv[1]
+                        if (element.role() === argv[1] && element.name() === argv[2]) {
+                            if (argv[3] === "press") element.actions.byName("AXPress").perform()
+                            return String(element.value())
                         }
                     } catch (error) {}
                 }
             }
-            throw new Error("no button named " + argv[1])
-        }' "$@"
+            throw new Error("no " + argv[1] + " named " + argv[2])
+        }' "$executable" "$@"
 }
 
-press_beside() {
-    osascript -l JavaScript -e '
-        function run(argv) {
-            const process = Application("System Events").processes.byName(argv[0])
-            for (const window of process.windows()) {
-                const elements = window.entireContents()
-                const read = (get) => { try { return get() } catch (error) { return undefined } }
-                const label = elements.find((element) => [read(() => element.value()), read(() => element.name())].includes(argv[1]))
-                if (!label) continue
-                const top = label.position()[1]
-                const beside = elements
-                    .filter((element) => argv[2].split("|").includes(read(() => element.role())))
-                    .map((element) => ({ element, away: Math.abs(element.position()[1] - top) }))
-                    .sort((a, b) => a.away - b.away)[0]
-                if (beside && beside.away < 40) {
-                    beside.element.actions.byName("AXPress").perform()
-                    return "pressed the control beside " + argv[1]
-                }
-            }
-            throw new Error("nothing to press beside " + argv[1])
-        }' "$@"
+switch_is() { [[ $(control AXCheckBox "Open at login" read 2>/dev/null) == "$1" ]] }
+
+login_item() {
+    sudo sfltool dumpbtm 2>/dev/null | awk -v id="$bundle_id" '/Disposition:/ { disposition = $0 } /^ *Identifier:/ && $NF ~ "^[0-9]+[.]" id "$" { print disposition }' | tail -1
 }
 
-finish() {
-    screencapture -x "$out/end.png" || true
-    windows > "$out/end.txt" 2>&1 || true
-    pkill -x "$executable" || true
-    pkill -x Music || true
-    app_log "subsystem == \"$bundle_id\" OR (process == \"tccd\" AND eventMessage CONTAINS \"$bundle_id\") OR (process == \"backgroundtaskmanagementd\" AND eventMessage CONTAINS[c] \"warble\")" > "$out/log.txt"
+macos_says() { [[ $(login_item) == *"[$1,"* ]] }
+
+set_open_at_login() {
+    control AXCheckBox "Open at login" press >/dev/null || return 1
+    wait_for 10 switch_is "$1" || { print -u2 "the switch didn't change"; return 1 }
+    wait_for 10 macos_says "$2" || { print -u2 "macOS has: $(login_item)"; return 1 }
 }
-trap finish EXIT
 
 user_databases() {
     if (( $(sw_vers -productVersion | cut -d . -f 1) < 27 )); then
@@ -143,91 +89,87 @@ user_databases() {
     fi
 }
 
-music_permission() {
+music_is_allowed() {
     local database
     for database in "${databases[@]}"; do
-        sudo sqlite3 "$database" "SELECT auth_value, auth_reason, indirect_object_identifier, flags, last_modified FROM access WHERE service = 'kTCCServiceAppleEvents' AND client = '$bundle_id';"
+        [[ $(sudo sqlite3 "$database" "SELECT auth_value FROM access WHERE service = 'kTCCServiceAppleEvents' AND client = '$bundle_id' AND indirect_object_identifier = 'com.apple.Music';") == 2 ]] && return 0
     done
-}
-
-ask_music_again() {
-    osascript -l JavaScript -e '
-        ObjC.import("Foundation")
-        $.NSDistributedNotificationCenter.defaultCenter.postNotificationNameObjectUserInfoDeliverImmediately("com.apple.Music.playerInfo", $(), $(), true)' >/dev/null
-}
-
-prompt_controls() {
-    osascript -l JavaScript -e '
-        function run() {
-            const lines = []
-            for (const name of ["UserNotificationCenter", "CoreServicesUIAgent"]) {
-                try {
-                    for (const window of Application("System Events").processes.byName(name).windows()) {
-                        for (const element of window.entireContents()) {
-                            try { lines.push([name, element.role(), element.name(), element.value()].join("\t")) } catch (error) {}
-                        }
-                    }
-                } catch (error) {}
-            }
-            return lines.join("\n")
-        }'
-}
-
-watch_prompt() {
-    local tick
-    for tick in {01..14}; do
-        screencapture -x "$out/$1-$tick.png" || true
-        { date '+%H:%M:%S'; music_permission; prompt_controls } >> "$out/$1.txt" 2>&1 || true
-        sleep 0.5
-    done
+    return 1
 }
 
 press_allow() {
     osascript -l JavaScript -e '
-        function run() {
-            const events = Application("System Events")
-            for (let attempt = 0; attempt < 60; attempt++) {
+        function run(argv) {
+            const process = Application("System Events").processes.byName("UserNotificationCenter")
+            const deadline = Date.now() + Number(argv[1]) * 1000
+            while (Date.now() < deadline) {
                 try {
-                    for (const window of events.processes.byName("UserNotificationCenter").windows()) {
-                        for (const button of window.buttons()) {
-                            if (["Allow", "OK"].includes(button.name())) {
-                                button.actions.byName("AXPress").perform()
-                                return "pressed Allow"
-                            }
+                    for (const window of process.windows()) {
+                        const asks = window.staticTexts().some((text) => String(text.value()).includes(argv[0]) && String(text.value()).includes("Music"))
+                        const allow = window.buttons().find((button) => button.name() === "Allow")
+                        if (asks && allow) {
+                            allow.actions.byName("AXPress").perform()
+                            return "pressed Allow"
                         }
                     }
                 } catch (error) {}
-                delay(0.1)
+                delay(0.2)
             }
-            throw new Error("no Allow button")
-        }'
+            throw new Error("macOS never asked")
+        }' "$executable" "$1"
 }
+
+stop_the_adapter() {
+    pkill -f 'mediaremote-adapter.pl.* stream' || true
+    logged 'Following Music and Spotify'
+}
+
+allow_music() {
+    local answer
+    press_allow 200 &
+    answer=$!
+    wait_for 180 stop_the_adapter || { print -u2 "$executable never turned to AppleScript"; kill "$answer" 2>/dev/null; return 1 }
+    ( sleep 20; kill "$answer" 2>/dev/null ) &
+    wait "$answer" || { print -u2 "macOS never asked. $executable's log: $(app_log | grep 'Script failed' | tail -1)"; return 1 }
+    wait_for 10 music_is_allowed || { print -u2 "macOS didn't record the permission"; return 1 }
+}
+
+reads_music() {
+    local since
+    music_is_allowed || return 1
+    sleep 6
+    since=$(date '+%Y-%m-%d %H:%M:%S')
+    osascript -l JavaScript -e '
+        ObjC.import("Foundation")
+        $.NSDistributedNotificationCenter.defaultCenter.postNotificationNameObjectUserInfoDeliverImmediately("com.apple.Music.playerInfo", $(), $(), true)' >/dev/null
+    sleep 8
+    ! app_log "$since" | grep 'Script failed'
+}
+
+finish() {
+    pkill -x "$executable" || true
+    pkill -x Music || true
+    app_log > "$out/log.txt"
+}
+trap finish EXIT
 
 scripts/ci-allow-ui-automation.sh
 databases=("${(@f)$(user_databases)}")
 defaults write "$bundle_id" SUHasLaunchedBefore -bool true
 defaults write "$bundle_id" SUEnableAutomaticChecks -bool false
 open "$app"
-wait_for 30 logged 'Ready' || fail "$executable didn't start"
+wait_for 30 logged 'Ready' || { print -u2 "error: $executable didn't start"; exit 1 }
+open "$app"
+wait_for 20 control AXButton General press >/dev/null 2>&1 || { print -u2 "error: Settings didn't open"; exit 1 }
+wait_for 20 switch_is 0 || { print -u2 "error: Open at login isn't there, or is already on"; exit 1 }
+
+journey "Open at login turns on, and macOS lists it" set_open_at_login 1 enabled
+journey "Open at login turns off again" set_open_at_login 0 disabled
+
 open -a Music
 sleep 10
-for _ in {1..120}; do
-    pkill -f 'mediaremote-adapter.pl.* stream' || true
-    logged 'Following Music and Spotify' && break
-    sleep 1
-done
-watch_prompt a-unanswered
-print "after leaving the first prompt: $(music_permission)"
-ask_music_again
-watch_prompt b-asked-again
-print "after asking again: $(music_permission)"
-tccutil reset AppleEvents "$bundle_id"
-print "after a reset: $(music_permission)"
-ask_music_again
-press_allow || true
-sleep 2
-screencapture -x "$out/c-allowed.png"
-print "after Allow: $(music_permission)"
-ask_music_again
-sleep 8
-app_log "subsystem == \"$bundle_id\"" | grep 'Script failed' || true
+journey "macOS asks before $executable controls Music, and Allow is kept" allow_music
+journey "$executable reads Music without an error" reads_music
+
+print "$passed passed, $failed failed"
+(( failed == 0 ))

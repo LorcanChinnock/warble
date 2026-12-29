@@ -1,10 +1,10 @@
 name: Permissions
 
 on:
+  schedule:
+    - cron: "11 7 * * 1"
   pull_request:
     paths:
-      - Sources/Warble/Settings/LoginItem.swift
-      - Sources/WarbleCore/Playback/ScriptSource.swift
       - scripts/permissions-check.sh
       - .github/workflows/permissions.yml
   workflow_dispatch:
@@ -22,22 +22,37 @@ jobs:
       fail-fast: false
       matrix:
         os: [macos-26, xcode-27]
+        app: [released, broken]
+        include:
+          - os: macos-26
+            app: built
     # macOS: answers macOS's own music permission prompt for the released app
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+          submodules: true
       - name: Install the released Warble
         run: bash site/public/install.sh --no-open
+      - name: Break it
+        if: matrix.app == 'broken'
+        run: |
+          /usr/libexec/PlistBuddy -c 'Delete :NSAppleEventsUsageDescription' /Applications/Warble.app/Contents/Info.plist
+          codesign --force --sign - --options runtime /Applications/Warble.app
+      - name: Build it
+        if: matrix.app == 'built'
+        run: |
+          make bundle
+          ditto build/WarbleDev.app /Applications/WarbleDev.app
       - name: Use Open at login and the music permission
-        run: scripts/permissions-check.sh
+        run: scripts/permissions-check.sh /Applications/${{ matrix.app == 'built' && 'WarbleDev' || 'Warble' }}.app
       - name: Keep the pictures and log
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: permissions-${{ matrix.os }}
+          name: permissions-${{ matrix.os }}-${{ matrix.app }}
           path: build/permissions
           if-no-files-found: ignore
           retention-days: 7
