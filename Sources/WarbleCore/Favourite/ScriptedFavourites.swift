@@ -15,7 +15,7 @@ public struct ScriptedFavourites: MusicFavourites {
 
     private func run(_ source: String) async -> Bool? {
         guard !NSRunningApplication.runningApplications(withBundleIdentifier: Favourite.music).isEmpty else { return nil }
-        let value = await ScriptSource.execute(source) { ScriptValue($0) }.result
+        let value = await ScriptSource.execute(source, in: Favourite.music) { ScriptValue($0) }.result
         guard case .bool(let favourited)? = value else { return nil }
         return favourited
     }

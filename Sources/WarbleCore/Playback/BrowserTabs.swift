@@ -55,17 +55,18 @@ public enum BrowserTabs {
 
     public static func focus(bundleIdentifier: String, title: String) async -> Bool {
         guard let source = script(bundleIdentifier: bundleIdentifier, title: title) else { return false }
-        return await run(source)?.booleanValue ?? false
+        return await run(source, in: bundleIdentifier)?.booleanValue ?? false
     }
 
     public static func url(bundleIdentifier: String, title: String) async -> URL? {
         guard let source = urlScript(bundleIdentifier: bundleIdentifier, title: title) else { return nil }
-        return await run(source)?.stringValue.flatMap { $0.isEmpty ? nil : URL(string: $0) }
+        return await run(source, in: bundleIdentifier)?.stringValue.flatMap { $0.isEmpty ? nil : URL(string: $0) }
     }
 
-    static func run(_ source: String) async -> NSAppleEventDescriptor? {
+    static func run(_ source: String, in bundleIdentifier: String) async -> NSAppleEventDescriptor? {
         await withCheckedContinuation { continuation in
             DispatchQueue.global(qos: .userInitiated).async {
+                AutomationPermission.waitForAnswer(toControl: bundleIdentifier)
                 var error: NSDictionary?
                 let result = NSAppleScript(source: source)?.executeAndReturnError(&error)
                 if let error {
