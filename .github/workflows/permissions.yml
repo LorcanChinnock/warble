@@ -5,6 +5,12 @@ on:
     - cron: "11 7 * * 1"
   pull_request:
     paths:
+      - Sources/Warble/Settings/LoginItem.swift
+      - Sources/WarbleCore/Playback/**
+      - Sources/WarbleModel/Playback/AdapterSupervisor.swift
+      - Sources/WarbleModel/Playback/ScriptedPlayer.swift
+      - Config/Warble.entitlements
+      - Resources/Info.plist
       - scripts/permissions-check.sh
       - .github/workflows/permissions.yml
   workflow_dispatch:
@@ -22,30 +28,38 @@ jobs:
       fail-fast: false
       matrix:
         os: [macos-26, xcode-27]
-        app: [released]
+        code: [now]
         include:
           - os: macos-26
-            app: debug
-    # macOS: answers macOS's own music permission prompt for the released app
+            code: broken
+    # macOS: answers macOS's own music permission prompt
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
           submodules: true
+      - name: Break Open at login
+        if: matrix.code == 'broken'
+        run: sed -i '' 's/try SMAppService.mainApp.register()/try SMAppService.mainApp.unregister()/' Sources/Warble/Settings/LoginItem.swift
+      - name: Build WarbleDev from the pull request
+        if: github.event_name == 'pull_request'
+        run: |
+          make build
+          echo "APP=build/DerivedData/Build/Products/Debug/WarbleDev.app" >> "$GITHUB_ENV"
       - name: Install the released Warble
-        run: bash site/public/install.sh --no-open
-      - name: Build it
-        if: matrix.app == 'debug'
-        run: make build
+        if: github.event_name != 'pull_request'
+        run: |
+          bash site/public/install.sh --no-open
+          echo "APP=/Applications/Warble.app" >> "$GITHUB_ENV"
       - name: Use Open at login and the music permission
-        run: scripts/permissions-check.sh ${{ matrix.app == 'debug' && 'build/DerivedData/Build/Products/Debug/WarbleDev.app' || '/Applications/Warble.app' }}
+        run: scripts/permissions-check.sh "$APP"
       - name: Keep the pictures and log
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: permissions-${{ matrix.os }}-${{ matrix.app }}
+          name: permissions-${{ matrix.os }}-${{ matrix.code }}
           path: build/permissions
           if-no-files-found: ignore
           retention-days: 7
