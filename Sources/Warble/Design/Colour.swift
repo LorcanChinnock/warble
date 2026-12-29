@@ -16,7 +16,5 @@ extension Color {
 }
 
 extension Color {
-    static let warbleYellow = Color("Yellow")
-
-    static let warbleGold = Color(hex: 0xAD7F10)
+    static let warbleViolet = Color("Violet")
 }

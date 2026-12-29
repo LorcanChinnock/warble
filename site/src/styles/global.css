@@ -10,8 +10,8 @@
   --raise-2: light-dark(#e3e7ee, #22252c);
   --button: light-dark(#0c0e13, #ffffff);
   --on-button: light-dark(#ffffff, #0b0c10);
-  --yellow: #f6c744;
-  --on-yellow: #0b0c10;
+  --accent: #9254e8;
+  --on-accent: #ffffff;
   --gutter: clamp(16px, 2.8vw, 40px);
   --sans: Onest, system-ui, sans-serif;
   --mono: ui-monospace, 'SF Mono', Menlo, monospace;
@@ -23,7 +23,7 @@
 * { box-sizing: border-box; }
 html { overflow-x: clip; scroll-behavior: smooth; scroll-padding-top: 92px; scrollbar-color: var(--soft) transparent; -webkit-text-size-adjust: 100%; }
 body { margin: 0; overflow-x: clip; color: var(--ink); background: var(--bg); font: 400 18px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
-::selection { color: var(--on-yellow); background: var(--yellow); }
+::selection { color: var(--on-accent); background: var(--accent); }
 h1, h2, h3, p { margin: 0; }
 h1, h2, h3 { text-wrap: balance; }
 h1 { font-size: clamp(46px, 5.9vw, 92px); font-weight: 500; line-height: 0.98; letter-spacing: -0.055em; }
@@ -53,7 +53,7 @@ kbd { display: inline-block; min-width: 1.8em; padding: 0 0.45em; border: 1px so
   color: var(--on-button); background: var(--button); font-size: 18px; font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer;
   transition: background 200ms, color 200ms, scale 200ms;
 }
-.cta:hover { color: var(--on-yellow); background: var(--yellow); }
+.cta:hover { color: var(--on-accent); background: var(--accent); }
 .cta:active { scale: 0.98; }
 
 .touch { display: none; }
@@ -67,9 +67,9 @@ kbd { display: inline-block; min-width: 1.8em; padding: 0 0.45em; border: 1px so
 .command { position: relative; display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 22px; border-radius: 18px; color: #f4f4f2; background: #050608; text-align: left; }
 .command code { flex: 1; min-width: 0; font: 500 14px/1.6 var(--mono); overflow-wrap: anywhere; }
 .command .flag { white-space: nowrap; }
-.command button { flex: none; min-width: 104px; min-height: 50px; padding: 0 14px; border: 0; border-radius: 11px; color: var(--on-yellow); background: var(--yellow); font-weight: 600; cursor: pointer; }
-.command button:hover { background: #ffd866; }
-.command button:focus-visible { outline-color: var(--on-yellow); outline-offset: -6px; }
+.command button { flex: none; min-width: 104px; min-height: 50px; padding: 0 14px; border: 0; border-radius: 11px; color: var(--on-accent); background: var(--accent); font-weight: 600; cursor: pointer; }
+.command button:hover { background: #7f3fd6; }
+.command button:focus-visible { outline-color: var(--on-accent); outline-offset: -6px; }
 .command .status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 600px) {
   .command { flex-wrap: wrap; padding: 16px; }

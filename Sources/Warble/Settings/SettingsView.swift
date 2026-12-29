@@ -204,7 +204,7 @@ struct AboutTab: View {
             }
         case .available:
             Button("Update…") { updater.checkForUpdates() }
-                .yellowDefaultButton()
+                .accentDefaultButton()
         case .failed:
             Button("Try Again") { updater.checkForUpdates() }
                 .disabled(!updater.canCheckForUpdates)
@@ -358,7 +358,6 @@ private struct LinkRow: View {
 
 private struct UpdateStatusLine: View {
     let status: UpdateStatus
-    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         if let label = status.label() {
@@ -379,10 +378,7 @@ private struct UpdateStatusLine: View {
                 .controlSize(.mini)
                 .frame(width: 11, height: 11)
         case .available:
-            Circle()
-                .fill(Color.warbleYellow)
-                .overlay { Circle().strokeBorder(Color.black.opacity(colorScheme == .light ? 0.28 : 0), lineWidth: 0.5) }
-                .frame(width: 7, height: 7)
+            dot(Color.warbleViolet)
         case .upToDate:
             dot(Color(nsColor: .systemGreen))
         case .off, .failed, .lastChecked, .notChecked:
@@ -422,7 +418,7 @@ private struct AccentSegments: ViewModifier {
         if contrast == .increased {
             content
         } else {
-            content.tint(Color.warbleYellow)
+            content.tint(Color.warbleViolet)
         }
     }
 }

@@ -155,7 +155,7 @@ private struct FirstRunView: View {
                     Text("Done")
                         .padding(.horizontal, 8)
                 }
-                .yellowDefaultButton()
+                .accentDefaultButton()
             }
         }
         .padding(.horizontal, 28)

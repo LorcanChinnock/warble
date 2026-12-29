@@ -32,15 +32,8 @@ extension NSImage {
     static let updateDot: NSImage = {
         let size: CGFloat = 7
         let image = NSImage(size: CGSize(width: size, height: size), flipped: false) { rect in
-            let path = NSBezierPath(ovalIn: rect)
-            (NSColor(named: "Yellow") ?? .systemYellow).setFill()
-            path.fill()
-            if NSAppearance.currentDrawing().bestMatch(from: [.aqua, .darkAqua]) == .aqua {
-                let edge = NSBezierPath(ovalIn: rect.insetBy(dx: 0.25, dy: 0.25))
-                edge.lineWidth = 0.5
-                NSColor.black.withAlphaComponent(0.28).setStroke()
-                edge.stroke()
-            }
+            (NSColor(named: "Violet") ?? .systemPurple).setFill()
+            NSBezierPath(ovalIn: rect).fill()
             return true
         }
         image.accessibilityDescription = nil

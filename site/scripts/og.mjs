@@ -114,7 +114,7 @@ const page = ({ kicker, headline, lede, size, scene }) => `<!doctype html>
   .notch { position: absolute; top: 0; left: 50%; width: ${185 * unit}px; height: ${32 * unit}px; translate: -50% 0; border-radius: 0 0 ${10 * unit}px ${10 * unit}px; background: #000; }
   .window { position: absolute; left: 50%; top: 120px; translate: -50% 0; border-radius: 14px; box-shadow: 0 0 0 1px rgb(0 0 0 / .2), 0 30px 70px rgb(0 0 0 / .45); }
   .command { position: absolute; left: 140px; top: 150px; padding: 28px 36px; border-radius: 18px; background: #000; white-space: pre; font: 500 28px/1.6 ui-monospace, 'SF Mono', Menlo, monospace; color: #f3f4f6; box-shadow: 0 30px 70px rgb(0 0 0 / .45); }
-  .command b { color: #f6c744; font-weight: 500; }
+  .command b { color: #9254e8; font-weight: 500; }
 </style>
 <body>
 <div class="brand"><img src="${url('../public/icon-256.png')}">Warble</div>
