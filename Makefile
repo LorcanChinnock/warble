@@ -70,9 +70,7 @@ notarize:
 	scripts/notarize.sh build/Warble.dmg
 
 icon:
-	mkdir -p build
-	cat Sources/WarbleModel/Design/IconBars.swift scripts/make-icon.swift > build/make-icon.swift
-	swift build/make-icon.swift .
+	cd site && npm run icons
 
 clean:
 	rm -rf .build build

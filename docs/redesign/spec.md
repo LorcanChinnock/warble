@@ -170,7 +170,7 @@ Under them, centred, in 11 pt secondary text: "Made by Lorcan. Free and open sou
 
 - `AppMenu` and `UpdateMenuItem` (WarbleModel, tested) give both menus their items, order and update item, so the two can't drift apart.
 - The menu bar icon's dot is part of the template image, so it takes the menu bar's own colour like the bars, as the board draws it, and the ring is cut out of the image rather than drawn. It sits up and to the right of the short bar: straight above it, the two read as an "i".
-- The menu item's dot is the icon's yellow, 7 pt, with the accent edge in the light appearance only, drawn after the title as an image.
+- The menu item's dot is Warble's yellow, 7 pt, with the accent edge in the light appearance only, drawn after the title as an image.
 
 ## First run
 
