@@ -10,6 +10,9 @@ mkdir -p build/prompt
 app_log() { /usr/bin/log show --style compact --start "$started_at" --predicate "subsystem == \"$bundle_id\"" || true }
 
 scripts/ci-allow-ui-automation.sh
+tccutil reset AppleEvents "$bundle_id" || true
+pkill -x Music || true
+sleep 3
 defaults write "$bundle_id" SUHasLaunchedBefore -bool true
 open "$app"
 open -a Music
@@ -30,13 +33,13 @@ osascript -l JavaScript -e '
             while (Date.now() < end) { if (until()) return true; delay(0.2) }
             return false
         }
-        if (!wait(240, allow)) return "RESULT no prompt"
+        if (!wait(240, allow)) return "RESULT '"$1"': no prompt"
         const shown = Date.now()
         const closed = wait(150, () => !allow())
         const seconds = ((Date.now() - shown) / 1000).toFixed(1)
-        if (closed) return "RESULT the prompt closed by itself after " + seconds + " seconds"
+        if (closed) return "RESULT '"$1"': the prompt closed by itself after " + seconds + " seconds"
         allow().actions.byName("AXPress").perform()
-        return "RESULT the prompt was still open after " + seconds + " seconds; pressed Allow"
+        return "RESULT '"$1"': the prompt was still open after " + seconds + " seconds; pressed Allow"
     }' &
 watcher=$!
 for _ in {1..150}; do
@@ -47,5 +50,5 @@ done
 wait "$watcher"
 screencapture -x build/prompt/end.png
 sleep 8
-app_log | grep -E 'Following Music|Script failed' | sed 's/^/RESULT /' || true
+app_log | grep -E 'Following Music|Script failed' | sed "s/^/RESULT $1: /" || true
 pkill -x WarbleDev || true

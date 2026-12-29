@@ -9,34 +9,29 @@ permissions:
 
 jobs:
   measure:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [xcode-27]
-        code: [before, limit-15, after]
-        include:
-          - os: macos-26
-            code: after
     # macOS: times macOS's own permission prompt
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    runs-on: xcode-27
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
           submodules: true
           fetch-depth: 0
-      - name: Use the code from main
-        if: matrix.code != 'after'
+      - name: With the code from main
         run: |
           git checkout 666899b -- Sources
           rm -f Sources/WarbleCore/Playback/AutomationPermission.swift
-      - name: Give scripts 15 seconds
-        if: matrix.code == 'limit-15'
+          make build
+          scripts/prompt-length.sh before
+      - name: With a 15 second limit
         run: |
           grep -rl 'with timeout of 5 seconds' Sources | xargs sed -i '' 's/with timeout of 5 seconds/with timeout of 15 seconds/'
-          git diff --stat HEAD
-      - name: Build WarbleDev
-        run: make build
-      - name: Time the prompt
-        run: scripts/prompt-length.sh
+          make build
+          scripts/prompt-length.sh limit-15
+      - name: With the fix
+        run: |
+          git checkout -f HEAD -- Sources
+          git status --short Sources
+          make build
+          scripts/prompt-length.sh after
