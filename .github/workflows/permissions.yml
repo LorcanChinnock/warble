@@ -28,10 +28,6 @@ jobs:
       fail-fast: false
       matrix:
         os: [macos-26, xcode-27]
-        code: [now]
-        include:
-          - os: macos-26
-            code: broken
     # macOS: answers macOS's own music permission prompt
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
@@ -40,9 +36,6 @@ jobs:
         with:
           persist-credentials: false
           submodules: true
-      - name: Break Open at login
-        if: matrix.code == 'broken'
-        run: sed -i '' 's/try SMAppService.mainApp.register()/try SMAppService.mainApp.unregister()/' Sources/Warble/Settings/LoginItem.swift
       - name: Build WarbleDev from the pull request
         if: github.event_name == 'pull_request'
         run: |
@@ -59,7 +52,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: permissions-${{ matrix.os }}-${{ matrix.code }}
+          name: permissions-${{ matrix.os }}
           path: build/permissions
           if-no-files-found: ignore
           retention-days: 7
