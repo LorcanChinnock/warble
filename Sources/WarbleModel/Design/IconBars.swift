@@ -11,8 +11,6 @@ public enum IconBars {
         }
     }()
 
-    public static let accent = 1
-
     public static func rects(height: CGFloat) -> [CGRect] {
         let scale = height / rects.map(\.height).max()!
         let width = max((rects[0].width * scale).rounded(), 1)

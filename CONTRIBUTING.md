@@ -42,7 +42,7 @@ Only one WarbleDev runs at a time. Xcode's Run and `make run` both go through `s
 | `make bundle` | Archive a universal Release `build/WarbleDev.app`, as Product › Archive does, and keep the archive with its dSYMs |
 | `make dist` | Build a universal (Apple Silicon and Intel) `build/Warble.zip`, `build/Warble.dmg` and `build/Warble-dSYMs.zip` (the debug symbols that turn a crash report's addresses into function names), as the release workflow does |
 | `make dmg` | Build `build/Warble.dmg` from `build/Warble.app` (run `make dist` first), then mount it and check the app, the Applications link and the signature (`scripts/dmg.sh`) |
-| `make icon` | Regenerate the app icon in `Resources/Assets.xcassets` from `scripts/make-icon.swift`. Its bars come from `Sources/WarbleModel/Design/IconBars.swift`, which the menu bar icon draws too |
+| `make icon` | Redraw the app icon in `Resources/Assets.xcassets`, `docs/icon.png` and the site's icons with `site/scripts/icons.mjs`. Needs Node, and `npm ci` in `site` first |
 | `make clean` | Remove build output |
 
 ### Working in Xcode
@@ -93,7 +93,7 @@ Resources/              Info.plist, the asset catalog with the app icon, and the
 Config/                 The build settings (.xcconfig files) for every target, and the entitlements
 Warble.xcodeproj        The project: the Warble, WarbleCore, WarbleModel and test targets, and their shared schemes
 Package.swift           WarbleModel and its tests alone, for the Linux build
-scripts/                Building, bundling, install, signing certificate, icon, lint, and the install and uninstall tests
+scripts/                Building, bundling, install, signing certificate, lint, and the install and uninstall tests
 Vendor/                 MediaRemote Adapter, as a git submodule
 docs/                   Per-feature architecture notes (architecture/), performance budgets, images for the README and the user guide, and demo/, a made-up player to record
 site/                   The website (see site/README.md)

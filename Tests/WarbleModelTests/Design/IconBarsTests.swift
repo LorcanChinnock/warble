@@ -10,7 +10,6 @@ import Testing
     #expect(bars.count == 3)
     #expect(bars[2].height < bars[0].height && bars[0].height < bars[1].height)
     #expect(Set(bars.map(\.minY)).count == 1)
-    #expect(bars.map(\.maxY).max() == bars[IconBars.accent].maxY)
 }
 
 @Test func scaledIconBarsKeepTheirHeightsAndSitOnWholePoints() {
