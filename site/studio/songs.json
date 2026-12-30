@@ -1,10 +1,10 @@
 [
   {
-    "title": "Long Way Round",
-    "artist": "Ochre Highway",
-    "album": "Copper Season",
-    "duration": 222,
-    "cover": "albums/copper-season.jpg"
+    "title": "Second Moon",
+    "artist": "Velour Planet",
+    "album": "Far Side",
+    "duration": 239,
+    "cover": "albums/far-side.jpg"
   },
   {
     "title": "Room Twelve",
@@ -49,11 +49,11 @@
     "cover": "albums/after-eleven.jpg"
   },
   {
-    "title": "Second Moon",
-    "artist": "Velour Planet",
-    "album": "Far Side",
-    "duration": 239,
-    "cover": "albums/far-side.jpg"
+    "title": "Long Way Round",
+    "artist": "Ochre Highway",
+    "album": "Copper Season",
+    "duration": 222,
+    "cover": "albums/copper-season.jpg"
   },
   {
     "title": "Sugar Rush",
