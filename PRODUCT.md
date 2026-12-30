@@ -29,7 +29,7 @@ One job: what's playing, in the notch. When nothing plays, it draws nothing and 
 
 ## Brand Commitments
 
-- The name, the icon and its yellow (#F6C744).
+- The name, the icon and its violet (#9254E8).
 - Mood: "black, quiet, gone when not needed".
 - British English, second person, plain words, dry and honest.
 - The footer sign-off: the Lorcan was here stamp, read out as "Made by Lorcan" without a surname, and "Not affiliated with Apple".

@@ -29,7 +29,7 @@ const stills = import.meta.glob<string>('../footage/*-still.webp', { query: '?ur
   .scene { position: absolute; inset: 0; background-position: center; background-size: cover; transform-origin: 50% 0; will-change: transform; }
   .scene :is(video, img) { position: absolute; top: 0; left: 50%; width: var(--reel, 100%); max-width: none; translate: -50% calc(-100% * 24 / 1104); }
   button { display: none; position: absolute; inset: 0; width: 100%; border: 0; border-radius: inherit; color: transparent; background: none; font-size: 1px; cursor: pointer; }
-  button:focus-visible { outline: 4px solid var(--yellow); outline-offset: -8px; border-radius: inherit; }
+  button:focus-visible { outline: 4px solid var(--accent); outline-offset: -8px; border-radius: inherit; }
   @media (prefers-reduced-motion: reduce) and (scripting: enabled) { button { display: block; } }
   @media (max-width: 600px) {
     .clip { --edge: 8px; --radius: 26px; }

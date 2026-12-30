@@ -43,7 +43,6 @@ extension View {
 
 private struct AccentSwitch: ViewModifier {
     @Binding var isOn: Bool
-    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.isEnabled) private var isEnabled
 
     func body(content: Content) -> some View {
@@ -52,7 +51,7 @@ private struct AccentSwitch: ViewModifier {
             .labelsHidden()
             .toggleStyle(.switch)
             .controlSize(.mini)
-            .tint(colorScheme == .light ? Color.warbleGold : Color.warbleYellow)
+            .tint(Color.warbleViolet)
             .overlay { OffEdge(shape: Capsule(), isOn: isOn) }
             .accessibilityAction {
                 if isEnabled { isOn = pressed }

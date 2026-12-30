@@ -12,8 +12,8 @@ colors:
   raise-dark: "#15171c"
   raise-2: "#e3e7ee"
   raise-2-dark: "#22252c"
-  yellow: "#f6c744"
-  on-yellow: "#0b0c10"
+  accent: "#9254e8"
+  on-accent: "#ffffff"
   notch: "#000000"
 typography:
   display:
@@ -63,11 +63,11 @@ components:
     height: "54px"
     padding: "0 28px"
   cta-hover:
-    backgroundColor: "{colors.yellow}"
-    textColor: "{colors.on-yellow}"
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.on-accent}"
   copy-button:
-    backgroundColor: "{colors.yellow}"
-    textColor: "{colors.on-yellow}"
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.on-accent}"
     rounded: "{rounded.copy}"
     height: "50px"
 ---
@@ -86,7 +86,7 @@ It must never be mistaken for Shot's site, which is one chat on yellow.
 
 - **Paper and ink** carry the page: a cool grey in light, near-black in dark. Both follow the system, through `light-dark()`.
 - **Soft** is for text that supports a heading. It passes 4.5:1 on paper in both schemes. With more contrast asked for, it becomes ink.
-- **Yellow** means "this is the thing to press": the Copy button, and a main button under the pointer. It also marks the footer's underscore, selected text and the focus ring on footage. It never fills a section.
+- **Violet** is the icon's. It means "this is the thing to press": the Copy button, and a main button under the pointer. It also marks the footer's underscore, selected text and the focus ring on footage. It never fills a section.
 - **Wallpapers** (`src/art/walls`) are the only other colour. Each clip has its own, and each song changes the laptop's.
 
 ## Typography
@@ -116,10 +116,10 @@ Buttons are pills. Screens have the rounded corners of a Mac's. A clip's inner c
 
 - **Laptop** (`Laptop.astro`): the player on the first screen. Opens on hover, focus and Enter, or a tap. Every button in the recording works, except the sliders.
 - **Clip** (`Clip.astro`): one feature in a screen. Plays whenever it's on screen, and isn't a button. Under Reduce Motion it's a still that plays when pressed.
-- **Command** (`Copy.astro`): a black bar with a yellow Copy button.
+- **Command** (`Copy.astro`): a black bar with a violet Copy button.
 - **Guide search** (`GuideSearch.astro`): a filled row at the top of the guide's sidebar, the same width and corners as the page list's rows, with a magnifying glass and no outline until it has focus. Results replace the page list, in its style.
 - **Send to my Mac** (`SendToMac.astro`): takes the command's place on a touch screen.
-- **Footer** (`Footer.astro`): the Lorcan was here stamp (`Stamp.astro`), linking to lorcanwashere.com, and "Not affiliated with Apple". The stamp is the block letters from lorcanwashere.com in ink. Its yellow footprints (`Trail.astro`) walk in from the left edge of the page to the stamp, then off the right edge of the page. On a phone they only walk off to the right, and the stamp lines up with the links below it. The trail is faint, and every few seconds fresh footprints cross it and fade, only while the footer is on screen. Under Reduce Motion the trail is solid and still. Screen readers hear "Made by Lorcan".
+- **Footer** (`Footer.astro`): the Lorcan was here stamp (`Stamp.astro`), linking to lorcanwashere.com, and "Not affiliated with Apple". The stamp is the block letters from lorcanwashere.com in ink. Its violet footprints (`Trail.astro`) walk in from the left edge of the page to the stamp, then off the right edge of the page. On a phone they only walk off to the right, and the stamp lines up with the links below it. The trail is faint, and every few seconds fresh footprints cross it and fade, only while the footer is on screen. Under Reduce Motion the trail is solid and still. Screen readers hear "Made by Lorcan".
 
 ## Do's and Don'ts
 

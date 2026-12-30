@@ -12,7 +12,7 @@ The boards are HTML mock-ups drawn in the system font. Read a pixel as a point. 
 2. **The notch preview is the personality.** It's the one expressive thing in the app's windows: a black notch on a pastel strip. Every other surface is plain system material.
 3. **The default is the simplest view.** Settings opens on Notch, which shows only what changes the notch. About holds the version, updates and acknowledgements.
 4. **Calm stays calm.** Warble opens a window on its own only three times: the first-run window, once; Sparkle's one-time question about checking automatically; and the update window after an automatic check the person agreed to.
-5. **Yellow marks what's on or chosen,** set with `.tint` on each control rather than as the app's accent colour: switches that are on, the chosen segment, the default button, a waiting update's dot. Text is never yellow. Toolbar tabs, links and menus keep the person's own accent and highlight.
+5. **Violet marks what's on or chosen,** set with `.tint` on each control rather than as the app's accent colour: switches that are on, the chosen segment, the default button, a waiting update's dot. Text is never violet. Toolbar tabs, links and menus keep the person's own accent and highlight.
 6. **Every screen works with the accessibility settings.** Increase Contrast, Reduce Transparency, Reduce Motion, VoiceOver and keyboard-only use. The system controls cover most of this; the preview, the update window and the first-run window need checking by hand.
 
 Every PR also follows the checklist in #425: matches its board in light and dark, Increase Contrast, VoiceOver names (Accessibility Inspector), keyboard only, Reduce Motion, `make strings`, and `make lint` and `make test` pass. A change to anything the notch draws also runs `make perf`.
@@ -25,9 +25,9 @@ The app uses system colours throughout. The design note's two palettes become on
 
 | Role | In the app | Board stand-in (light / dark) |
 | --- | --- | --- |
-| Accent | Asset catalog colour `Yellow` (`Color.warbleYellow`), set with `.tint` on each control. Not the app's accent colour: the system draws the selected toolbar tab's label in that, about 1.6:1 on the light toolbar | `#F6C744` in both |
-| Accent edge | 0.5 pt inner edge at 28% black, light appearance only, on any yellow fill Warble draws itself, so it has a 3:1 boundary against the window. A system switch or segment can't take it. #434 measured the yellow switch at 1.6:1 against its group and the chosen segment at 1.3:1 against its track. In standard contrast that stands: the knob's position shows a switch's state, and the system's own chosen segment, white on grey, is about 1.2:1. With Increase Contrast in the light appearance, a switch that's on is a darker gold, `#BE8E14` (3.3:1), and the Size segments keep the system's high-contrast look, since a gold dark enough for 3:1 turns their label white and too faint. The default buttons keep the yellow, with dark text at about 9:1 | `rgba(0,0,0,0.28)` / none |
-| Text on accent | `labelColor` of the light appearance, in both | `#1D1D1F` |
+| Accent | Asset catalog colour `Violet` (`Color.warbleViolet`), set with `.tint` on each control. Not the app's accent colour. It was yellow, `#F6C744`, until the icon changed (#743) | `#9254E8` in both |
+| Accent edge | None. The yellow needed one in the light appearance to reach 3:1; the violet is 4.2:1 against a light group and 3.2:1 against a dark one. With Increase Contrast, the Size segments keep the system's high-contrast look | none |
+| Text on accent | White, 4.5:1 | `#FFFFFF` |
 | Window | `windowBackgroundColor` | `#F2F2F2` / `#2A2A2C` |
 | Group | The grouped form's own background | `rgba(0,0,0,0.03)` / `rgba(255,255,255,0.045)` |
 | Text | `labelColor` | `#1D1D1F` / `#F2F2F4` |
@@ -37,7 +37,7 @@ The app uses system colours throughout. The design note's two palettes become on
 
 The preview's strip is the one fixed colour: a 110° gradient from `#FFE6A1` through `#F9C9DE` at 52% to `#CDE5F6`, with a 0.5 pt edge at 12% black. It's the same in light and dark, as the notch is.
 
-#427 found that an app-wide `AccentColor` also colours the selected toolbar tab's label, which breaks rule 5, and that the person's own accent (System Settings › Appearance) wins over it anyway unless they use Multicolour. So the yellow is set with `.tint` on each control, which holds whatever accent the person chose.
+#427 found that an app-wide `AccentColor` also colours the selected toolbar tab's label, which breaks rule 5, and that the person's own accent (System Settings › Appearance) wins over it anyway unless they use Multicolour. So the colour is set with `.tint` on each control, which holds whatever accent the person chose.
 
 ### Type
 
@@ -110,7 +110,7 @@ A header: the icon, "Warble" at 20 bold, "Version" and the version, and the stat
 | --- | --- | --- |
 | Up to date | Green dot, "Up to date · checked today at 09:12" (relative day, local time) | Check for Updates… |
 | Checking | Spinner, "Checking for updates…" | Cancel, while a check you asked for runs; none during a scheduled check |
-| An update is ready | Accent dot with its edge, "Version 0.2.0 is ready" | Update… (default button), opens the update window |
+| An update is ready | Accent dot, "Version 0.2.0 is ready" | Update… (default button), opens the update window |
 | Couldn't check | Grey dot, "Couldn't reach the update server. Check your connection." | Try Again |
 | Couldn't install | Grey dot, "The update downloaded but couldn't be installed." (added by #436, since a failure after the download isn't the connection) | Try Again |
 | Dev build, no feed | Grey dot, "This build doesn't update itself." | none |
@@ -170,7 +170,7 @@ Under them, centred, in 11 pt secondary text: "Made by Lorcan. Free and open sou
 
 - `AppMenu` and `UpdateMenuItem` (WarbleModel, tested) give both menus their items, order and update item, so the two can't drift apart.
 - The menu bar icon's dot is part of the template image, so it takes the menu bar's own colour like the bars, as the board draws it, and the ring is cut out of the image rather than drawn. It sits up and to the right of the short bar: straight above it, the two read as an "i".
-- The menu item's dot is Warble's yellow, 7 pt, with the accent edge in the light appearance only, drawn after the title as an image.
+- The menu item's dot is Warble's violet, 7 pt, drawn after the title as an image.
 
 ## First run
 

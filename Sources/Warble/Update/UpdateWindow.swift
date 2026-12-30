@@ -262,7 +262,7 @@ private struct DefaultButton: View {
 
     var body: some View {
         Button(title, action: action)
-            .yellowDefaultButton()
+            .accentDefaultButton()
     }
 }
 
