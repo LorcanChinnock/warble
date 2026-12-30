@@ -4,10 +4,10 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/keep-old-files.mjs https://warble.lorcanwashere.com dist _astro",
     "preview": "astro build && wrangler dev",
     "media": "sh scripts/media.sh",
-    "deploy": "astro build && wrangler deploy",
+    "deploy": "WORKERS_CI=1 npm run build && wrangler deploy",
     "icons": "node scripts/icons.mjs",
     "og": "node scripts/og.mjs"
   },
