@@ -87,7 +87,7 @@ It must never be mistaken for Shot's site, which is one chat on yellow.
 - **Paper and ink** carry the page: a cool grey in light, near-black in dark. Both follow the system, through `light-dark()`.
 - **Soft** is for text that supports a heading. It passes 4.5:1 on paper in both schemes. With more contrast asked for, it becomes ink.
 - **Violet** is the icon's. It means "this is the thing to press": the Copy button, and a main button under the pointer. It also marks the footer's underscore, selected text and the focus ring on footage. It never fills a section.
-- **Wallpapers** (`src/art/walls`) are the only other colour. Each clip has its own, and each song changes the laptop's.
+- **Wallpapers** (`src/art/walls`) are the only other colour. Each clip has its own, and each song changes the laptop's. The first screen opens on dusk, the icon's wallpaper, with a purple album cover to match.
 
 ## Typography
 
