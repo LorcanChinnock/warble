@@ -114,6 +114,7 @@ Buttons are pills. Screens have the rounded corners of a Mac's. A clip's inner c
 
 ## Components
 
+- **Header** (`Header.astro`): the menu, fixed at the top. It has no background at the top of the page, so the first screen's glow runs behind it, and fades to paper as soon as the page scrolls.
 - **Laptop** (`Laptop.astro`): the player on the first screen. Opens on hover, focus and Enter, or a tap. Every button in the recording works, except the sliders.
 - **Clip** (`Clip.astro`): one feature in a screen. Plays whenever it's on screen, and isn't a button. Under Reduce Motion it's a still that plays when pressed.
 - **Command** (`Copy.astro`): a black bar with a violet Copy button.

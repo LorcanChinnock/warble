@@ -20,8 +20,13 @@ const links = [
 <style>
   .site-header {
     position: fixed; z-index: 20; inset: 0 0 auto; display: flex; align-items: center; gap: 46px;
-    padding: 14px var(--gutter) 26px; font-size: 16px; background: linear-gradient(var(--bg) 72px, transparent); pointer-events: none;
+    padding: 14px var(--gutter) 26px; font-size: 16px; pointer-events: none;
   }
+  .site-header::before {
+    content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(var(--bg) 72px, transparent);
+    animation-name: appear; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(); animation-range: 0 32px;
+  }
+  @keyframes appear { from { opacity: 0; } }
   .site-header > * { pointer-events: auto; }
   a:not(.cta) { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
   .brand { gap: 10px; font-size: 19px; font-weight: 600; }
