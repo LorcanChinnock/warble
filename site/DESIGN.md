@@ -87,7 +87,7 @@ It must never be mistaken for Shot's site, which is one chat on yellow.
 - **Paper and ink** carry the page: a cool grey in light, near-black in dark. Both follow the system, through `light-dark()`.
 - **Soft** is for text that supports a heading. It passes 4.5:1 on paper in both schemes. With more contrast asked for, it becomes ink.
 - **Violet** is the icon's. It means "this is the thing to press": the Copy button, and a main button under the pointer. It also marks the footer's underscore, selected text and the focus ring on footage. It never fills a section.
-- **Wallpapers** (`src/art/walls`) are the only other colour. Each clip has its own, and each song changes the laptop's. The first screen opens on dusk, the icon's wallpaper, with a purple album cover to match.
+- **Wallpapers** (`src/art/walls`) are the only other colour. Each clip has its own, and each song changes the laptop's, its colours rippling out from the notch. The first screen opens on dusk, the icon's wallpaper, with a purple album cover to match.
 
 ## Typography
 
@@ -126,7 +126,7 @@ Buttons are pills. Screens have the rounded corners of a Mac's. A clip's inner c
 
 - Do show real footage of Warble. Never draw an imitation.
 - Do play only made-up songs, with covers drawn for the site (`studio/albums`). Never use a real artist's name or artwork.
-- Do move only what the visitor moved. The player opens itself once, then waits for them.
+- Do move only what the visitor moved. As the page opens, the player opens itself once and the wallpaper flows for about five seconds, then both wait for them.
 - Do give everything that moves a still version for reduced motion.
 - Do keep buttons and links at least 44px on any touch screen, tablets included, with a focus ring that shows in light and dark.
 - Do keep "Free" on the first screen at every size. On a phone held sideways, Safari's bars leave about 300px, so the hero's words shrink and "Free. macOS 15 or later" stays beside the button.
