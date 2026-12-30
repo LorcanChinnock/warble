@@ -27,12 +27,14 @@ const changeWallpaper = async (wall: Wall) => {
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let wall = songs[0].wall;
-let silk: ReturnType<typeof mountSilk> = null;
-const startSilk = () => {
-  silk = mountSilk(screen, notch, wall, () => {
+let silk: Awaited<ReturnType<typeof mountSilk>> = null;
+const startSilk = async () => {
+  const opening = wall;
+  silk = await mountSilk(screen, notch, opening, () => {
     silk = null;
     changeWallpaper(wall);
   });
+  if (wall !== opening || reduced.matches) silk?.end();
 };
 const picture = laptop.querySelector<HTMLImageElement>('picture img')!;
 if (!reduced.matches) picture.decode().then(startSilk, () => {});

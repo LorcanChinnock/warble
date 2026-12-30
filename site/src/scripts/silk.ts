@@ -3,6 +3,7 @@ import type { Wall } from '../lib/art';
 
 const width = 1500;
 const height = 970;
+const checkEvery = 30;
 const longestFrame = 0.05;
 const easeTime = 0.45;
 const pushStrength = 0.9;
@@ -49,7 +50,8 @@ void main(){
 
 const channels = (wall: Wall) => silks[wall].colours.flatMap((code) => [0, 2, 4].map((i) => parseInt(code.slice(i, i + 2), 16) / 255));
 
-function build(gl: WebGL2RenderingContext) {
+async function build(gl: WebGL2RenderingContext) {
+  const parallel = gl.getExtension('KHR_parallel_shader_compile');
   const program = gl.createProgram();
   for (const [type, source] of [[gl.VERTEX_SHADER, cover], [gl.FRAGMENT_SHADER, paint]] as const) {
     const shader = gl.createShader(type);
@@ -59,13 +61,14 @@ function build(gl: WebGL2RenderingContext) {
     gl.attachShader(program, shader);
   }
   gl.linkProgram(program);
+  while (parallel && !gl.isContextLost() && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) await new Promise((done) => setTimeout(done, checkEvery));
   return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : null;
 }
 
-export function mountSilk(screen: HTMLElement, before: HTMLElement, opening: Wall, ended: () => void) {
+export async function mountSilk(screen: HTMLElement, before: HTMLElement, opening: Wall, ended: () => void) {
   const canvas = Object.assign(document.createElement('canvas'), { className: 'silk', width, height });
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, failIfMajorPerformanceCaveat: true });
-  const program = gl && build(gl);
+  const program = gl && (await build(gl));
   if (!gl || !program) return null;
   gl.useProgram(program);
   const at = (name: string) => gl.getUniformLocation(program, name);
