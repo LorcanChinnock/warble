@@ -67,16 +67,16 @@ const scenes = {
   'get-started': clip('wake'),
   'control-playback': clip('jump'),
   'switch-speakers': { ...clip('speakers'), shift: -100, words: 430 },
-  'more-than-one-player': songFrame(6),
+  'more-than-one-player': songFrame(8),
   'external-displays': clip('drawn'),
-  accessibility: songFrame(2),
+  accessibility: songFrame(4),
   settings: window('settings-notch.png', 'violet', 520),
   updates: window('update-offer.png', 'pearl', 560),
   'when-nothing-shows': clip('quiet'),
   'remove-warble': command('ink', ['<b>$</b> curl -fsSL \\', '  warble.lorcanwashere.com/uninstall.sh \\', '  | bash']),
   changelog: window('update-offer.png', 'dusk', 560),
-  privacy: songFrame(5),
-  'notch-apps': songFrame(4),
+  privacy: songFrame(7),
+  'notch-apps': songFrame(6),
 };
 const fallback = scenes.home;
 
