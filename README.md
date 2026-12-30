@@ -46,7 +46,7 @@ Or paste this into Terminal. It downloads the same release, checks it against th
 curl -fsSL https://warble.lorcanwashere.com/install.sh | bash
 ```
 
-It needs macOS 15 or later, on Apple silicon or Intel. To remove Warble, run `curl -fsSL https://warble.lorcanwashere.com/uninstall.sh | bash`. The [user guide](https://warble.lorcanwashere.com/docs/get-started/) covers the rest. Warble follows your Mac's language: English, German, Spanish, French, Italian, Japanese, Korean, Brazilian Portuguese or Simplified Chinese.
+It needs macOS 15 or later, on Apple silicon or Intel. To remove Warble, quit it and drag it from Applications to the Trash. [Remove Warble](https://warble.lorcanwashere.com/docs/remove-warble/) covers clearing its settings, and has a Terminal command that does it for you. The [user guide](https://warble.lorcanwashere.com/docs/get-started/) covers the rest. Warble follows your Mac's language: English, German, Spanish, French, Italian, Japanese, Korean, Brazilian Portuguese or Simplified Chinese.
 
 ## Small player. Everything you need.
 
