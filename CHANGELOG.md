@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.0](https://github.com/LorcanChinnock/warble/compare/v1.0.1...v1.1.0) (2026-12-30)
+
+
+### Features
+
+* **app:** new icon, the open notch on the dusk wallpaper ([#745](https://github.com/LorcanChinnock/warble/issues/745)) ([3c0f7a6](https://github.com/LorcanChinnock/warble/commit/3c0f7a63b0fbaa458e6753535c35bd97a78cd658))
+* **app:** use the icon's violet for switches and buttons ([#747](https://github.com/LorcanChinnock/warble/issues/747)) ([91f8370](https://github.com/LorcanChinnock/warble/commit/91f8370986a0959df509b9e413999e1172ce0b18))
+
 ## [1.0.1](https://github.com/LorcanChinnock/warble/compare/v1.0.0...v1.0.1) (2026-12-29)
 
 
