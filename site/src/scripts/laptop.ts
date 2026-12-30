@@ -30,9 +30,15 @@ let wall = songs[0].wall;
 let silk: Awaited<ReturnType<typeof mountSilk>> = null;
 const startSilk = async () => {
   const opening = wall;
-  silk = await mountSilk(screen, notch, opening, () => {
-    silk = null;
-    changeWallpaper(wall);
+  silk = await mountSilk(screen, {
+    opening,
+    before: notch,
+    fit: 'stretch',
+    strength: 0.9,
+    ended() {
+      silk = null;
+      changeWallpaper(wall);
+    },
   });
   if (wall !== opening || reduced.matches) silk?.end();
 };

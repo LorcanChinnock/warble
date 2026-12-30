@@ -1,9 +1,11 @@
 import { clipWalls, type Clip } from '../data/clips';
 import footage from '../data/footage.json';
-import { wallUrl } from '../lib/art';
+import { wallUrl, type Wall } from '../lib/art';
 import { filmUrl, stillUrl } from '../lib/footage';
+import { mountSilk } from './silk';
 
 const allowedDrift = 90;
+const sweep = 700;
 const cameraEasing = 'cubic-bezier(0.62, 0, 0.16, 1)';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -11,6 +13,19 @@ const visitorArrived = new Promise<unknown>((done) => {
   if (!document.querySelector('[data-laptop]') || scrollY > 0) return done(undefined);
   for (const event of ['scroll', 'pointermove', 'pointerdown', 'keydown']) addEventListener(event, done, { once: true, passive: true });
 });
+
+function flowOnce(scene: HTMLElement, video: HTMLElement, wall: Wall) {
+  const arrival = new IntersectionObserver((entries) => {
+    if (!entries.at(-1)!.isIntersecting || reduced.matches) return;
+    arrival.disconnect();
+    setTimeout(async () => {
+      const silk = await mountSilk(scene, { opening: wall, before: video, fit: 'cover', strength: 0.7 });
+      if (reduced.matches) silk?.end();
+      else reduced.addEventListener('change', () => silk?.end(), { once: true });
+    }, (scene.getBoundingClientRect().left / innerWidth) * sweep);
+  }, { threshold: 0.4 });
+  arrival.observe(scene);
+}
 
 async function mountClip(root: HTMLElement) {
   const clip = root.dataset.clip as Clip;
@@ -60,6 +75,7 @@ async function mountClip(root: HTMLElement) {
   for (const event of ['visibilitychange', 'click']) document.addEventListener(event, playNear);
 
   await visitorArrived;
+  if (root.dataset.flows === 'true') flowOnce(scene, video, clipWalls[clip]);
   new IntersectionObserver((entries) => {
     near = entries.at(-1)!.isIntersecting;
     if (near) playNear();

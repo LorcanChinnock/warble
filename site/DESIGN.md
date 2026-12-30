@@ -126,7 +126,7 @@ Buttons are pills. Screens have the rounded corners of a Mac's. A clip's inner c
 
 - Do show real footage of Warble. Never draw an imitation.
 - Do play only made-up songs, with covers drawn for the site (`studio/albums`). Never use a real artist's name or artwork.
-- Do move only what the visitor moved. As the page opens, the player opens itself once and the wallpaper flows for about five seconds, then both wait for them.
+- Do move only what the visitor moved. As the page opens, the player opens itself once and the wallpaper flows for about five seconds, then both wait for them. Each home page clip's wallpaper flows once as the visitor scrolls to it, then rests. The guide's stay still.
 - Do give everything that moves a still version for reduced motion.
 - Do keep buttons and links at least 44px on any touch screen, tablets included, with a focus ring that shows in light and dark.
 - Do keep "Free" on the first screen at every size. On a phone held sideways, Safari's bars leave about 300px, so the hero's words shrink and "Free. macOS 15 or later" stays beside the button.
