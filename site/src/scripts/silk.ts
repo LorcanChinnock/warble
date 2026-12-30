@@ -1,12 +1,12 @@
 import { silks } from '../data/silks';
 import type { Wall } from '../lib/art';
 
-const width = 1500;
-const height = 970;
+const pictureShape = 1.6;
+const sharpest = 2;
+const widest = 1500;
 const checkEvery = 30;
 const longestFrame = 0.05;
 const easeTime = 0.45;
-const pushStrength = 0.9;
 const pushRise = 0.3;
 const pushFall = 0.8;
 const restSpeed = 0.004;
@@ -19,8 +19,7 @@ const hurry = 4;
 const cover = `#version 300 es
 void main(){vec2 v=vec2(gl_VertexID%2*4-1,gl_VertexID/2*4-1);gl_Position=vec4(v,0,1);}`;
 const paint = `#version 300 es
-precision highp float; out vec4 o; uniform vec2 size; uniform float flow, wave, oldGloss, newGloss; uniform vec3 oldColours[5], newColours[5];
-const float seed=2.1, scale=1.5;
+precision highp float; out vec4 o; uniform vec2 size, reach; uniform float seed, scale, flow, wave, oldGloss, newGloss; uniform vec3 oldColours[5], newColours[5];
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
 float field(vec2 p){
@@ -31,16 +30,16 @@ float field(vec2 p){
 }
 vec3 ramp(vec3 k[5],float t){t=clamp(t,0.,1.)*4.;vec3 c=k[0];c=mix(c,k[1],smoothstep(0.,1.,t));c=mix(c,k[2],smoothstep(1.,2.,t));c=mix(c,k[3],smoothstep(2.,3.,t));return mix(c,k[4],smoothstep(3.,4.,t));}
 void main(){
-  vec2 at=(gl_FragCoord.xy-.5*size)/size.y;
+  vec2 at=(gl_FragCoord.xy/size-.5)*reach;
   vec2 fromNotch=at-vec2(0.,.5); float d0=length(fromNotch);
   float ring=wave<0.?0.:exp(-pow((d0-wave)/.17,2.))*smoothstep(.4,.6,wave)*(1.-smoothstep(.5,1.5,wave));
-  vec2 p=at*scale; p.x*=1.6*size.y/size.x; p-=normalize(fromNotch+1e-4)*ring*.055;
+  vec2 p=at*scale; p-=normalize(fromNotch+1e-4)*ring*.055;
   float e=.006,h0=field(p),hx=field(p+vec2(e,0)),hy=field(p+vec2(0,e));
   vec3 N=normalize(vec3(-(hx-h0)/e*.42,-(hy-h0)/e*.42,1.));
   vec3 L=normalize(vec3(-.45,.75,.62)),L2=normalize(vec3(.8,-.25,.45)),V=vec3(0,0,1);
   float d=max(dot(N,L),0.),d2=max(dot(N,L2),0.);
   float sp=pow(max(dot(N,normalize(L+V)),0.),26.),rim=pow(1.-N.z,2.2);
-  float h=.46+.34*h0+.28*n(p*.45+seed*3.)-.14+.10*(gl_FragCoord.y/size.y-.5);
+  float h=.46+.34*h0+.28*n(p*.45+seed*3.)-.14+.10*at.y;
   float m=wave<0.?1.:1.-smoothstep(wave-.34,wave+.02,d0);
   vec3 k[5]; for(int i=0;i<5;i++)k[i]=mix(oldColours[i],newColours[i],m); float gloss=mix(oldGloss,newGloss,m);
   vec3 lit=ramp(k,h)*(.42+.74*d),shade=ramp(k,h-.34)*.62;
@@ -65,7 +64,18 @@ async function build(gl: WebGL2RenderingContext) {
   return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : null;
 }
 
-export async function mountSilk(screen: HTMLElement, before: HTMLElement, opening: Wall, ended: () => void) {
+interface Options {
+  opening: Wall;
+  before: HTMLElement;
+  fit: 'stretch' | 'cover';
+  strength: number;
+  ended?: () => void;
+}
+
+export async function mountSilk(screen: HTMLElement, { opening, before, fit, strength, ended }: Options) {
+  const shape = screen.offsetWidth / screen.offsetHeight;
+  const width = Math.min(widest, Math.round(screen.offsetWidth * Math.min(devicePixelRatio, sharpest)));
+  const height = Math.round(width / shape);
   const canvas = Object.assign(document.createElement('canvas'), { className: 'silk', width, height });
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, failIfMajorPerformanceCaveat: true });
   const program = gl && (await build(gl));
@@ -74,6 +84,10 @@ export async function mountSilk(screen: HTMLElement, before: HTMLElement, openin
   const at = (name: string) => gl.getUniformLocation(program, name);
   const places = { flow: at('flow'), wave: at('wave'), oldColours: at('oldColours'), newColours: at('newColours'), oldGloss: at('oldGloss'), newGloss: at('newGloss') };
   gl.uniform2f(at('size'), width, height);
+  if (fit === 'stretch') gl.uniform2f(at('reach'), pictureShape, 1);
+  else gl.uniform2f(at('reach'), Math.min(shape, pictureShape), Math.min(1, pictureShape / shape));
+  gl.uniform1f(at('seed'), silks[opening].seed);
+  gl.uniform1f(at('scale'), silks[opening].scale);
 
   let flow = 0;
   let speed = 0;
@@ -104,7 +118,7 @@ export async function mountSilk(screen: HTMLElement, before: HTMLElement, openin
   };
   const move = (seconds: number) => {
     sincePush += seconds;
-    const push = pushStrength * (1 - Math.exp(-sincePush / pushRise)) * Math.exp(-sincePush / pushFall);
+    const push = strength * (1 - Math.exp(-sincePush / pushRise)) * Math.exp(-sincePush / pushFall);
     speed += (push - speed) * Math.min(1, seconds / easeTime);
     flow += speed * seconds;
     if (wave >= 0) wave += seconds * (waveSpeed + wave * waveGrowth) * (waiting ? hurry : 1);
@@ -139,7 +153,7 @@ export async function mountSilk(screen: HTMLElement, before: HTMLElement, openin
     stop();
     watcher.disconnect();
     canvas.remove();
-    ended();
+    ended?.();
   };
   canvas.addEventListener('webglcontextlost', end, { once: true });
 
