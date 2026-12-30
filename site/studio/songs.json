@@ -7,6 +7,20 @@
     "cover": "albums/far-side.jpg"
   },
   {
+    "title": "Sugar Rush",
+    "artist": "Sherbet Parade",
+    "album": "Sweet",
+    "duration": 186,
+    "cover": "albums/sweet-enough.jpg"
+  },
+  {
+    "title": "Long Way Round",
+    "artist": "Ochre Highway",
+    "album": "Copper Season",
+    "duration": 222,
+    "cover": "albums/copper-season.jpg"
+  },
+  {
     "title": "Room Twelve",
     "artist": "Tilda Rook",
     "album": "Vacancy",
@@ -47,19 +61,5 @@
     "album": "After Eleven",
     "duration": 318,
     "cover": "albums/after-eleven.jpg"
-  },
-  {
-    "title": "Long Way Round",
-    "artist": "Ochre Highway",
-    "album": "Copper Season",
-    "duration": 222,
-    "cover": "albums/copper-season.jpg"
-  },
-  {
-    "title": "Sugar Rush",
-    "artist": "Sherbet Parade",
-    "album": "Sweet",
-    "duration": 186,
-    "cover": "albums/sweet-enough.jpg"
   }
 ]
