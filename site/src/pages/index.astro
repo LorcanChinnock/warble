@@ -125,7 +125,7 @@ const software = {
   details > :not(summary) { max-width: 62ch; margin: 0 0 22px; color: var(--soft); }
   li + li { margin-top: 6px; }
 
-  .install { display: grid; align-items: center; min-height: 560px; margin: 0 var(--gutter); padding: clamp(28px, 5vw, 72px); border-radius: 36px; color: #fff; background: linear-gradient(90deg, #000000c7, #00000080 62%, transparent), url('../art/walls/ember.webp') center / cover; }
+  .install { display: grid; align-items: center; min-height: 560px; margin: 0 var(--gutter); padding: clamp(28px, 5vw, 72px); border-radius: 36px; color: #fff; background: linear-gradient(90deg, #000000c7, #00000090 62%, transparent), url('../art/walls/dusk.webp') center / cover; }
   .install > div { min-width: 0; max-width: 700px; }
   .install :focus-visible { outline-color: #fff; }
   .install p { margin: 18px 0 22px; font-size: 19px; }
@@ -141,6 +141,7 @@ const software = {
   }
   @media (max-width: 1100px) {
     .features { padding: 84px 0; }
+    .install { background: linear-gradient(#000000a6, #000000a6), url('../art/walls/dusk.webp') center / cover; }
     .grid { gap: 36px 18px; }
     .feature, .feature:nth-child(-n + 2) { --shape: 4 / 3; --reel: 112%; grid-column: span 3; }
     .feature:nth-child(2) { --reel: 100%; }
@@ -157,6 +158,6 @@ const software = {
     .facts { grid-template-columns: minmax(0, 1fr); gap: 26px; padding: 56px 0; }
     .questions { padding: 56px 0 72px; }
     summary { min-height: 60px; font-size: 19px; }
-    .install { min-height: 0; padding: 36px 20px; border-radius: 28px; background: linear-gradient(#000000a6, #000000a6), url('../art/walls/ember.webp') center / cover; }
+    .install { min-height: 0; padding: 36px 20px; border-radius: 28px; }
   }
 </style>
