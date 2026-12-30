@@ -60,7 +60,6 @@ const songFrame = (song) => {
 };
 const clip = (name) => ({ paper: clipWalls[name], reel: url(`../src/footage/${name}-still.webp`), width: reelWidth.still });
 const window = (file, paper, width) => ({ paper, inner: `<img class="window" src="${url(`../../docs/media/${file}`)}" style="width:${width}px">`, notch: true });
-const command = (paper, lines) => ({ paper, inner: `<div class="command">${lines.map((line) => `<p>${line}</p>`).join('')}</div>`, notch: true });
 
 const scenes = {
   home: songFrame(0),
@@ -73,7 +72,7 @@ const scenes = {
   settings: window('settings-notch.png', 'violet', 520),
   updates: window('update-offer.png', 'pearl', 560),
   'when-nothing-shows': clip('quiet'),
-  'remove-warble': command('ink', ['<b>$</b> curl -fsSL \\', '  warble.lorcanwashere.com/uninstall.sh \\', '  | bash']),
+  'remove-warble': { paper: 'ink', notch: true },
   changelog: window('update-offer.png', 'dusk', 560),
   privacy: songFrame(7),
   'notch-apps': songFrame(6),
@@ -113,8 +112,6 @@ const page = ({ kicker, headline, lede, size, scene }) => `<!doctype html>
   .reel { position: absolute; top: ${-8 * unit}px; left: 50%; max-width: none; translate: -50% 0; }
   .notch { position: absolute; top: 0; left: 50%; width: ${185 * unit}px; height: ${32 * unit}px; translate: -50% 0; border-radius: 0 0 ${10 * unit}px ${10 * unit}px; background: #000; }
   .window { position: absolute; left: 50%; top: 120px; translate: -50% 0; border-radius: 14px; box-shadow: 0 0 0 1px rgb(0 0 0 / .2), 0 30px 70px rgb(0 0 0 / .45); }
-  .command { position: absolute; left: 140px; top: 150px; padding: 28px 36px; border-radius: 18px; background: #000; white-space: pre; font: 500 28px/1.6 ui-monospace, 'SF Mono', Menlo, monospace; color: #f3f4f6; box-shadow: 0 30px 70px rgb(0 0 0 / .45); }
-  .command b { color: #9254e8; font-weight: 500; }
 </style>
 <body>
 <div class="brand"><img src="${url('../public/icon-256.png')}">Warble</div>
