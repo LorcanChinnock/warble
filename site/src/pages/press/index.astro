@@ -3,7 +3,7 @@ import type { ImageMetadata } from 'astro';
 import { Image, getImage } from 'astro:assets';
 import settings from '../../../../docs/media/settings-notch.png';
 import Base from '../../layouts/Base.astro';
-import { facts, film, icon, kitFile, permission, pictures, repo, sizeOf, songsNote, words } from '../../lib/press';
+import { email, facts, film, icon, kitFile, permission, pictures, repo, sizeOf, songsNote, words } from '../../lib/press';
 import opening from '../../press/film.jpg';
 
 const shots = import.meta.glob<ImageMetadata>('../../press/*.jpg', { import: 'default', eager: true });
@@ -108,7 +108,7 @@ const [headline, ...copy] = words;
 
   <section class="ask" aria-labelledby="ask-title">
     <h2 id="ask-title">Need something else?</h2>
-    <p>A different size, another language or an answer to a question: <a href={`${repo}/issues/new`}>ask on GitHub</a>.</p>
+    <p>A different size, another language or an answer to a question: email <a href={`mailto:${email}`}>{email}</a>, or <a href={`${repo}/issues/new`}>ask on GitHub</a>.</p>
   </section>
 </Base>
 
