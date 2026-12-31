@@ -1,10 +1,11 @@
 ---
+import { cards } from '../../data/cards';
 import Copy from '../../components/Copy.astro';
 import Text from '../../layouts/Text.astro';
 import { download } from '../../lib/release';
 ---
 
-<Text title="Warble and other notch apps" description="What Warble does and doesn't do, and when another Mac notch app is a better fit." image="/og/notch-apps.png" imageAlt="Warble and other notch apps, beside Warble's open notch playing Paper Lanterns by Juniper Hale." heading="Warble and other notch apps" lede="Several Mac apps turn the notch into something useful. Warble does one job: it shows what's playing and lets you control it. This page says what that means, so you can tell whether Warble is the right one for you.">
+<Text title="Warble and other notch apps" description="What Warble does and doesn't do, and when another Mac notch app is a better fit." image="/og/notch-apps.png" imageAlt={cards['notch-apps'].alt} heading="Warble and other notch apps" lede="Several Mac apps turn the notch into something useful. Warble does one job: it shows what's playing and lets you control it. This page says what that means, so you can tell whether Warble is the right one for you.">
 
   <h2>Pick Warble if you want</h2>
   <ul>
