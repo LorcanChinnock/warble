@@ -16,8 +16,8 @@ const features: { clip: ClipName; title: string; text: string }[] = [
   { clip: 'drawn', title: 'Works without a notch', text: 'On other displays, or with the lid closed, Warble draws one.' },
   { clip: 'quiet', title: 'Nothing playing, nothing there', text: 'When the music stops, Warble clears the notch and uses no CPU.' },
 ];
+const website = { '@type': 'WebSite', name: 'Warble', alternateName: 'Warble for Mac', url: 'https://warble.lorcanwashere.com/' };
 const software = {
-  '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
   name: 'Warble',
   description: "Shows what's playing in your Mac's notch, with play, pause, skip and speaker controls. Free and open source.",
@@ -30,13 +30,13 @@ const software = {
   license: 'https://github.com/LorcanChinnock/warble/blob/main/LICENSE',
   isAccessibleForFree: true,
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-  author: { '@type': 'Person', name: 'Lorcan' },
+  author: { '@type': 'Person', name: 'Lorcan', url: 'https://lorcanwashere.com/' },
   sameAs: ['https://github.com/LorcanChinnock/warble'],
 };
 ---
 
 <Base>
-  <script slot="head" type="application/ld+json" set:html={JSON.stringify(software)} />
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': [website, software] })} />
   <Hero />
 
   <section class="features" id="features" aria-labelledby="features-title">

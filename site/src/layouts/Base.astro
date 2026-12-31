@@ -2,6 +2,8 @@
 import '../styles/global.css';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
+import { cards } from '../data/cards';
+import { cardURL } from '../lib/card';
 
 interface Props {
   title?: string;
@@ -10,19 +12,22 @@ interface Props {
   imageAlt?: string;
   noindex?: boolean;
   content?: string;
+  guide?: boolean;
 }
 
 const {
   title,
   description = 'Warble shows what\'s playing on your Mac in its notch, from Music, Spotify or a browser, with buttons to play, pause, skip and switch speakers. Free and open source.',
   image = '/og.png',
-  imageAlt = 'Your music, in the notch. Warble\'s notch hangs open from the top of a Mac\'s screen, showing the song Paper Lanterns by Juniper Hale with its position, playback buttons and volume.',
+  imageAlt = cards.home.alt,
   noindex = false,
   content = 'main',
+  guide = false,
 } = Astro.props;
-const fullTitle = title ? `${title} · Warble` : "Warble: play, pause and skip from your Mac's notch";
+const named = (page: string) => (page.includes('Warble') ? page : `${page} · ${guide ? 'Warble guide' : 'Warble'}`);
+const fullTitle = title ? named(title) : "Warble: play, pause and skip from your Mac's notch";
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const ogImage = new URL(image, Astro.site);
+const ogImage = cardURL(image, Astro.site);
 ---
 
 <!doctype html>
@@ -50,11 +55,13 @@ const ogImage = new URL(image, Astro.site);
     <meta property="og:image:alt" content={imageAlt} />
     <meta property="og:locale" content="en_GB" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@lorcanwashere" />
+    <meta name="twitter:creator" content="@lorcanwashere" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={imageAlt} />
-    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="robots" content={noindex ? 'noindex' : 'max-image-preview:large'} />
     <link rel="alternate" type="application/rss+xml" title="Warble releases" href="/changelog/rss.xml" />
     <link rel="sitemap" href="/sitemap.xml" />
     <slot name="head" />
