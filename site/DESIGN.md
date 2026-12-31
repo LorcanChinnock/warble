@@ -91,7 +91,7 @@ It must never be mistaken for Shot's site, which is one chat on yellow.
 
 ## Typography
 
-One family, Onest, self-hosted. Headings are large, medium weight and tightly set; they never go bold. Body text stays under 62 characters wide. The monospaced font is for commands only.
+One family, Onest, self-hosted. Headings are large, medium weight and tightly set; they never go bold. The press kit's title is the one larger than the home page's, up to 148px. Body text stays under 62 characters wide. The monospaced font is for commands only.
 
 Headings name the feature in plain words: "Switch speakers", not a slogan.
 
@@ -120,6 +120,7 @@ Buttons are pills. Screens have the rounded corners of a Mac's. A clip's inner c
 - **Command** (`Copy.astro`): a black bar with a violet Copy button.
 - **Guide search** (`GuideSearch.astro`): a filled row at the top of the guide's sidebar, the same width and corners as the page list's rows, with a magnifying glass and no outline until it has focus. Results replace the page list, in its style.
 - **Send to my Mac** (`SendToMac.astro`): takes the command's place on a touch screen.
+- **Press kit** (`pages/press/index.astro`): the film leads, in a full-width screen with a Clip's black edge, under a large title and Download everything. Then the pictures, two across then three, each one a link that downloads it, with its size and a round download button that turns violet under the pointer. The words have Copy buttons, and the facts are a plain grid. The icon is shown on light and on dark.
 - **Footer** (`Footer.astro`): the Lorcan was here stamp (`Stamp.astro`), linking to lorcanwashere.com, and "Not affiliated with Apple". The stamp is the block letters from lorcanwashere.com in ink. Its violet footprints (`Trail.astro`) walk in from the left edge of the page to the stamp, then off the right edge of the page. On a phone they only walk off to the right, and the stamp lines up with the links below it. The trail is faint, and every few seconds fresh footprints cross it and fade, only while the footer is on screen. Under Reduce Motion the trail is solid and still. Screen readers hear "Made by Lorcan".
 
 ## Do's and Don'ts

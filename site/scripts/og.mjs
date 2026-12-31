@@ -1,64 +1,7 @@
-import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { clipWalls } from '../src/data/clips.ts';
-import { songs } from '../src/data/songs.ts';
+import { mkdirSync, rmSync } from 'node:fs';
 import { readGuide } from '../src/lib/guide-files.ts';
+import { clip, dir, laptopCorners, paint, plane, screenHeight, screenWidth, songFrame, unit, url, wall } from './stage.mjs';
 
-const chrome = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const url = (path) => new URL(path, import.meta.url).href;
-const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
-const dir = mkdtempSync(join(tmpdir(), 'warble-og-'));
-
-const laptopCorners = read('../src/art/laptop/macro.json');
-const footage = read('../src/data/footage.json');
-const wall = (name) => url(`../src/art/walls/${name}.webp`);
-
-const screenWidth = 1200;
-const screenHeight = 776;
-const unit = 1.34;
-const reelWidth = { song: 600, still: 760 };
-
-const solve = (rows) => {
-  const size = rows.length;
-  for (let i = 0; i < size; i++) {
-    let best = i;
-    for (let j = i + 1; j < size; j++) if (Math.abs(rows[j][i]) > Math.abs(rows[best][i])) best = j;
-    [rows[i], rows[best]] = [rows[best], rows[i]];
-    for (let j = 0; j < size; j++) {
-      if (j === i) continue;
-      const ratio = rows[j][i] / rows[i][i];
-      for (let k = i; k <= size; k++) rows[j][k] -= ratio * rows[i][k];
-    }
-  }
-  return rows.map((row, i) => row[size] / row[i]);
-};
-const plane = (corners, width, height) => {
-  const from = [[0, 0], [screenWidth, 0], [screenWidth, screenHeight], [0, screenHeight]];
-  const rows = corners.flatMap(([across, down], i) => {
-    const [x, y] = from[i];
-    const [u, v] = [across * width, down * height];
-    return [
-      [x, y, 1, 0, 0, 0, -u * x, -u * y, u],
-      [0, 0, 0, x, y, 1, -v * x, -v * y, v],
-    ];
-  });
-  const [a, b, c, d, e, f, g, h] = solve(rows);
-  return `matrix3d(${[a, d, 0, g, b, e, 0, h, 0, 0, 1, 0, c, f, 0, 1]})`;
-};
-
-const songFrame = (song) => {
-  const [start, end] = footage.songs[song].held;
-  const file = join(dir, `song-${song + 1}.png`);
-  execFileSync('ffmpeg', [
-    '-loglevel', 'error', '-y', '-c:v', 'libvpx-vp9', '-ss', String((start + end) / 2),
-    '-i', new URL(`../src/footage/song-${song + 1}.webm`, import.meta.url).pathname,
-    '-frames:v', '1', '-pix_fmt', 'rgba', file,
-  ]);
-  return { paper: songs[song].wall, reel: `file://${file}`, width: reelWidth.song };
-};
-const clip = (name) => ({ paper: clipWalls[name], reel: url(`../src/footage/${name}-still.webp`), width: reelWidth.still });
 const window = (file, paper, width) => ({ paper, inner: `<img class="window" src="${url(`../../docs/media/${file}`)}" style="width:${width}px">`, notch: true });
 
 const scenes = {
@@ -75,6 +18,7 @@ const scenes = {
   'remove-warble': { paper: 'ink', notch: true },
   changelog: window('update-offer.png', 'dusk', 560),
   privacy: songFrame(7),
+  press: songFrame(0),
   'notch-apps': songFrame(6),
 };
 const fallback = scenes.home;
@@ -118,30 +62,26 @@ const page = ({ kicker, headline, lede, size, scene }) => `<!doctype html>
 ${laptop(scene)}
 <div class="words">${kicker ? `<span class="kicker">${kicker}</span>` : ''}<h1>${headline}</h1>${lede ? `<p class="lede">${lede}</p>` : ''}</div>`;
 
-const render = (html, out) => {
-  const file = join(dir, 'card.html');
-  writeFileSync(file, html);
-  execFileSync(chrome, [
-    '--headless=new', '--hide-scrollbars', '--allow-file-access-from-files', '--force-device-scale-factor=1',
-    '--window-size=1200,630', '--virtual-time-budget=3000',
-    `--screenshot=${new URL(out, import.meta.url).pathname}`, `file://${file}`,
-  ], { stdio: 'ignore' });
+const render = async (html, out) => {
+  const picture = await paint(html, { width: 1200, height: 630, scale: 4 });
+  await picture.resize(1200).removeAlpha().png().toFile(new URL(out, import.meta.url).pathname);
 };
 
-render(page({ headline: 'Change the song. Not the window.', lede: "Play, pause and skip in your Mac's notch.", size: 76, scene: scenes.home }), '../public/og.png');
+await render(page({ headline: 'Change the song. Not the window.', lede: "Play, pause and skip in your Mac's notch.", size: 76, scene: scenes.home }), '../public/og.png');
 
 rmSync(new URL('../public/og/', import.meta.url), { recursive: true, force: true });
 mkdirSync(new URL('../public/og/', import.meta.url), { recursive: true });
 const sized = (title) => (title.length > 13 ? 62 : 76);
 for (const { slug, title, summary, group } of readGuide()) {
-  render(page({ kicker: `User guide · ${group}`, headline: title, lede: summary, size: sized(title), scene: scenes[slug] ?? fallback }), `../public/og/${slug}.png`);
+  await render(page({ kicker: `User guide · ${group}`, headline: title, lede: summary, size: sized(title), scene: scenes[slug] ?? fallback }), `../public/og/${slug}.png`);
 }
 const pages = [
   { slug: 'changelog', headline: 'Changelog', lede: 'What changed in each Warble release, newest first.' },
   { slug: 'privacy', headline: 'Privacy', lede: 'What Warble and this website collect, which is nothing.' },
+  { slug: 'press', headline: 'Press kit', lede: 'Pictures, a film, the words and the facts. Use any of it.' },
   { slug: 'notch-apps', headline: 'Warble and other notch apps', lede: "What Warble does and doesn't do, and when another notch app fits better." },
 ];
 for (const { slug, headline, lede } of pages) {
-  render(page({ kicker: 'Warble for Mac', headline, lede, size: sized(headline), scene: scenes[slug] ?? fallback }), `../public/og/${slug}.png`);
+  await render(page({ kicker: 'Warble for Mac', headline, lede, size: sized(headline), scene: scenes[slug] ?? fallback }), `../public/og/${slug}.png`);
 }
 rmSync(dir, { recursive: true, force: true });
