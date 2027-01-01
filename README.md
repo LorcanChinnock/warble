@@ -72,7 +72,7 @@ Right-click the notch or use the menu bar icon for Settings, where you can choos
 
 ## Where it stands
 
-Each release is played, paused and skipped by a script on GitHub's Macs before it's published, using a made-up music player. The update from the version before is tested there too.
+Each release is played, paused and skipped by a script on GitHub's Macs before it's published, using a made-up music player. The update from the version before is tested there too. When their code changes, another script turns Open at login on and off, and presses Allow in the music permission prompt.
 
 Checks by hand have been on one Apple silicon Mac. In the last round, before 1.0, nobody tried switching speakers, an external display, the music permission prompt or opening Warble at login. Intel Macs are tested by script only, and a failure there doesn't hold up a release.
 
